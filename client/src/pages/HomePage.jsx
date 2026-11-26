@@ -10,11 +10,13 @@ import { HomeHero } from '@/features/home/HomeHero';
 import { AuctionShowcase } from '@/features/home/AuctionShowcase';
 import { FeaturedArtists } from '@/features/home/FeaturedArtists';
 import { FreshArtworks } from '@/features/home/FreshArtworks';
+import { GalleryWall } from '@/features/home/GalleryWall';
 import { HowItWorks } from '@/features/home/HowItWorks';
 import { Card, Spinner } from '@/components/ui';
 
 const SHOWCASE_SIZE = 3;
 const FRESH_SIZE = 8;
+const WALL_SIZE = 12;
 
 /** A failed section request shouldn't blank the page — treat it as "nothing to show". */
 const itemsOrEmpty = (request) =>
@@ -94,6 +96,9 @@ export default function HomePage() {
       />
 
       <AuctionShowcase items={showcase} />
+
+      {/* Mounted once loaded so the wall can open centred on the collection. */}
+      {artworks.status === 'success' && <GalleryWall artworks={allArtworks.slice(0, WALL_SIZE)} />}
 
       <hr className="rule-gold" />
 
