@@ -89,11 +89,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-20 sm:space-y-28">
-      <HomeHero
-        loading={auctions.status === 'loading' || (!featured && artworks.status === 'loading')}
-        auction={featured}
-        artwork={featured ? null : allArtworks[0]}
-      />
+      <HomeHero featured={featured} artworks={allArtworks} tickerAuctions={[...live, ...upcoming]} />
 
       <AuctionShowcase items={showcase} />
 

@@ -4,6 +4,8 @@ import { Button, SectionHeading } from '@/components/ui';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
+import { useElementSize } from '@/hooks/useElementSize';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import {
   clampIndex,
   frameOpacity,
@@ -20,37 +22,6 @@ const DRAG_THRESHOLD_PX = 6;
 
 const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const ROOM_WALL = 'radial-gradient(120% 75% at 50% 30%, #202028 0%, #131318 55%, #0b0b0d 100%)';
-
-function useElementWidth() {
-  const ref = useRef(null);
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    setWidth(el.clientWidth);
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, width];
-}
-
-function usePrefersReducedMotion() {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(() => window.matchMedia?.(query).matches ?? false);
-
-  useEffect(() => {
-    const media = window.matchMedia?.(query);
-    if (!media) return undefined;
-    const onChange = () => setReduced(media.matches);
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, []);
-
-  return reduced;
-}
 
 function useInView(ref) {
   const [inView, setInView] = useState(false);
@@ -173,7 +144,7 @@ function WallFrame({ artwork, index, active, layout, onSelect }) {
 
 /** An inside-the-room 3D wall of framed artworks you can walk along with arrows, drag, swipe or keys. */
 export function GalleryWall({ artworks }) {
-  const [stageRef, width] = useElementWidth();
+  const [stageRef, { width }] = useElementSize();
   const reducedMotion = usePrefersReducedMotion();
   const inView = useInView(stageRef);
   const count = artworks.length;
