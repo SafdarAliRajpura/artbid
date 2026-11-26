@@ -46,6 +46,15 @@ export function frameSize(artwork, layout) {
   return { width: Math.round(width), height: Math.round(height) };
 }
 
+/*
+ * Direction: CSS rotateY(+θ) swings a point in front of the viewer to the LEFT.
+ * Frames are therefore hung at −index·step (so higher indexes sit on the RIGHT) and the
+ * scene turns by +active·step. "Next" brings the right-hand frame to the centre, and
+ * the wall slides left — the way a visitor expects.
+ */
+export const frameRotation = (index, step) => -index * step;
+export const sceneRotation = (active, step) => active * step;
+
 /** Angle (degrees) of frame `index` relative to the viewer when `active` is centred. */
 export const relativeAngle = (index, active, step) => (index - active) * step;
 

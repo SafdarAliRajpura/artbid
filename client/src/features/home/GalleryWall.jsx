@@ -7,9 +7,11 @@ import { paths } from '@/routes/paths';
 import {
   clampIndex,
   frameOpacity,
+  frameRotation,
   frameSize,
   nextAutoplayIndex,
   relativeAngle,
+  sceneRotation,
   wallLayout,
 } from './wallGeometry';
 
@@ -102,7 +104,7 @@ function WallFrame({ artwork, index, active, layout, onSelect }) {
         top: -height / 2,
         width,
         height,
-        transform: `rotateY(${index * layout.step}deg) translateZ(${-layout.radius}px)`,
+        transform: `rotateY(${frameRotation(index, layout.step)}deg) translateZ(${-layout.radius}px)`,
         opacity,
         visibility: opacity === 0 ? 'hidden' : 'visible',
         transition: 'opacity 400ms ease',
@@ -333,7 +335,7 @@ export function GalleryWall({ artworks }) {
               className="absolute left-1/2 top-[42%] size-0"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `translateZ(${layout.radius}px) rotateY(${-active * layout.step}deg)`,
+                transform: `translateZ(${layout.radius}px) rotateY(${sceneRotation(active, layout.step)}deg)`,
                 transition: dragging || reducedMotion ? 'none' : 'transform 950ms var(--ease-gallery)',
               }}
             >

@@ -3,11 +3,45 @@ import {
   MAX_VISIBLE_ANGLE,
   clampIndex,
   frameOpacity,
+  frameRotation,
   frameSize,
   nextAutoplayIndex,
   relativeAngle,
+  sceneRotation,
   wallLayout,
 } from '../wallGeometry';
+
+/**
+ * Screen-space x of a frame centre, using the CSS rotateY matrix
+ * (x' = x·cosθ + z·sinθ) on the point (0, 0, −radius).
+ */
+function frameX(index, active, step, radius = 500) {
+  const theta = ((sceneRotation(active, step) + frameRotation(index, step)) * Math.PI) / 180;
+  return -radius * Math.sin(theta);
+}
+
+describe('wall direction', () => {
+  const step = 28;
+
+  it('hangs the next artworks on the right and the previous ones on the left', () => {
+    expect(frameX(5, 4, step)).toBeGreaterThan(0);
+    expect(frameX(3, 4, step)).toBeLessThan(0);
+    expect(frameX(4, 4, step)).toBeCloseTo(0);
+  });
+
+  it('slides the wall left when moving to the next artwork', () => {
+    // The frame now in the centre moves left once "next" is pressed.
+    expect(frameX(4, 5, step)).toBeLessThan(frameX(4, 4, step));
+  });
+
+  it('moves the wall with the pointer when dragging', () => {
+    // GalleryWall maps a drag to active = start − dx / pxPerStep.
+    const draggedLeft = 4 - -120 / 100; // pointer moved 120px to the left
+    expect(frameX(4, draggedLeft, step)).toBeLessThan(frameX(4, 4, step));
+    const draggedRight = 4 - 120 / 100; // pointer moved 120px to the right
+    expect(frameX(4, draggedRight, step)).toBeGreaterThan(frameX(4, 4, step));
+  });
+});
 
 describe('wallLayout', () => {
   it('keeps neighbouring frames from overlapping on the wall', () => {
