@@ -16,9 +16,77 @@
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400..700&display=swap"
     />
     <title>ArtBid — Live Digital Art Auctions</title>
-  </head>
-  <body>
-    <div id="root"></div>
+<style>
+#boot-loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#f3eee3;font-family:"Inter",system-ui,sans-serif}
+.boot-door-l,.boot-door-r{position:absolute;top:0;bottom:0;width:50.2%;background:#0b0b0d;transition:transform 650ms cubic-bezier(.65,0,.35,1) 240ms;will-change:transform}
+.boot-door-l{left:0;border-right:1px solid rgba(201,162,77,.08)}.boot-door-r{right:0}
+.bl-bg,.bl-gr{position:absolute;inset:0;pointer-events:none}
+.bl-bg{background:radial-gradient(60% 50% at 50% 42%,rgba(201,162,77,.14),transparent 70%)}
+.bl-gr{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='99' height='99'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='99' height='99' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:100vw;padding:24px;box-sizing:border-box;animation:bl-in 700ms cubic-bezier(.22,1,.36,1) both}
+.bl-st{perspective:1100px;display:grid;place-items:center;padding:12px 0}
+.bl-sc{position:relative;width:clamp(180px,38vmin,260px);height:calc(clamp(180px,38vmin,260px)*1.3);transform-style:preserve-3d;animation:boot-tilt 6s ease-in-out infinite;will-change:transform}
+.bl-fr{position:absolute;inset:0;transform-style:preserve-3d;animation:bl-dr 700ms cubic-bezier(.22,1,.36,1) both}
+.bl-fr>i{position:absolute;inset:0;border:10px solid #85672c;background:#16161b;transform:translateZ(calc(var(--z)*-2px))}.bl-fr>i:first-child{border-color:#5e4920}
+.bl-fp{position:absolute;inset:0;padding:10px;background:linear-gradient(135deg,#e9cf8f,#c9a24d 35%,#85672c 68%,#c9a24d);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.bl-wl{position:relative;width:100%;height:100%;background:radial-gradient(circle at 50% 38%,#1b1b22,#121217 65%,#0b0b0d)}
+.bl-wl::after{content:"";position:absolute;inset:14px;border:1px solid rgba(243,238,227,.38)}
+.bl-sh{position:absolute;left:50%;bottom:-30px;width:82%;height:22px;background:rgba(0,0,0,.6);border-radius:50%;filter:blur(12px);animation:bl-sh 6s ease-in-out infinite;will-change:transform}
+.bl-lg{position:absolute;left:50%;top:50%;transform:translate3d(-50%,-50%,60px);transform-style:preserve-3d;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:clamp(44px,11vmin,84px);font-weight:600;line-height:1;letter-spacing:-.01em;white-space:nowrap;user-select:none}
+.bl-lg>span,.bl-fc{display:block;white-space:nowrap}
+.bl-lg>span{position:absolute;inset:0;transform:translateZ(calc(var(--i)*-1.5px));color:rgb(calc(201 - var(--i)*14) calc(162 - var(--i)*11) calc(77 - var(--i)*5));pointer-events:none}
+.bl-fc{position:relative;transform:translateZ(1px)}
+.bl-fc span,.bl-fc i{-webkit-background-clip:text;background-clip:text;color:transparent;background-size:250% 100%;animation:bl-sw 3.2s ease-in-out infinite}
+.bl-fc span{background-image:linear-gradient(100deg,#f3eee3,#e9cf8f 40%,#fff8e6 50%,#e9cf8f 60%,#f3eee3)}
+.bl-fc i{font-style:italic;background-image:linear-gradient(100deg,#e9cf8f,#c9a24d 40%,#fff3d6 50%,#c9a24d 60%,#b87333)}
+.bl-ob{position:absolute;inset:0;transform-style:preserve-3d;animation:boot-orbit 14s linear infinite;pointer-events:none}
+.bl-ob>span{position:absolute;left:50%;top:50%;width:var(--s,3px);height:var(--s,3px);border-radius:50%;background:var(--c,#e9cf8f);transform:rotateY(var(--a)) translateZ(clamp(135px,28.5vmin,195px)) translateY(var(--y));animation:bl-tw var(--t,2.6s) ease-in-out var(--d,0s) infinite}
+.bl-ob>span:nth-child(even){--c:#c9a24d;--s:4px;--t:3.1s;--d:.6s}.bl-ob>span:nth-child(3n){--s:2px;--t:2.1s;--d:1.2s}.bl-ob>span:nth-child(4n){--s:5px;--t:3.5s;--d:.3s}
+.bl-mt{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:40px}
+.bl-ey{margin:0;font-size:11px;font-weight:500;letter-spacing:.32em;color:#c9a24d}
+.bl-tr{position:relative;width:160px;height:1px;margin:14px 0 12px;overflow:hidden;background:rgba(243,238,227,.12)}
+.bl-br{position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,#e9cf8f,#c9a24d,transparent);animation:bl-br 1.6s ease-in-out infinite;will-change:transform}
+#boot-status{margin:0;max-width:300px;font-size:13px;line-height:1.5;color:#a89f8e}
+.bl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.bl-nj{margin:16px;padding:16px 20px;border:1px solid #85672c;background:#16161b;color:#f3eee3;font-size:14px;text-align:center}
+.boot-done{pointer-events:none}
+.boot-done .bl-bg,.boot-done .bl-st,.boot-done .bl-mt{opacity:0;transition:opacity 320ms ease,transform 320ms ease}
+.boot-done .bl-st,.boot-done .bl-mt{transform:scale(1.04)}
+.boot-done .boot-door-l{transform:translateX(-100%)}.boot-done .boot-door-r{transform:translateX(100%)}
+@keyframes bl-in{0%{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes bl-dr{0%{transform:scale(.92)}to{transform:scale(1)}}
+@keyframes boot-tilt{0%,to{transform:rotateX(8deg) rotateY(-22deg)}50%{transform:rotateX(4deg) rotateY(22deg)}}
+@keyframes bl-sh{0%,to{transform:translateX(-54%) scaleX(.92)}50%{transform:translateX(-46%) scaleX(1.05)}}
+@keyframes bl-sw{0%,72%{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes boot-orbit{to{transform:rotateY(360deg)}}
+@keyframes bl-tw{0%,to{opacity:.2}50%{opacity:.95}}
+@keyframes bl-br{0%{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){
+.bl-in,.bl-fr,.bl-ob,.bl-ob>span,.bl-sh,.bl-fc span,.bl-fc i,.bl-br{animation:none!important}
+.bl-sc{animation:none!important;transform:rotateY(-12deg)}.bl-br{width:100%;opacity:.5}
+#boot-loader{transition:opacity 200ms ease}#boot-loader.boot-done{opacity:0}
+.boot-done .boot-door-l,.boot-done .boot-door-r{transform:none;transition:none}
+.boot-done .bl-bg,.boot-done .bl-st,.boot-done .bl-mt{opacity:1;transform:none;transition:none}
+}
+</style><noscript><style>.bl-in,.bl-st,.bl-mt{display:none!important}</style></noscript>
+</head>
+<body>
+<div id="boot-loader" role="status" aria-live="polite" aria-label="Loading ArtBid">
+<span class="bl-sr">Loading ArtBid</span>
+<div class="boot-door-l" aria-hidden="true"></div><div class="boot-door-r" aria-hidden="true"></div>
+<div class="bl-bg" aria-hidden="true"><div class="bl-gr"></div></div>
+<div class="bl-in" aria-hidden="true">
+<div class="bl-st"><div class="bl-sc">
+<div class="bl-sh"></div>
+<div class="bl-fr"><i style="--z:4"></i><i style="--z:3"></i><i style="--z:2"></i><i style="--z:1"></i><div class="bl-fp"><div class="bl-wl"></div></div></div>
+<div class="bl-lg"><span style="--i:14">Art<i>Bid</i></span><span style="--i:13">Art<i>Bid</i></span><span style="--i:12">Art<i>Bid</i></span><span style="--i:11">Art<i>Bid</i></span><span style="--i:10">Art<i>Bid</i></span><span style="--i:9">Art<i>Bid</i></span><span style="--i:8">Art<i>Bid</i></span><span style="--i:7">Art<i>Bid</i></span><span style="--i:6">Art<i>Bid</i></span><span style="--i:5">Art<i>Bid</i></span><span style="--i:4">Art<i>Bid</i></span><span style="--i:3">Art<i>Bid</i></span><span style="--i:2">Art<i>Bid</i></span><span style="--i:1">Art<i>Bid</i></span><div class="bl-fc"><span>Art</span><i>Bid</i></div></div>
+<div class="bl-ob"><span style="--a:0deg;--y:-38px"></span><span style="--a:36deg;--y:44px"></span><span style="--a:72deg;--y:-72px"></span><span style="--a:108deg;--y:18px"></span><span style="--a:144deg;--y:-16px"></span><span style="--a:180deg;--y:66px"></span><span style="--a:216deg;--y:-56px"></span><span style="--a:252deg;--y:32px"></span><span style="--a:288deg;--y:-82px"></span><span style="--a:324deg;--y:54px"></span></div>
+</div></div>
+<div class="bl-mt"><p class="bl-ey">LIVE DIGITAL ART AUCTIONS</p><div class="bl-tr"><div class="bl-br"></div></div><p id="boot-status">Preparing the gallery…</p></div>
+</div>
+<noscript><p class="bl-nj">ArtBid needs JavaScript to run. Please enable it and reload.</p></noscript>
+</div>
+    <div id="root" aria-busy="true"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

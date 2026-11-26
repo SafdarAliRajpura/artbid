@@ -12,19 +12,10 @@ import AuctionsPage from '@/pages/auctions/AuctionsPage';
 import AuctionRoomPage from '@/pages/auctions/AuctionRoomPage';
 import RequireAuth from '@/components/auth/RequireAuth';
 import GuestOnly from '@/components/auth/GuestOnly';
-import { Spinner } from '@/components/ui';
 import { ROLES } from '@/lib/roles';
 
 /** Signed-in-only pages are split into separate chunks so public pages load faster. */
 const lazyPage = (load) => async () => ({ Component: (await load()).default });
-
-function BootLoader() {
-  return (
-    <div className="grid min-h-dvh place-items-center">
-      <Spinner size="lg" label="Loading ArtBid" className="text-accent" />
-    </div>
-  );
-}
 
 const devRoutes = import.meta.env.DEV
   ? [{ path: 'styleguide', handle: { title: 'Styleguide' }, lazy: lazyPage(() => import('@/pages/StyleguidePage')) }]
@@ -35,7 +26,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppShell />,
     errorElement: <RouteError />,
-    hydrateFallbackElement: <BootLoader />,
+    hydrateFallbackElement: null,
     children: [
       { index: true, element: <HomePage /> },
 

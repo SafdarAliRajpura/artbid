@@ -1,7 +1,13 @@
+import { useEffect } from 'react';
 import { isRouteErrorResponse, useRouteError, Link } from 'react-router';
 import { Button } from '@/components/ui';
+import { hideBootLoader } from '@/lib/bootLoader';
 
 export default function RouteError() {
+  useEffect(() => {
+    hideBootLoader();
+  }, []);
+
   const error = useRouteError();
   const message = isRouteErrorResponse(error)
     ? `${error.status} — ${error.statusText}`
