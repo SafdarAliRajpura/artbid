@@ -1,41 +1,36 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { api, unwrap } from '@/lib/api';
+import { api, isCanceled, unwrap } from '@/lib/api';
 import { paths } from '@/routes/paths';
 import { useAsync } from '@/hooks/useAsync';
 import { auctionsApi } from '@/features/auctions/api';
-import { AuctionCard } from '@/features/auctions/AuctionCard';
-import { Button, Card, SectionHeading, Spinner } from '@/components/ui';
+import { artworksApi } from '@/features/artworks/api';
+import { artistsApi } from '@/features/artists/api';
+import { HomeHero } from '@/features/home/HomeHero';
+import { AuctionShowcase } from '@/features/home/AuctionShowcase';
+import { FeaturedArtists } from '@/features/home/FeaturedArtists';
+import { FreshArtworks } from '@/features/home/FreshArtworks';
+import { HowItWorks } from '@/features/home/HowItWorks';
+import { Card, Spinner } from '@/components/ui';
 
-const pillars = [
-  { n: '01', title: 'Curated artists', text: 'Every piece is original work, shown in a gallery built to let the art breathe.' },
-  { n: '02', title: 'Timed auctions', text: 'Clear start and end times, live countdowns and a transparent bid history.' },
-  { n: '03', title: 'Instant results', text: 'The moment the clock hits zero, the winner is decided. No waiting, no guesswork.' },
-];
+const SHOWCASE_SIZE = 3;
+const FRESH_SIZE = 8;
 
-function LiveNow() {
-  const live = useAsync((signal) => auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: 3 }, signal), []);
-  const items = live.data?.items ?? [];
-  if (live.status !== 'success' || !items.length) return null;
+/** A failed section request shouldn't blank the page — treat it as "nothing to show". */
+const itemsOrEmpty = (request) =>
+  request
+    .then((res) => res.items)
+    .catch((error) => {
+      if (isCanceled(error)) throw error; // let useAsync ignore aborted (stale) requests
+      return [];
+    });
 
-  return (
-    <section className="space-y-8">
-      <SectionHeading
-        eyebrow="Happening now"
-        title="Live auctions"
-        action={
-          <Button as={Link} to={paths.auctions} variant="ghost">
-            See all →
-          </Button>
-        }
-      />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((auction) => (
-          <AuctionCard key={auction.id} auction={auction} />
-        ))}
-      </div>
-    </section>
-  );
+function loadAuctions(signal) {
+  return Promise.all([
+    itemsOrEmpty(auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
+    itemsOrEmpty(auctionsApi.list({ status: 'scheduled', sort: 'starting_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
+    itemsOrEmpty(auctionsApi.list({ status: 'ended', sort: 'recently_ended', limit: SHOWCASE_SIZE }, signal)),
+  ]).then(([live, upcoming, ended]) => ({ live, upcoming, ended }));
 }
 
 function SystemStatus() {
@@ -79,40 +74,34 @@ function SystemStatus() {
 }
 
 export default function HomePage() {
+  const auctions = useAsync(loadAuctions, []);
+  // One artworks request feeds both "Fresh in the gallery" and the artist card thumbnails.
+  const artworks = useAsync((signal) => itemsOrEmpty(artworksApi.list({ sort: 'newest', limit: 24 }, signal)), []);
+  const artists = useAsync((signal) => itemsOrEmpty(artistsApi.list({ limit: 3 }, signal)), []);
+
+  const { live = [], upcoming = [], ended = [] } = auctions.data ?? {};
+  const allArtworks = artworks.data ?? [];
+
+  const featured = live[0] ?? upcoming[0] ?? null;
+  const showcase = [...live, ...upcoming, ...ended].filter((a) => a.id !== featured?.id).slice(0, SHOWCASE_SIZE);
+
   return (
     <div className="space-y-20 sm:space-y-28">
-      <section className="pt-4 sm:pt-12">
-        <p className="eyebrow text-accent motion-safe:animate-fade-up">Live digital art auctions</p>
-        <h1 className="mt-5 max-w-4xl text-display-xl motion-safe:animate-fade-up motion-safe:[animation-delay:80ms]">
-          Original art, <em className="gilded pr-1">won</em> in real time.
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-fg-muted motion-safe:animate-fade-up motion-safe:[animation-delay:160ms]">
-          Discover independent artists, follow timed auctions as they unfold, and place your bid the moment a piece
-          speaks to you.
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3 motion-safe:animate-fade-up motion-safe:[animation-delay:240ms]">
-          <Button as={Link} to={paths.auctions} size="lg">
-            Explore live auctions
-          </Button>
-          <Button as={Link} to={paths.gallery} size="lg" variant="secondary">
-            Browse the gallery
-          </Button>
-        </div>
-      </section>
+      <HomeHero
+        loading={auctions.status === 'loading' || (!featured && artworks.status === 'loading')}
+        auction={featured}
+        artwork={featured ? null : allArtworks[0]}
+      />
 
-      <LiveNow />
+      <AuctionShowcase items={showcase} />
 
       <hr className="rule-gold" />
 
-      <section className="grid gap-10 md:grid-cols-3 md:gap-8">
-        {pillars.map((pillar) => (
-          <div key={pillar.n}>
-            <p className="font-display text-4xl italic text-accent">{pillar.n}</p>
-            <h2 className="mt-3 text-display-sm">{pillar.title}</h2>
-            <p className="mt-2 text-fg-muted">{pillar.text}</p>
-          </div>
-        ))}
-      </section>
+      <FeaturedArtists artists={artists.data ?? []} artworks={allArtworks} />
+
+      <FreshArtworks loading={artworks.status === 'loading'} artworks={allArtworks.slice(0, FRESH_SIZE)} />
+
+      <HowItWorks />
 
       {import.meta.env.DEV && <SystemStatus />}
     </div>

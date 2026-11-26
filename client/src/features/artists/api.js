@@ -1,6 +1,7 @@
 import { api, unwrap, unwrapList } from '@/lib/api';
 
 export const artistsApi = {
+  list: (params, signal) => api.get('/artists', { params, signal }).then(unwrapList),
   get: (slug, signal) => api.get(`/artists/${slug}`, { signal }).then(unwrap),
   artworks: (slug, params, signal) => api.get(`/artists/${slug}/artworks`, { params, signal }).then(unwrapList),
   me: (signal) => api.get('/artists/me', { signal }).then(unwrap),
