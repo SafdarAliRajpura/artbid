@@ -1,0 +1,6 @@
+export { User } from './User.js';
+export { ArtistProfile } from './ArtistProfile.js';
+export { Artwork } from './Artwork.js';
+export { Auction } from './Auction.js';
+export { Bid } from './Bid.js';
+export { Notification } from './Notification.js';

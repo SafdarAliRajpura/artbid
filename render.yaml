@@ -1,0 +1,31 @@
+# Render Blueprint: New → Blueprint → select this repo.
+services:
+  - type: web
+    name: artbid-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false            # paste your Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false            # https://<your-app>.vercel.app
+      - key: TRUST_PROXY
+        value: "2"
+      - key: STORAGE_DRIVER
+        value: cloudinary
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: SMTP_URL
+        sync: false            # optional
+      - key: MAIL_FROM
+        value: "ArtBid <no-reply@artbid.app>"

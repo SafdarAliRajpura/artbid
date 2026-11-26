@@ -1,0 +1,49 @@
+import http from 'node:http';
+import { env } from './config/env.js';
+import { connectDB, disconnectDB, ensureIndexes } from './config/db.js';
+import { createApp } from './app.js';
+import { initSocket } from './sockets/index.js';
+import { registerNotificationListeners } from './services/notificationListeners.js';
+import { startAuctionScheduler, stopAuctionScheduler } from './services/auctionLifecycle.js';
+
+async function start() {
+  await connectDB();
+
+  const app = createApp(); // importing the app compiles every model
+  await ensureIndexes();
+  console.log('✔ Database indexes ensured');
+
+  const server = http.createServer(app);
+  const io = initSocket(server);
+  registerNotificationListeners();
+
+  server.listen(env.port, () => {
+    console.log(`✔ ArtBid API running on http://localhost:${env.port} (${env.nodeEnv})`);
+    if (!env.smtpUrl) console.log('ℹ SMTP_URL not set: emails are previewed in this terminal');
+    startAuctionScheduler();
+  });
+
+  const shutdown = (signal) => {
+    console.log(`\n${signal} received — shutting down gracefully…`);
+    stopAuctionScheduler();
+    io.close();
+    server.close(async () => {
+      await disconnectDB();
+      console.log('✔ Closed HTTP server and MongoDB connection');
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+process.on('unhandledRejection', (reason) => {
+  console.error('✖ Unhandled promise rejection:', reason);
+});
+
+start().catch((err) => {
+  console.error('✖ Failed to start server:', err.message);
+  process.exit(1);
+});

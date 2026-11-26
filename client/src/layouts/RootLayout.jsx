@@ -1,0 +1,189 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { paths } from '@/routes/paths';
+import { useAuth } from '@/hooks/useAuth';
+import { useNotifications } from '@/context/NotificationContext';
+import { roleLabel } from '@/lib/roles';
+import { Avatar, Button, Skeleton } from '@/components/ui';
+import { UserMenu } from '@/components/layout/UserMenu';
+import { NotificationBell } from '@/components/layout/NotificationBell';
+import { cn } from '@/lib/cn';
+
+function Logo() {
+  return (
+    <Link
+      to={paths.home}
+      aria-label="ArtBid home"
+      className="group inline-flex items-baseline font-display text-2xl font-semibold tracking-tight"
+    >
+      <span>Art</span>
+      <span className="italic text-accent transition-colors duration-200 group-hover:text-accent-hover">Bid</span>
+    </Link>
+  );
+}
+
+const desktopLink = ({ isActive }) =>
+  cn(
+    'relative py-1 text-sm tracking-wide transition-colors duration-200',
+    isActive
+      ? 'text-fg after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-accent'
+      : 'text-fg-muted hover:text-fg'
+  );
+
+const mobileLink = ({ isActive }) =>
+  cn(
+    'rounded-md px-3 py-3 text-base transition-colors duration-200',
+    isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-white/5 hover:text-fg'
+  );
+
+export default function RootLayout() {
+  const { status, user, artistProfile, isAuthenticated, isArtist, isBidder, logout } = useAuth();
+  const { unreadCount } = useNotifications();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  const navItems = [
+    { to: paths.auctions, label: 'Auctions' },
+    { to: paths.gallery, label: 'Gallery' },
+    ...(isArtist ? [{ to: paths.studio, label: 'Studio' }] : []),
+    ...(isBidder ? [{ to: paths.myBids, label: 'My bids' }] : []),
+  ];
+
+  async function handleMobileLogout() {
+    closeMenu();
+    await logout();
+    navigate(paths.home);
+  }
+
+  return (
+    <div className="grain flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
+      >
+        Skip to content
+      </a>
+
+      <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+        <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between">
+          <Logo />
+
+          <div className="hidden items-center gap-8 md:flex">
+            {navItems.map((item) => (
+              <NavLink key={item.to} to={item.to} className={desktopLink}>
+                {item.label}
+              </NavLink>
+            ))}
+
+            <div className="flex items-center gap-2 border-l border-line pl-6">
+              {status === 'loading' ? (
+                <Skeleton className="h-8 w-28 rounded-full" />
+              ) : isAuthenticated ? (
+                <>
+                  <NotificationBell />
+                  <UserMenu />
+                </>
+              ) : (
+                <>
+                  <Button as={Link} to={paths.login} variant="ghost" size="sm">
+                    Sign in
+                  </Button>
+                  <Button as={Link} to={paths.register} variant="outline" size="sm">
+                    Join ArtBid
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 md:hidden">
+            {isAuthenticated && <NotificationBell />}
+            <button
+              type="button"
+              className="inline-flex size-10 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                {menuOpen ? (
+                  <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+                ) : (
+                  <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h10" />
+                )}
+              </svg>
+            </button>
+          </div>
+        </nav>
+
+        {menuOpen && (
+          <div id="mobile-menu" className="border-t border-line md:hidden motion-safe:animate-fade-in">
+            <div className="page-shell flex flex-col gap-1 py-4">
+              {navItems.map((item) => (
+                <NavLink key={item.to} to={item.to} className={mobileLink} onClick={closeMenu}>
+                  {item.label}
+                </NavLink>
+              ))}
+
+              {isAuthenticated && (
+                <div className="mt-3 border-t border-line pt-4">
+                  <div className="flex items-center gap-3 px-3">
+                    <Avatar name={user.name} src={user.avatarUrl} size="lg" />
+                    <div>
+                      <p className="text-sm font-medium">{user.name}</p>
+                      <p className="text-xs text-fg-subtle">{roleLabel(user.role)}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-col gap-1">
+                    {isArtist && artistProfile && (
+                      <NavLink to={paths.artist(artistProfile.slug)} className={mobileLink} onClick={closeMenu}>
+                        Public profile
+                      </NavLink>
+                    )}
+                    <NavLink to={paths.notifications} className={mobileLink} onClick={closeMenu}>
+                      Notifications
+                      {unreadCount > 0 && <span className="ml-2 tabular-nums text-accent">{unreadCount}</span>}
+                    </NavLink>
+                    <button
+                      type="button"
+                      onClick={handleMobileLogout}
+                      className="rounded-md px-3 py-3 text-left text-base text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {status === 'guest' && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Button as={Link} to={paths.login} onClick={closeMenu} variant="secondary" size="lg">
+                    Sign in
+                  </Button>
+                  <Button as={Link} to={paths.register} onClick={closeMenu} size="lg">
+                    Join
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main id="main" className="page-shell flex-1 py-10 sm:py-14">
+        <Outlet />
+      </main>
+
+      <footer className="border-t border-line">
+        <div className="page-shell flex flex-col items-center justify-between gap-3 py-8 text-xs text-fg-subtle sm:flex-row">
+          <p>
+            <span className="font-display text-base italic text-fg-muted">ArtBid</span> — original art, auctioned live.
+          </p>
+          <p>© {new Date().getFullYear()} · A Brainy Beam internship project</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

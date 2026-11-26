@@ -1,0 +1,129 @@
+import { Avatar, Badge, Button, Card, EmptyState, Price, Skeleton } from '@/components/ui';
+import { useNow } from '@/hooks/useNow';
+import { displayBidder } from '@/lib/names';
+import { formatDateTime, formatRelative } from '@/lib/format';
+import { cn } from '@/lib/cn';
+
+function LeadBadge({ status }) {
+  return <Badge tone={status === 'ended' ? 'success' : 'accent'}>{status === 'ended' ? 'Winning' : 'Leading'}</Badge>;
+}
+
+/** Compact "latest 5" feed beside the bid form. */
+export function BidFeed({ bids, newIds, currentUserId, status }) {
+  useNow(15_000);
+  const latest = bids.slice(0, 5);
+  if (!latest.length) return null;
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between">
+        <p className="eyebrow text-fg-subtle">Latest bids</p>
+        {status === 'live' && (
+          <Badge tone="live" dot pulse>
+            Live feed
+          </Badge>
+        )}
+      </div>
+      <ol className="mt-4 space-y-3" aria-live="polite" aria-relevant="additions">
+        {latest.map((bid, index) => (
+          <li
+            key={bid.id}
+            className={cn('flex items-center justify-between gap-3', newIds.has(bid.id) && 'motion-safe:animate-fade-up')}
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" />
+              <span className="truncate text-sm">{displayBidder(bid.bidder, currentUserId)}</span>
+              {index === 0 && <LeadBadge status={status} />}
+            </span>
+            <span className="shrink-0 text-right">
+              <Price value={bid.amount} size="sm" tone={index === 0 ? 'accent' : 'default'} />
+              <span className="block text-[0.6875rem] text-fg-subtle">{formatRelative(bid.createdAt)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+/** Full history table (newest first) with "show older bids". */
+export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
+  useNow(30_000);
+
+  if (list.status === 'loading') {
+    return (
+      <div className="space-y-2" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-14 w-full rounded-lg" />
+        ))}
+      </div>
+    );
+  }
+
+  if (list.status === 'error' && !bids.length) {
+    return (
+      <EmptyState
+        title="We couldn't load the bid history"
+        description={list.error?.message}
+        action={<Button variant="outline" onClick={list.reload}>Try again</Button>}
+      />
+    );
+  }
+
+  if (!bids.length) {
+    return (
+      <EmptyState
+        title="No bids yet"
+        description={status === 'live' ? 'Be the first to bid on this piece.' : 'Bids will appear here once the auction opens.'}
+      />
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <table className="w-full text-sm">
+        <caption className="sr-only">Bid history, newest first</caption>
+        <thead className="border-b border-line text-left text-fg-subtle">
+          <tr>
+            <th scope="col" className="px-4 py-3 font-medium">Bidder</th>
+            <th scope="col" className="px-4 py-3 text-right font-medium">Amount</th>
+            <th scope="col" className="hidden px-4 py-3 text-right font-medium sm:table-cell">Time</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {bids.map((bid, index) => {
+            const mine = currentUserId && bid.bidder?.id === currentUserId;
+            return (
+              <tr key={bid.id} className={cn(mine && 'bg-accent-soft', newIds.has(bid.id) && 'motion-safe:animate-fade-in')}>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" />
+                    <span className={cn(mine && 'font-medium text-accent')}>{displayBidder(bid.bidder, currentUserId)}</span>
+                    {index === 0 && <LeadBadge status={status} />}
+                  </div>
+                  <span className="mt-1 block text-xs text-fg-subtle sm:hidden">{formatRelative(bid.createdAt)}</span>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <Price value={bid.amount} size="sm" tone={index === 0 ? 'accent' : 'default'} />
+                </td>
+                <td
+                  className="hidden px-4 py-3 text-right tabular-nums text-fg-subtle sm:table-cell"
+                  title={formatDateTime(bid.createdAt)}
+                >
+                  {formatRelative(bid.createdAt)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {list.hasMore && (
+        <div className="border-t border-line p-3 text-center">
+          <Button variant="ghost" size="sm" onClick={list.loadMore} loading={list.status === 'loading-more'}>
+            Show older bids
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

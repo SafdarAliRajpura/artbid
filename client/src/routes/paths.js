@@ -1,0 +1,18 @@
+export const paths = {
+  home: '/',
+  auctions: '/auctions',
+  auction: (id = ':auctionId') => `/auctions/${id}`,
+  gallery: '/artworks',
+  artwork: (id = ':artworkId') => `/artworks/${id}`,
+  artist: (slug = ':slug') => `/artists/${slug}`,
+  login: '/login',
+  register: '/register',
+  studio: '/studio',
+  studioProfile: '/studio/profile',
+  studioNewArtwork: '/studio/artworks/new',
+  studioEditArtwork: (id = ':artworkId') => `/studio/artworks/${id}/edit`,
+  studioNewAuction: '/studio/auctions/new',
+  myBids: '/me/bids',
+  notifications: '/notifications',
+  styleguide: '/styleguide',
+};

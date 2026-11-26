@@ -1,0 +1,124 @@
+import { ArtistProfile, Artwork, Auction } from '../models/index.js';
+import { ARTWORK_STATUS, AUCTION_STATUS } from '../config/constants.js';
+import { ApiError } from '../utils/ApiError.js';
+import { ok, paginate } from '../utils/respond.js';
+import { escapeRegex } from '../utils/strings.js';
+import { findArtworksPage } from '../services/artwork.service.js';
+import { saveImage, deleteImage } from '../services/storage/index.js';
+
+async function withStats(profile) {
+  const [artworks, sold, liveAuctions] = await Promise.all([
+    Artwork.countDocuments({ profile: profile._id }),
+    Artwork.countDocuments({ profile: profile._id, status: ARTWORK_STATUS.SOLD }),
+    Auction.countDocuments({ profile: profile._id, status: AUCTION_STATUS.LIVE }),
+  ]);
+  return { ...profile.toJSON(), stats: { artworks, sold, liveAuctions } };
+}
+
+async function findMyProfile(req, extraSelect) {
+  const query = ArtistProfile.findOne({ user: req.user._id }).populate('user', 'name createdAt');
+  if (extraSelect) query.select(extraSelect);
+  const profile = await query;
+  if (!profile) throw ApiError.notFound('Artist profile not found');
+  return profile;
+}
+
+/* ---------- public ---------- */
+
+export async function listArtists(req, res) {
+  const { q, page, limit } = req.valid.query;
+  const filter = q ? { displayName: { $regex: escapeRegex(q), $options: 'i' } } : {};
+
+  const [profiles, total] = await Promise.all([
+    ArtistProfile.find(filter)
+      .sort({ isVerified: -1, createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    ArtistProfile.countDocuments(filter),
+  ]);
+
+  const counts = await Artwork.aggregate([
+    { $match: { profile: { $in: profiles.map((p) => p._id) } } },
+    { $group: { _id: '$profile', count: { $sum: 1 } } },
+  ]);
+  const countByProfile = new Map(counts.map((c) => [String(c._id), c.count]));
+
+  const items = profiles.map((profile) => ({
+    ...profile.toJSON(),
+    artworksCount: countByProfile.get(String(profile._id)) ?? 0,
+  }));
+
+  ok(res, items, paginate({ page, limit, total }));
+}
+
+export async function getArtist(req, res) {
+  const profile = await ArtistProfile.findOne({ slug: req.valid.params.slug }).populate(
+    'user',
+    'name createdAt'
+  );
+  if (!profile) throw ApiError.notFound('Artist not found');
+  ok(res, await withStats(profile));
+}
+
+export async function listArtistArtworks(req, res) {
+  const profile = await ArtistProfile.findOne({ slug: req.valid.params.slug }).select('_id');
+  if (!profile) throw ApiError.notFound('Artist not found');
+
+  const { medium, status, sort, page, limit } = req.valid.query;
+  const filter = { profile: profile._id };
+  if (medium) filter.medium = { $in: medium };
+  if (status) filter.status = { $in: status };
+
+  const { items, meta } = await findArtworksPage(filter, { sort, page, limit });
+  ok(res, items, meta);
+}
+
+/* ---------- signed-in artist ---------- */
+
+export async function getMyProfile(req, res) {
+  ok(res, await withStats(await findMyProfile(req)));
+}
+
+export async function updateMyProfile(req, res) {
+  const profile = await findMyProfile(req);
+  const { socialLinks, ...fields } = req.valid.body;
+
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined) profile[key] = value;
+  }
+  if (socialLinks) {
+    for (const [key, value] of Object.entries(socialLinks)) {
+      if (value !== undefined) profile.socialLinks[key] = value;
+    }
+  }
+
+  await profile.save(); // slug intentionally stays the same so links never break
+  ok(res, await withStats(profile));
+}
+
+/** PUT /artists/me/avatar and /artists/me/cover — multipart field "image" */
+export const uploadProfileImage = (kind) => async (req, res) => {
+  if (!req.file) {
+    throw ApiError.badRequest('Validation failed', [{ field: 'image', in: 'body', message: 'Choose an image to upload' }]);
+  }
+
+  const profile = await findMyProfile(req, '+avatarPublicId +coverPublicId');
+  const saved = await saveImage(req.file.buffer, kind === 'avatar' ? 'avatars' : 'covers');
+
+  const previousId = profile[`${kind}PublicId`];
+  profile[`${kind}Url`] = saved.url;
+  profile[`${kind}PublicId`] = saved.publicId;
+  await profile.save();
+
+  if (kind === 'avatar') {
+    req.user.avatarUrl = saved.url;
+    await req.user.save();
+  }
+
+  if (previousId) await deleteImage(previousId).catch(() => {});
+
+  const result = await withStats(profile);
+  delete result.avatarPublicId;
+  delete result.coverPublicId;
+  ok(res, result);
+};

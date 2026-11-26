@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { validate } from '../middleware/validate.js';
+import { authenticate, requireArtist } from '../middleware/auth.js';
+import { uploadArtworkImages } from '../middleware/upload.js';
+import { idParams } from '../validators/common.js';
+import { listArtworksQuery, createArtworkBody, updateArtworkBody } from '../validators/artwork.schemas.js';
+import {
+  listArtworks,
+  getArtwork,
+  createArtwork,
+  updateArtwork,
+  deleteArtwork,
+} from '../controllers/artwork.controller.js';
+
+const router = Router();
+
+router.get('/', validate({ query: listArtworksQuery }), listArtworks);
+router.post(
+  '/',
+  authenticate,
+  requireArtist,
+  uploadArtworkImages, // parses multipart → req.files + req.body
+  validate({ body: createArtworkBody }),
+  createArtwork
+);
+router.get('/:id', validate({ params: idParams }), getArtwork);
+router.patch('/:id', authenticate, requireArtist, validate({ params: idParams, body: updateArtworkBody }), updateArtwork);
+router.delete('/:id', authenticate, requireArtist, validate({ params: idParams }), deleteArtwork);
+
+export default router;

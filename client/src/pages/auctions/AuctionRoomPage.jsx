@@ -1,0 +1,374 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { useAuth } from '@/hooks/useAuth';
+import { usePagedList } from '@/hooks/usePagedList';
+import { useRoom, useSocketConnected, useSocketEvent } from '@/hooks/useSocket';
+import { auctionsApi } from '@/features/auctions/api';
+import { Countdown } from '@/features/auctions/Countdown';
+import { BidForm } from '@/features/auctions/BidForm';
+import { BidFeed, BidHistoryTable } from '@/features/auctions/BidHistory';
+import { ConnectionStatus } from '@/features/auctions/ConnectionStatus';
+import { Alert, AuctionStatusBadge, Avatar, Button, Card, EmptyState, Price, SectionHeading, Skeleton, Spinner } from '@/components/ui';
+import { paths } from '@/routes/paths';
+import { isCanceled } from '@/lib/api';
+import { serverNow } from '@/lib/clock';
+import { aspectRatioOf } from '@/lib/media';
+import { formatDateTime, formatPrice } from '@/lib/format';
+import { maskName } from '@/lib/names';
+
+const OPEN = ['scheduled', 'live'];
+
+function RoomSkeleton() {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]" aria-hidden="true">
+      <Skeleton className="aspect-[4/5] w-full rounded-frame" />
+      <div className="space-y-4">
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="h-14 w-4/5" />
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    </div>
+  );
+}
+
+export default function AuctionRoomPage() {
+  const { auctionId } = useParams();
+  const location = useLocation();
+  const { user, isBidder } = useAuth();
+  const connected = useSocketConnected();
+
+  const [auction, setAuction] = useState(null);
+  const [loadState, setLoadState] = useState({ status: 'loading', error: null });
+  const [liveBids, setLiveBids] = useState([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [flash, setFlash] = useState(undefined);
+  const [viewers, setViewers] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const [closing, setClosing] = useState(false);
+
+  const auctionRef = useRef(null);
+  useEffect(() => {
+    auctionRef.current = auction;
+  }, [auction]);
+
+  /* ---------- loading ---------- */
+
+  const load = useCallback(
+    async (signal) => {
+      try {
+        const fresh = await auctionsApi.get(auctionId, signal);
+        setAuction((current) => (current && current.id === fresh.id && fresh.bidCount < current.bidCount ? current : fresh));
+        setLoadState({ status: 'ready', error: null });
+        if (!OPEN.includes(fresh.status) || new Date(fresh.endTime).getTime() > serverNow()) setClosing(false);
+        return fresh;
+      } catch (err) {
+        if (isCanceled(err)) return null;
+        setLoadState((current) => (current.status === 'ready' ? current : { status: 'error', error: err }));
+        return null;
+      }
+    },
+    [auctionId]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAuction(null);
+    setLoadState({ status: 'loading', error: null });
+    setLiveBids([]);
+    setNotice(null);
+    setClosing(false);
+    setFlash(undefined);
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  const history = usePagedList(
+    (page, signal) => auctionsApi.bids(auctionId, { page, limit: 20 }, signal),
+    [auctionId, historyVersion]
+  );
+
+  const refreshAll = useCallback(() => {
+    load();
+    setLiveBids([]);
+    setHistoryVersion((v) => v + 1);
+  }, [load]);
+
+  /* ---------- real-time ---------- */
+
+  useRoom({ join: 'auction:join', leave: 'auction:leave', payload: { auctionId } });
+
+  const applySummary = useCallback((s) => {
+    setAuction((current) => {
+      if (!current || s.auctionId !== current.id || s.bidCount < current.bidCount) return current;
+      return {
+        ...current,
+        status: s.status ?? current.status,
+        currentPrice: s.currentPrice ?? current.currentPrice,
+        nextMinBid: s.nextMinBid ?? current.nextMinBid,
+        bidCount: s.bidCount ?? current.bidCount,
+        startTime: s.startTime ?? current.startTime,
+        endTime: s.endTime ?? current.endTime,
+        highestBidder: s.highestBidder ?? current.highestBidder,
+        ...(s.winner !== undefined && { winner: s.winner }),
+      };
+    });
+  }, []);
+
+  useSocketEvent('auction:bid', (payload) => {
+    if (payload.auctionId !== auctionId) return;
+    const wasLeading = Boolean(user && auctionRef.current?.highestBidder?.id === user.id);
+    applySummary(payload);
+    setLiveBids((current) => (current.some((b) => b.id === payload.bid.id) ? current : [payload.bid, ...current]));
+    setFlash((f) => (f ?? 0) + 1);
+    if (wasLeading && payload.bid.bidder?.id !== user.id) {
+      setNotice({ tone: 'warning', text: `You've been outbid. The minimum bid is now ${formatPrice(payload.nextMinBid)}.` });
+    }
+  });
+
+  useSocketEvent('auction:extended', (payload) => {
+    if (payload.auctionId !== auctionId) return;
+    applySummary(payload);
+    setClosing(false);
+    setNotice({ tone: 'info', text: 'A last-minute bid extended the auction. Everyone gets a fair final chance.' });
+  });
+
+  useSocketEvent('auction:status', (payload) => {
+    if (payload.auctionId === auctionId) applySummary(payload);
+  });
+
+  useSocketEvent('auction:ended', (payload) => {
+    if (payload.auctionId !== auctionId) return;
+    applySummary({ ...payload, status: 'ended' });
+    setClosing(false);
+    load(); // pick up endedAt + populated winner
+  });
+
+  useSocketEvent('auction:viewers', (payload) => {
+    if (payload.auctionId === auctionId) setViewers(payload.count);
+  });
+
+  // After a dropped connection comes back, resync everything we may have missed
+  const connection = useRef({ seen: false, lost: false });
+  useEffect(() => {
+    const c = connection.current;
+    if (connected) {
+      if (c.lost) refreshAll();
+      c.seen = true;
+      c.lost = false;
+    } else if (c.seen) {
+      c.lost = true;
+    }
+  }, [connected, refreshAll]);
+
+  // Polling fallback while the socket is down
+  const isOpen = auction ? OPEN.includes(auction.status) : false;
+  useEffect(() => {
+    if (connected || !isOpen) return undefined;
+    const timer = setInterval(async () => {
+      const previousCount = auctionRef.current?.bidCount;
+      const fresh = await load();
+      if (fresh && fresh.bidCount !== previousCount) {
+        setLiveBids([]);
+        setHistoryVersion((v) => v + 1);
+        setFlash((f) => (f ?? 0) + 1);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [connected, isOpen, load]);
+
+  /* ---------- actions ---------- */
+
+  const handleEndReached = useCallback(() => {
+    setClosing(true);
+    setTimeout(() => load(), 2500); // GET also closes it on the server (check on access)
+  }, [load]);
+
+  const handleStartReached = useCallback(() => {
+    setTimeout(() => load(), 1500);
+  }, [load]);
+
+  const submitBid = useCallback(
+    async (amount) => {
+      const result = await auctionsApi.placeBid(auctionId, amount);
+      applySummary({ auctionId, ...result.auction });
+      setLiveBids((current) => (current.some((b) => b.id === result.bid.id) ? current : [result.bid, ...current]));
+      setFlash((f) => (f ?? 0) + 1);
+      setNotice({
+        tone: 'success',
+        text: result.auction.extended
+          ? `Bid placed at ${formatPrice(amount)}. Your late bid extended the auction.`
+          : `Bid placed at ${formatPrice(amount)}. You're the highest bidder.`,
+      });
+    },
+    [auctionId, applySummary]
+  );
+
+  /* ---------- derived ---------- */
+
+  const bids = useMemo(() => {
+    const seen = new Set();
+    return [...liveBids, ...history.items].filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true)));
+  }, [liveBids, history.items]);
+  const newIds = useMemo(() => new Set(liveBids.map((b) => b.id)), [liveBids]);
+
+  if (loadState.status === 'loading' || !auction) {
+    if (loadState.status === 'error') {
+      const missing = loadState.error.status === 404 || loadState.error.status === 400;
+      return (
+        <EmptyState
+          title={missing ? "This auction doesn't exist" : "We couldn't open the auction room"}
+          description={missing ? 'The link may be wrong, or the auction was removed.' : loadState.error.message}
+          action={<Button as={Link} to={paths.auctions} variant="outline">Browse auctions</Button>}
+        />
+      );
+    }
+    return <RoomSkeleton />;
+  }
+
+  const a = auction;
+  const artwork = a.artwork ?? {};
+  const image = artwork.images?.[0];
+  const hasBids = a.bidCount > 0;
+  const isLeader = Boolean(user && a.highestBidder?.id === user.id);
+  const isOwner = Boolean(user && a.artist === user.id);
+  const isWinner = Boolean(user && a.status === 'ended' && a.winner?.id === user.id);
+
+  const priceLabel =
+    a.status === 'ended' ? (hasBids ? 'Final price' : 'Starting price') : hasBids ? 'Current bid' : 'Starting price';
+
+  let bidArea = null;
+  if (a.status === 'live') {
+    if (closing) {
+      bidArea = (
+        <div className="flex items-center gap-3 text-fg-muted">
+          <Spinner size="sm" className="text-accent" /> Closing the auction…
+        </div>
+      );
+    } else if (!user) {
+      bidArea = (
+        <div className="space-y-3">
+          <Button as={Link} to={paths.login} state={{ from: location }} size="lg" fullWidth>
+            Sign in to bid
+          </Button>
+          <p className="text-center text-sm text-fg-muted">
+            New here?{' '}
+            <Link to={`${paths.register}?role=bidder`} state={{ from: location }} className="text-accent underline-offset-4 hover:underline">
+              Create a collector account
+            </Link>
+          </p>
+        </div>
+      );
+    } else if (isOwner) {
+      bidArea = <p className="text-sm text-fg-muted">This is your auction. Bids appear here the moment they land.</p>;
+    } else if (!isBidder) {
+      bidArea = <p className="text-sm text-fg-muted">Only collector accounts can bid. Artists can watch auctions live.</p>;
+    } else {
+      bidArea = <BidForm auction={a} onSubmit={submitBid} onConflict={() => load()} disabled={isLeader} />;
+    }
+  } else if (a.status === 'scheduled') {
+    bidArea = (
+      <p className="text-sm text-fg-muted">
+        Bidding opens when the countdown reaches zero{isBidder ? '. Keep this page open and it will unlock automatically.' : '.'}
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-16">
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
+        <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div className="grid place-items-center overflow-hidden rounded-frame bg-surface-sunken shadow-frame">
+            {image && (
+              <img
+                src={image.url}
+                alt={artwork.title ?? ''}
+                className="max-h-[78vh] w-full object-contain"
+                style={{ aspectRatio: aspectRatioOf(image) }}
+              />
+            )}
+          </div>
+          <Link to={paths.artwork(artwork.id)} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
+            View artwork details →
+          </Link>
+        </figure>
+
+        <div className="space-y-6">
+          <header className="space-y-4 motion-safe:animate-fade-up">
+            <div className="flex flex-wrap items-center gap-3">
+              <AuctionStatusBadge status={a.status} />
+              {isOpen && <ConnectionStatus connected={connected} />}
+              {viewers > 1 && <span className="text-xs text-fg-subtle">{viewers} watching</span>}
+            </div>
+            <h1 className="text-display-lg">{artwork.title}</h1>
+            {a.profile && (
+              <Link to={paths.artist(a.profile.slug)} className="group inline-flex items-center gap-3">
+                <Avatar name={a.profile.displayName} src={a.profile.avatarUrl} size="md" />
+                <span className="text-sm text-fg-muted transition-colors group-hover:text-accent">by {a.profile.displayName}</span>
+              </Link>
+            )}
+          </header>
+
+          <Card className={a.status === 'live' ? 'space-y-6 p-6 ring-1 ring-live/30' : 'space-y-6 p-6'}>
+            {a.status === 'live' && (
+              <div>
+                <p className="eyebrow mb-3 text-fg-subtle">Ends in</p>
+                <Countdown target={a.endTime} label="Ends in" onComplete={handleEndReached} />
+              </div>
+            )}
+            {a.status === 'scheduled' && (
+              <div>
+                <p className="eyebrow mb-3 text-fg-subtle">Opens in</p>
+                <Countdown target={a.startTime} label="Opens in" onComplete={handleStartReached} />
+                <p className="mt-3 text-xs text-fg-subtle">{formatDateTime(a.startTime)}</p>
+              </div>
+            )}
+            {a.status === 'ended' && (
+              <div className="space-y-1">
+                {a.winner ? (
+                  <>
+                    <p className="eyebrow text-fg-subtle">{isWinner ? 'Congratulations' : 'Sold to'}</p>
+                    <p className="font-display text-3xl">{isWinner ? 'You won this piece!' : maskName(a.winner.name)}</p>
+                  </>
+                ) : (
+                  <p className="font-display text-3xl">Ended without bids</p>
+                )}
+                <p className="text-sm text-fg-subtle">Closed {formatDateTime(a.endedAt ?? a.endTime)}</p>
+              </div>
+            )}
+            {a.status === 'cancelled' && (
+              <p className="font-display text-2xl">This auction was cancelled before it opened.</p>
+            )}
+
+            <div className="border-t border-line pt-6">
+              <p className="eyebrow text-fg-subtle">{priceLabel}</p>
+              <Price value={hasBids ? a.currentPrice : a.startingPrice} size="xl" tone="accent" flashKey={flash} />
+              <p className="mt-1 text-sm text-fg-muted">
+                {a.bidCount} {a.bidCount === 1 ? 'bid' : 'bids'}
+                {hasBids &&
+                  OPEN.includes(a.status) &&
+                  (isLeader ? ' · You are leading' : ` · Leading: ${maskName(a.highestBidder?.name)}`)}
+              </p>
+            </div>
+
+            {isLeader && a.status === 'live' && <Alert tone="success">You're the highest bidder. We'll show it here if anyone outbids you.</Alert>}
+            {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+            {bidArea}
+          </Card>
+
+          <BidFeed bids={bids} newIds={newIds} currentUserId={user?.id} status={a.status} />
+
+          {OPEN.includes(a.status) && (
+            <p className="text-xs text-fg-subtle">
+              Anti-sniping: a bid in the final minute extends the auction, so the countdown may jump back.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <section className="space-y-6">
+        <SectionHeading title="Bid history" description={`${a.bidCount} ${a.bidCount === 1 ? 'bid' : 'bids'}, newest first.`} />
+        <BidHistoryTable list={history} bids={bids} newIds={newIds} currentUserId={user?.id} status={a.status} />
+      </section>
+    </div>
+  );
+}

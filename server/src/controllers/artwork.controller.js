@@ -1,0 +1,119 @@
+import { Artwork, Auction, ArtistProfile } from '../models/index.js';
+import { ARTWORK_STATUS } from '../config/constants.js';
+import { ApiError } from '../utils/ApiError.js';
+import { ok, created } from '../utils/respond.js';
+import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
+import { saveImages, deleteImage } from '../services/storage/index.js';
+
+async function findOwnedArtwork(req) {
+  const artwork = await Artwork.findById(req.valid.params.id);
+  if (!artwork) throw ApiError.notFound('Artwork not found');
+  if (!artwork.artist.equals(req.user._id)) throw ApiError.forbidden('You can only manage your own artworks');
+  return artwork;
+}
+
+/* ---------- public ---------- */
+
+export async function listArtworks(req, res) {
+  const { q, medium, tag, artist, status, sort, page, limit } = req.valid.query;
+
+  const filter = {};
+  if (q) filter.$text = { $search: q };
+  if (medium) filter.medium = { $in: medium };
+  if (tag) filter.tags = tag;
+  if (artist) filter.artist = artist;
+  if (status) filter.status = { $in: status };
+
+  const { items, meta } = await findArtworksPage(filter, { sort, page, limit });
+  ok(res, items, meta);
+}
+
+export async function getArtwork(req, res) {
+  const artwork = await Artwork.findById(req.valid.params.id).populate('profile', PROFILE_PUBLIC_FIELDS);
+  if (!artwork) throw ApiError.notFound('Artwork not found');
+
+  const latestAuction = await Auction.findOne({ artwork: artwork._id })
+    .sort({ createdAt: -1 })
+    .select('status startingPrice currentPrice minIncrement startTime endTime bidCount winner');
+
+  ok(res, { ...artwork.toJSON(), latestAuction });
+}
+
+/* ---------- artist (owner) ---------- */
+
+export async function createArtwork(req, res) {
+  const files = req.files ?? [];
+  if (!files.length) {
+    throw ApiError.badRequest('Validation failed', [{ field: 'images', in: 'body', message: 'Add at least one image' }]);
+  }
+
+  const profile = await ArtistProfile.findOne({ user: req.user._id }).select('_id');
+  if (!profile) throw ApiError.badRequest('Create your artist profile before uploading artworks');
+
+  const images = await saveImages(files, 'artworks');
+
+  try {
+    const { title, description, medium, tags, year, width, height } = req.valid.body;
+    const cover = images[0];
+
+    const artwork = await Artwork.create({
+      artist: req.user._id,
+      profile: profile._id,
+      title,
+      description,
+      medium,
+      tags,
+      year,
+      dimensions:
+        width && height
+          ? { width, height, unit: 'px' }
+          : { width: cover.original.width, height: cover.original.height, unit: 'px' },
+      images: images.map(({ url, publicId, width: w, height: h }) => ({ url, publicId, width: w, height: h })),
+      status: ARTWORK_STATUS.AVAILABLE,
+    });
+
+    await artwork.populate('profile', PROFILE_PUBLIC_FIELDS);
+    created(res, artwork);
+  } catch (err) {
+    await Promise.allSettled(images.map((img) => deleteImage(img.publicId)));
+    throw err;
+  }
+}
+
+export async function updateArtwork(req, res) {
+  const artwork = await findOwnedArtwork(req);
+  if (artwork.status === ARTWORK_STATUS.SOLD) throw ApiError.conflict('Sold artworks can no longer be edited');
+
+  const { width, height, ...fields } = req.valid.body;
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined) artwork[key] = value;
+  }
+  if (width !== undefined || height !== undefined) {
+    artwork.dimensions = {
+      width: width ?? artwork.dimensions?.width,
+      height: height ?? artwork.dimensions?.height,
+      unit: 'px',
+    };
+  }
+
+  await artwork.save();
+  await artwork.populate('profile', PROFILE_PUBLIC_FIELDS);
+  ok(res, artwork);
+}
+
+export async function deleteArtwork(req, res) {
+  const artwork = await findOwnedArtwork(req);
+
+  if (artwork.status === ARTWORK_STATUS.IN_AUCTION) {
+    throw ApiError.conflict('This artwork is in an auction and cannot be deleted');
+  }
+  if (artwork.status === ARTWORK_STATUS.SOLD) throw ApiError.conflict('Sold artworks cannot be deleted');
+  if (await Auction.exists({ artwork: artwork._id })) {
+    throw ApiError.conflict('Artworks with auction history cannot be deleted');
+  }
+
+  await artwork.deleteOne();
+  await Promise.allSettled(artwork.images.map((img) => deleteImage(img.publicId)));
+
+  ok(res, { deleted: true, id: artwork.id });
+}
