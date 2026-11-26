@@ -18,7 +18,7 @@ export default function StudioPage() {
   const profile = useAsync((signal) => artistsApi.me(signal), []);
   const auctions = useAsync(
     (signal) =>
-      auctionsApi.list({ artist: user.id, status: 'scheduled,live,ended,cancelled', sort: 'newest', limit: 20 }, signal),
+      auctionsApi.list({ artist: user.id, status: 'scheduled,live,ended,cancelled', sort: 'newest', limit: 48 }, signal),
     [user.id]
   );
   const works = usePagedList(
@@ -108,7 +108,7 @@ export default function StudioPage() {
           <Card key={label} className="p-4 sm:p-5">
             <dt className="eyebrow text-fg-subtle">{label}</dt>
             <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums">
-              {value ?? <Skeleton className="h-9 w-12" />}
+              {value ?? (profile.status === 'error' ? <span className="text-fg-subtle">—</span> : <Skeleton className="h-9 w-12" />)}
             </dd>
           </Card>
         ))}

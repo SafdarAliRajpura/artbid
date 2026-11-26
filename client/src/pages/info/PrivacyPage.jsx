@@ -1,0 +1,63 @@
+import { DraftNotice, InfoPage, Section } from './InfoPage';
+
+export default function PrivacyPage() {
+  return (
+    <InfoPage
+      eyebrow="Legal"
+      title="Privacy"
+      intro="What ArtBid stores about you, why, and who can see it."
+      updated="27 November 2026"
+    >
+      <DraftNotice />
+
+      <Section title="What we store">
+        <ul>
+          <li><strong>Account:</strong> your name, email address, role (collector or artist) and a securely hashed password. We never store your password itself.</li>
+          <li><strong>Activity:</strong> the bids you place, the auctions you win and your notifications.</li>
+          <li><strong>Artists:</strong> your public profile (display name, bio, location, links, avatar and cover image) and the artworks you upload.</li>
+        </ul>
+      </Section>
+
+      <Section title="Who can see what">
+        <ul>
+          <li>Artist profiles and artworks are public.</li>
+          <li>
+            <strong>Bidders are anonymous to the public.</strong> In each auction you appear as a bidder number (for
+            example "Bidder 7F3A"), which is different in every auction. Your name, email and account ID are never shown
+            to other people.
+          </li>
+          <li>When you win, the artist receives your name and email so they can arrange payment and delivery.</li>
+        </ul>
+      </Section>
+
+      <Section title="Cookies">
+        <p>
+          ArtBid uses a single, essential cookie to keep you signed in. It can't be read by scripts on the page, and
+          signing out ends that session on our servers too. There are no advertising or tracking cookies and no
+          third-party analytics.
+        </p>
+      </Section>
+
+      <Section title="Images">
+        <p>
+          Uploaded images are re-encoded before they're stored, which removes hidden metadata such as camera details
+          and GPS location.
+        </p>
+      </Section>
+
+      <Section title="Where your data lives">
+        <ul>
+          <li>The website is served by Vercel and the API runs on Render.</li>
+          <li>Account and auction data is stored in MongoDB Atlas; artwork images are stored on Cloudinary.</li>
+          <li>Notification emails, when enabled, are sent through an email provider.</li>
+        </ul>
+      </Section>
+
+      <Section title="Your choices">
+        <p>
+          You can update your profile at any time. To have your account and its data deleted, contact the ArtBid team.
+        </p>
+      </Section>
+    </InfoPage>
+  );
+}

@@ -8,6 +8,7 @@ import { Alert, Badge, Button, Card, EmptyState, Input, PageLoader, Select, Text
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { MEDIUMS, mediumLabel, parseTags } from '@/lib/media';
+import { responsiveImage } from '@/lib/images';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const EMPTY = { title: '', medium: '', year: '', description: '', tags: '', width: '', height: '' };
@@ -104,9 +105,10 @@ export default function ArtworkFormPage() {
           medium: form.medium,
           description: form.description.trim(),
           tags,
-          ...(form.year && { year: Number(form.year) }),
-          ...(form.width && { width: Number(form.width) }),
-          ...(form.height && { height: Number(form.height) }),
+          // An emptied field is sent as null so the server clears it
+          year: form.year ? Number(form.year) : null,
+          width: form.width ? Number(form.width) : null,
+          height: form.height ? Number(form.height) : null,
         });
       } else {
         const data = new FormData();
@@ -153,7 +155,7 @@ export default function ArtworkFormPage() {
               <div className="grid grid-cols-3 gap-3">
                 {existing.data.images.map((img, index) => (
                   <div key={img.url} className="relative overflow-hidden rounded-md border border-line">
-                    <img src={img.url} alt="" className="aspect-square w-full object-cover" />
+                    <img {...responsiveImage(img, { width: 160 })} alt="" className="aspect-square w-full object-cover" />
                     {index === 0 && (
                       <Badge tone="accent" className="absolute left-2 top-2 bg-canvas/80">
                         Cover

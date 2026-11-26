@@ -57,3 +57,27 @@ describe('seed guard', () => {
     expect(isLocalMongoUri('')).toBe(false);
   });
 });
+
+describe('editing artworks', () => {
+  it('can clear the year and dimensions', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const artwork = await Artwork.create({
+      artist: artist._id,
+      profile: profile._id,
+      title: 'Clearable',
+      medium: 'illustration',
+      year: 2024,
+      dimensions: { width: 1200, height: 900, unit: 'px' },
+      images: [{ url: 'https://example.com/a.webp', width: 10, height: 10 }],
+    });
+    const agent = await loginAgent(artist);
+
+    const res = await agent.patch(`/api/artworks/${artwork._id}`).send({ year: null, width: null, height: null }).expect(200);
+    expect(res.body.data.year).toBeUndefined();
+    expect(res.body.data.dimensions).toBeUndefined();
+
+    const fresh = await Artwork.findById(artwork._id).lean();
+    expect(fresh.year).toBeUndefined();
+    expect(fresh.dimensions).toBeUndefined();
+  });
+});

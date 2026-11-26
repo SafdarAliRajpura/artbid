@@ -81,7 +81,8 @@ export default function GalleryPage() {
         },
         signal
       ),
-    [values.q, values.medium, values.status, values.sort]
+    [values.q, values.medium, values.status, values.sort],
+    { cacheKey: 'gallery' }
   );
 
   const spotlight = useAsync(loadSpotlight, []);

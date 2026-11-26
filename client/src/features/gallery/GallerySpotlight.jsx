@@ -3,14 +3,15 @@ import { Price, Skeleton } from '@/components/ui';
 import { CompactCountdown } from '@/features/auctions/Countdown';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 
 function Stat({ value, label }) {
   return (
-    <div>
-      <dd className="font-display text-4xl leading-none text-fg lining-nums tabular-nums sm:text-5xl">{value ?? '—'}</dd>
+    <div className="flex flex-col-reverse">
       <dt className="eyebrow mt-2 text-fg-subtle">{label}</dt>
+      <dd className="font-display text-4xl leading-none text-fg lining-nums tabular-nums sm:text-5xl">{value ?? '—'}</dd>
     </div>
   );
 }
@@ -34,7 +35,7 @@ function SpotlightPiece({ auction, artwork }) {
           <div className="bg-paper-100 p-3 sm:p-4">
             <div className="max-h-[30rem] overflow-hidden bg-surface-sunken" style={{ aspectRatio: aspectRatioOf(cover) }}>
               {cover && (
-                <img src={cover.url} alt={piece.title} fetchPriority="high" decoding="async" className="size-full object-cover" />
+                <img {...responsiveImage(cover, { sizes: SIZES.hero })} alt={piece.title} fetchPriority="high" decoding="async" className="size-full object-cover" />
               )}
             </div>
           </div>
@@ -85,7 +86,7 @@ export function GallerySpotlight({ loading, auction, artwork, stats }) {
     <section className="relative isolate overflow-hidden rounded-3xl border border-line">
       {cover && (
         <img
-          src={cover.url}
+          {...responsiveImage(cover, { width: 96 })}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 -z-20 size-full scale-125 object-cover opacity-35 blur-3xl saturate-150"

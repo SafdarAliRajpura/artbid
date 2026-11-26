@@ -1,5 +1,5 @@
 const CURRENCY = import.meta.env.VITE_CURRENCY || 'INR';
-const LOCALE = import.meta.env.VITE_LOCALE || 'en-IN';
+export const LOCALE = import.meta.env.VITE_LOCALE || 'en-IN';
 
 const priceFormatter = new Intl.NumberFormat(LOCALE, {
   style: 'currency',

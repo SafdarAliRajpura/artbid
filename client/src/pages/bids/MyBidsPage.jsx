@@ -3,10 +3,11 @@ import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketEvent } from '@/hooks/useSocket';
 import { usersApi } from '@/features/users/api';
 import { CompactCountdown } from '@/features/auctions/Countdown';
-import { Badge, Button, EmptyState, Price, SectionHeading, Skeleton } from '@/components/ui';
+import { Badge, Button, EmptyState, LoadMore, Price, SectionHeading, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { responsiveImage } from '@/lib/images';
 
 const FILTERS = [
   { id: 'active', label: 'Active', empty: ['No active bids', 'Find a live auction and place your first bid.'] },
@@ -39,7 +40,7 @@ function BidRow({ row }) {
   return (
     <li className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
       <Link to={paths.auction(auction.id)} className="group flex min-w-0 flex-1 items-center gap-4">
-        {cover && <img src={cover.url} alt="" className="size-16 shrink-0 rounded-frame object-cover" />}
+        {cover && <img {...responsiveImage(cover, { width: 64 })} alt="" className="size-16 shrink-0 rounded-frame object-cover" />}
         <div className="min-w-0">
           <p className="truncate font-display text-xl transition-colors group-hover:text-accent">{auction.artwork?.title}</p>
           <p className="text-xs text-fg-subtle">
@@ -154,13 +155,7 @@ export default function MyBidsPage() {
               <BidRow key={row.id} row={row} />
             ))}
           </ul>
-          {list.hasMore && (
-            <div className="flex justify-center">
-              <Button variant="secondary" onClick={list.loadMore} loading={list.status === 'loading-more'}>
-                Load more
-              </Button>
-            </div>
-          )}
+          <LoadMore list={list} />
         </>
       )}
     </div>

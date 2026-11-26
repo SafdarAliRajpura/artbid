@@ -95,14 +95,16 @@ export async function updateArtwork(req, res) {
 
   const { width, height, ...fields } = req.valid.body;
   for (const [key, value] of Object.entries(fields)) {
-    if (value !== undefined) artwork[key] = value;
+    if (value === null) artwork[key] = undefined; // null clears an optional field (e.g. year)
+    else if (value !== undefined) artwork[key] = value;
   }
   if (width !== undefined || height !== undefined) {
-    artwork.dimensions = {
-      width: width ?? artwork.dimensions?.width,
-      height: height ?? artwork.dimensions?.height,
-      unit: 'px',
+    const next = {
+      width: width === undefined ? artwork.dimensions?.width : width,
+      height: height === undefined ? artwork.dimensions?.height : height,
     };
+    // Dimensions only make sense as a pair: clearing either clears both
+    artwork.dimensions = next.width && next.height ? { ...next, unit: 'px' } : undefined;
   }
 
   await artwork.save();

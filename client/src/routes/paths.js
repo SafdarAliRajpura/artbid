@@ -15,4 +15,8 @@ export const paths = {
   myBids: '/me/bids',
   notifications: '/notifications',
   styleguide: '/styleguide',
+  about: '/about',
+  howItWorks: '/how-it-works',
+  terms: '/terms',
+  privacy: '/privacy',
 };

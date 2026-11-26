@@ -12,3 +12,4 @@ export { Alert } from './Alert';
 export { PageLoader } from './PageLoader';
 export { Dialog, ConfirmDialog } from './Dialog';
 export { EmptyState } from './EmptyState';
+export { LoadMore } from './LoadMore';

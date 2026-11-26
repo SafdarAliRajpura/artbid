@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 /** A frameless, art-first tile with a museum-style wall label. Clicking the image opens quick view. */
 export function SalonPiece({ artwork, index = 0, onQuickView }) {
@@ -26,7 +27,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
         >
           {cover && (
             <img
-              src={cover.url}
+              {...responsiveImage(cover, { sizes: SIZES.salon })}
               alt=""
               loading="lazy"
               decoding="async"
@@ -40,13 +41,13 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-1/2 items-end justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent pb-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         >
-          <span className="translate-y-2 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-medium tracking-wide text-white backdrop-blur-md transition-transform duration-500 ease-gallery group-hover:translate-y-0">
+          <span className="translate-y-2 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-medium tracking-wide text-white md:backdrop-blur-md transition-transform duration-500 ease-gallery group-hover:translate-y-0">
             Quick view
           </span>
         </div>
 
         {inAuction && (
-          <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-canvas/75 px-2 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider text-accent backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[0.6875rem]">
+          <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-canvas/90 px-2 py-1 md:bg-canvas/75 text-[0.6875rem] font-semibold uppercase tracking-wider text-accent md:backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5">
             <span className="size-1.5 rounded-full bg-live motion-safe:animate-live-pulse" aria-hidden="true" />
             On the block
           </span>

@@ -8,6 +8,7 @@ import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { ACCEPTED_IMAGE_TYPES, ACCEPT_ATTR, MAX_UPLOAD_MB, MEDIUMS, mediumLabel } from '@/lib/media';
 import { cn } from '@/lib/cn';
+import { responsiveImage } from '@/lib/images';
 
 const SOCIAL_FIELDS = [
   ['website', 'Website', 'https://yourportfolio.com'],
@@ -263,7 +264,7 @@ export default function ProfileEditPage() {
                   className="aspect-[3/1] overflow-hidden rounded-frame border border-line"
                   style={p.coverUrl ? undefined : { background: COVER_FALLBACK }}
                 >
-                  {p.coverUrl && <img src={p.coverUrl} alt="" className="size-full object-cover" />}
+                  {p.coverUrl && <img {...responsiveImage(p.coverUrl, { sizes: '(min-width: 1024px) 50vw, 100vw' })} alt="" className="size-full object-cover" />}
                 </div>
               }
             />

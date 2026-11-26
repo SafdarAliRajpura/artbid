@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /studio
+Disallow: /me/
+Disallow: /notifications
+Disallow: /api/
+
+Sitemap: https://artbid-tau.vercel.app/sitemap.xml

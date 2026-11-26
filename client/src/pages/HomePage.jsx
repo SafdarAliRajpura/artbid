@@ -12,27 +12,63 @@ import { FeaturedArtists } from '@/features/home/FeaturedArtists';
 import { FreshArtworks } from '@/features/home/FreshArtworks';
 import { GalleryWall } from '@/features/home/GalleryWall';
 import { HowItWorks } from '@/features/home/HowItWorks';
-import { Card, Spinner } from '@/components/ui';
+import { Button, Card, EmptyState, Skeleton, Spinner } from '@/components/ui';
 
 const SHOWCASE_SIZE = 3;
 const FRESH_SIZE = 8;
 const WALL_SIZE = 12;
 
-/** A failed section request shouldn't blank the page — treat it as "nothing to show". */
-const itemsOrEmpty = (request) =>
+/**
+ * A failed section request shouldn't blank the whole page: it resolves to `null` (shown as
+ * "nothing here" for that section) while the page tracks whether *everything* failed.
+ */
+const itemsOrNull = (request) =>
   request
     .then((res) => res.items)
     .catch((error) => {
       if (isCanceled(error)) throw error; // let useAsync ignore aborted (stale) requests
-      return [];
+      return null;
     });
 
 function loadAuctions(signal) {
   return Promise.all([
-    itemsOrEmpty(auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
-    itemsOrEmpty(auctionsApi.list({ status: 'scheduled', sort: 'starting_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
-    itemsOrEmpty(auctionsApi.list({ status: 'ended', sort: 'recently_ended', limit: SHOWCASE_SIZE }, signal)),
-  ]).then(([live, upcoming, ended]) => ({ live, upcoming, ended }));
+    itemsOrNull(auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
+    itemsOrNull(auctionsApi.list({ status: 'scheduled', sort: 'starting_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
+    itemsOrNull(auctionsApi.list({ status: 'ended', sort: 'recently_ended', limit: SHOWCASE_SIZE }, signal)),
+  ]).then(([live, upcoming, ended]) => ({
+    live: live ?? [],
+    upcoming: upcoming ?? [],
+    ended: ended ?? [],
+    failed: live === null && upcoming === null && ended === null,
+  }));
+}
+
+function ShowcaseSkeleton() {
+  return (
+    <div className="space-y-8" aria-hidden="true">
+      <Skeleton className="h-10 w-72" />
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="aspect-[4/5] w-full rounded-xl" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Shown when the API couldn't be reached at all (e.g. still waking up). */
+function OfflineNotice({ onRetry }) {
+  return (
+    <EmptyState
+      title="The gallery is still waking up"
+      description="We couldn't load the latest auctions and artworks. This usually takes a few seconds on the first visit."
+      action={
+        <Button variant="outline" onClick={onRetry}>
+          Try again
+        </Button>
+      }
+    />
+  );
 }
 
 function SystemStatus() {
@@ -78,8 +114,8 @@ function SystemStatus() {
 export default function HomePage() {
   const auctions = useAsync(loadAuctions, []);
   // One artworks request feeds both "Fresh in the gallery" and the artist card thumbnails.
-  const artworks = useAsync((signal) => itemsOrEmpty(artworksApi.list({ sort: 'newest', limit: 24 }, signal)), []);
-  const artists = useAsync((signal) => itemsOrEmpty(artistsApi.list({ limit: 3 }, signal)), []);
+  const artworks = useAsync((signal) => itemsOrNull(artworksApi.list({ sort: 'newest', limit: 24 }, signal)), []);
+  const artists = useAsync((signal) => itemsOrNull(artistsApi.list({ limit: 3 }, signal)), []);
 
   const { live = [], upcoming = [], ended = [] } = auctions.data ?? {};
   const allArtworks = artworks.data ?? [];
@@ -87,11 +123,21 @@ export default function HomePage() {
   const featured = live[0] ?? upcoming[0] ?? null;
   const showcase = [...live, ...upcoming, ...ended].filter((a) => a.id !== featured?.id).slice(0, SHOWCASE_SIZE);
 
+  // Everything failed (not just "no data yet"): say so and offer a retry instead of a bare page.
+  const offline = auctions.status === 'success' && auctions.data.failed && artworks.status === 'success' && artworks.data === null;
+  const retry = () => {
+    auctions.reload();
+    artworks.reload();
+    artists.reload();
+  };
+
   return (
     <div className="space-y-20 sm:space-y-28">
       <HomeHero featured={featured} artworks={allArtworks} tickerAuctions={[...live, ...upcoming]} />
 
-      <AuctionShowcase items={showcase} />
+      {offline && <OfflineNotice onRetry={retry} />}
+
+      {auctions.status === 'loading' ? <ShowcaseSkeleton /> : <AuctionShowcase items={showcase} />}
 
       {/* Mounted once loaded so the wall can open centred on the collection. */}
       {artworks.status === 'success' && <GalleryWall artworks={allArtworks.slice(0, WALL_SIZE)} />}

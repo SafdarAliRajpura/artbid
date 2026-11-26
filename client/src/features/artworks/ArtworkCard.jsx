@@ -3,6 +3,7 @@ import { Card } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { ArtworkStatusBadge } from './ArtworkStatusBadge';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 export function ArtworkCard({ artwork, showArtist = true, actions }) {
   const cover = artwork.coverImage ?? artwork.images?.[0];
@@ -13,15 +14,15 @@ export function ArtworkCard({ artwork, showArtist = true, actions }) {
         <div className="relative overflow-hidden bg-surface-sunken" style={{ aspectRatio: aspectRatioOf(cover) }}>
           {cover && (
             <img
-              src={cover.url}
-              alt={artwork.title}
+              {...responsiveImage(cover, { sizes: SIZES.grid4 })}
+              alt=""
               loading="lazy"
               decoding="async"
               className="size-full object-cover transition-transform duration-700 ease-gallery group-hover:scale-[1.03]"
             />
           )}
           {artwork.status !== 'available' && (
-            <div className="absolute left-3 top-3 rounded-full bg-canvas/70 backdrop-blur-sm">
+            <div className="absolute left-3 top-3 rounded-full bg-canvas/85 md:bg-canvas/70 md:backdrop-blur-sm">
               <ArtworkStatusBadge status={artwork.status} />
             </div>
           )}

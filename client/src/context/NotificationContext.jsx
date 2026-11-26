@@ -32,7 +32,9 @@ export function NotificationProvider({ children }) {
   const [recent, setRecent] = useState([]);
   const [recentStatus, setRecentStatus] = useState('idle');
   const [celebration, setCelebration] = useState(null);
-  const [version, setVersion] = useState(0);
+  // The latest change, so an open Notifications page can patch its list in place
+  // instead of refetching (and losing loaded pages) on every new notification.
+  const [lastEvent, setLastEvent] = useState(null);
 
   const refresh = useCallback(async () => {
     if (!authed) return;
@@ -84,7 +86,7 @@ export function NotificationProvider({ children }) {
       [notification, ...current.filter((n) => n.id !== replacesId && n.id !== notification.id)].slice(0, 8)
     );
     if (!replacesId) setUnreadCount((c) => c + 1);
-    setVersion((v) => v + 1);
+    setLastEvent({ kind: 'new', notification, replacesId });
 
     if (notification.type === 'auction_won') {
       setCelebration(notification);
@@ -127,7 +129,7 @@ export function NotificationProvider({ children }) {
     } catch {
       refresh();
     }
-    setVersion((v) => v + 1);
+    setLastEvent({ kind: 'allRead', readAt });
   }, [refresh]);
 
   const closeCelebration = useCallback(() => {
@@ -136,8 +138,8 @@ export function NotificationProvider({ children }) {
   }, [celebration, markRead]);
 
   const value = useMemo(
-    () => ({ unreadCount, recent, recentStatus, version, refresh, markRead, markAllRead }),
-    [unreadCount, recent, recentStatus, version, refresh, markRead, markAllRead]
+    () => ({ unreadCount, recent, recentStatus, lastEvent, refresh, markRead, markAllRead }),
+    [unreadCount, recent, recentStatus, lastEvent, refresh, markRead, markAllRead]
   );
 
   return (

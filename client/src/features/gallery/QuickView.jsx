@@ -5,6 +5,7 @@ import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 function NavButton({ direction, onClick, disabled }) {
   const isPrev = direction === 'prev';
@@ -101,7 +102,7 @@ export function QuickView({ items, index, onClose, onNavigate, hasMore, onLoadMo
             {image && (
               <img
                 key={image.url}
-                src={image.url}
+                {...responsiveImage(image, { sizes: SIZES.stage })}
                 alt={artwork.title}
                 className="max-h-full max-w-full rounded-[2px] object-contain shadow-frame motion-safe:animate-scale-in"
               />
@@ -192,7 +193,7 @@ export function QuickView({ items, index, onClose, onNavigate, hasMore, onLoadMo
                       i === imageIndex ? 'ring-2 ring-accent' : 'opacity-60 ring-line-strong hover:opacity-100'
                     )}
                   >
-                    <img src={img.url} alt="" className="size-full object-cover" />
+                    <img {...responsiveImage(img, { width: 56 })} alt="" className="size-full object-cover" />
                   </button>
                 ))}
               </div>

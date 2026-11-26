@@ -3,18 +3,11 @@ import AppShell from '@/layouts/AppShell';
 import HomePage from '@/pages/HomePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteError from '@/pages/RouteError';
-import LoginPage from '@/pages/auth/LoginPage';
-import RegisterPage from '@/pages/auth/RegisterPage';
-import GalleryPage from '@/pages/gallery/GalleryPage';
-import ArtworkDetailPage from '@/pages/artworks/ArtworkDetailPage';
-import ArtistProfilePage from '@/pages/artists/ArtistProfilePage';
-import AuctionsPage from '@/pages/auctions/AuctionsPage';
-import AuctionRoomPage from '@/pages/auctions/AuctionRoomPage';
 import RequireAuth from '@/components/auth/RequireAuth';
 import GuestOnly from '@/components/auth/GuestOnly';
 import { ROLES } from '@/lib/roles';
 
-/** Signed-in-only pages are split into separate chunks so public pages load faster. */
+/** Every page except Home is its own chunk, so the first visit only downloads what it shows. */
 const lazyPage = (load) => async () => ({ Component: (await load()).default });
 
 const devRoutes = import.meta.env.DEV
@@ -31,18 +24,24 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
 
       // Public
-      { path: 'auctions', handle: { title: 'Auctions' }, element: <AuctionsPage /> },
-      { path: 'auctions/:auctionId', handle: { title: 'Auction room' }, element: <AuctionRoomPage /> },
-      { path: 'artworks', handle: { title: 'Gallery' }, element: <GalleryPage /> },
-      { path: 'artworks/:artworkId', handle: { title: 'Artwork' }, element: <ArtworkDetailPage /> },
-      { path: 'artists/:slug', handle: { title: 'Artist' }, element: <ArtistProfilePage /> },
+      { path: 'auctions', handle: { title: 'Auctions' }, lazy: lazyPage(() => import('@/pages/auctions/AuctionsPage')) },
+      { path: 'auctions/:auctionId', handle: { title: 'Auction room' }, lazy: lazyPage(() => import('@/pages/auctions/AuctionRoomPage')) },
+      { path: 'artworks', handle: { title: 'Gallery' }, lazy: lazyPage(() => import('@/pages/gallery/GalleryPage')) },
+      { path: 'artworks/:artworkId', handle: { title: 'Artwork' }, lazy: lazyPage(() => import('@/pages/artworks/ArtworkDetailPage')) },
+      { path: 'artists/:slug', handle: { title: 'Artist' }, lazy: lazyPage(() => import('@/pages/artists/ArtistProfilePage')) },
+
+      // About & trust pages
+      { path: 'about', handle: { title: 'About' }, lazy: lazyPage(() => import('@/pages/info/AboutPage')) },
+      { path: 'how-it-works', handle: { title: 'How bidding works' }, lazy: lazyPage(() => import('@/pages/info/HowItWorksPage')) },
+      { path: 'terms', handle: { title: 'Terms of use' }, lazy: lazyPage(() => import('@/pages/info/TermsPage')) },
+      { path: 'privacy', handle: { title: 'Privacy' }, lazy: lazyPage(() => import('@/pages/info/PrivacyPage')) },
 
       // Guests only
       {
         element: <GuestOnly />,
         children: [
-          { path: 'login', handle: { title: 'Sign in' }, element: <LoginPage /> },
-          { path: 'register', handle: { title: 'Create account' }, element: <RegisterPage /> },
+          { path: 'login', handle: { title: 'Sign in' }, lazy: lazyPage(() => import('@/pages/auth/LoginPage')) },
+          { path: 'register', handle: { title: 'Create account' }, lazy: lazyPage(() => import('@/pages/auth/RegisterPage')) },
         ],
       },
 
@@ -78,3 +77,14 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
+// A page rendered without errors means the current build loads fine: allow a future
+// stale-chunk auto-reload again (see RouteError).
+router.subscribe((state) => {
+  if (state.navigation.state !== 'idle' || state.errors) return;
+  try {
+    sessionStorage.removeItem('artbid_chunk_reload');
+  } catch {
+    /* storage unavailable */
+  }
+});

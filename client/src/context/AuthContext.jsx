@@ -82,9 +82,18 @@ export function AuthProvider({ children }) {
     [applySession]
   );
 
+  /**
+   * Never throws: callers always get to navigate away. The server call (which revokes the
+   * session and clears the httpOnly cookie) is retried once if the API is waking up.
+   */
   const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
+    } catch (error) {
+      if (error.transient) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await api.post('/auth/logout').catch(() => {});
+      }
     } finally {
       clearSession();
     }

@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router';
-import { Button, EmptyState, SectionHeading, Skeleton } from '@/components/ui';
+import { Button, EmptyState, LoadMore, SectionHeading, Skeleton } from '@/components/ui';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketEvent } from '@/hooks/useSocket';
 import { auctionsApi } from '@/features/auctions/api';
@@ -18,7 +18,8 @@ export default function AuctionsPage() {
 
   const list = usePagedList(
     (page, signal) => auctionsApi.list({ status: tab.id, sort: tab.sort, page, limit: 12 }, signal),
-    [tab.id]
+    [tab.id],
+    { cacheKey: 'auctions' }
   );
 
   // Live price / status updates for every card on the page
@@ -35,6 +36,10 @@ export default function AuctionsPage() {
       _flash: s.bidCount !== a.bidCount ? (a._flash ?? 0) + 1 : a._flash,
     }))
   );
+
+  // A live auction that closes (or an upcoming one that opens) while the page is open moves
+  // out of its tab instead of lingering there with the wrong status.
+  const visible = list.items.filter((auction) => auction.status === tab.id);
 
   return (
     <div className="space-y-10">
@@ -77,22 +82,16 @@ export default function AuctionsPage() {
           description={list.error?.message}
           action={<Button variant="outline" onClick={list.reload}>Try again</Button>}
         />
-      ) : !list.items.length ? (
+      ) : !visible.length ? (
         <EmptyState title={tab.empty[0]} description={tab.empty[1]} />
       ) : (
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {list.items.map((auction) => (
+            {visible.map((auction) => (
               <AuctionCard key={auction.id} auction={auction} />
             ))}
           </div>
-          {list.hasMore && (
-            <div className="flex justify-center">
-              <Button variant="secondary" onClick={list.loadMore} loading={list.status === 'loading-more'}>
-                Load more
-              </Button>
-            </div>
-          )}
+          <LoadMore list={list} />
         </>
       )}
     </div>

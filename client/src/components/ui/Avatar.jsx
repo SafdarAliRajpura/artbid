@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { responsiveImage } from '@/lib/images';
 
 const sizes = {
   sm: 'size-7 text-[0.6875rem]',
@@ -8,12 +9,17 @@ const sizes = {
   '2xl': 'size-28 text-4xl',
 };
 
+/** Rendered width in CSS px for each size, so the CDN can send a matching image. */
+const PIXELS = { sm: 28, md: 32, lg: 48, xl: 80, '2xl': 112 };
+
 export function Avatar({ name = '', src, size = 'md', className }) {
   if (src) {
     return (
       <img
-        src={src}
+        {...responsiveImage(src, { width: PIXELS[size] ?? 48 })}
         alt=""
+        loading="lazy"
+        decoding="async"
         className={cn('shrink-0 rounded-full object-cover ring-1 ring-line-strong', sizes[size], className)}
       />
     );

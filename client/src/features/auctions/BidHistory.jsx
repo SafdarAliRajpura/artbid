@@ -1,4 +1,4 @@
-import { Avatar, Badge, Button, Card, EmptyState, Price, Skeleton } from '@/components/ui';
+import { Avatar, Badge, Button, Card, EmptyState, LoadMore, Price, Skeleton } from '@/components/ui';
 import { useNow } from '@/hooks/useNow';
 import { displayBidder } from '@/lib/names';
 import { formatDateTime, formatRelative } from '@/lib/format';
@@ -117,13 +117,7 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
           })}
         </tbody>
       </table>
-      {list.hasMore && (
-        <div className="border-t border-line p-3 text-center">
-          <Button variant="ghost" size="sm" onClick={list.loadMore} loading={list.status === 'loading-more'}>
-            Show older bids
-          </Button>
-        </div>
-      )}
+      <LoadMore list={list} label="Show older bids" variant="ghost" size="sm" className="flex flex-col items-center gap-2 border-t border-line p-3" />
     </div>
   );
 }

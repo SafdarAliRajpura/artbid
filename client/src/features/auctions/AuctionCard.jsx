@@ -3,6 +3,7 @@ import { AuctionStatusBadge, Card, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
 import { CompactCountdown } from './Countdown';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 function priceLabel(auction) {
   if (auction.status === 'ended') return auction.bidCount ? 'Sold for' : 'No bids';
@@ -19,18 +20,18 @@ export function AuctionCard({ auction }) {
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-sunken">
           {cover && (
             <img
-              src={cover.url}
-              alt={auction.artwork?.title ?? ''}
+              {...responsiveImage(cover, { sizes: SIZES.grid3 })}
+              alt=""
               loading="lazy"
               decoding="async"
               className="size-full object-cover transition-transform duration-700 ease-gallery group-hover:scale-[1.03]"
             />
           )}
-          <div className="absolute left-3 top-3 rounded-full bg-canvas/70 backdrop-blur-sm">
+          <div className="absolute left-3 top-3 rounded-full bg-canvas/85 md:bg-canvas/70 md:backdrop-blur-sm">
             <AuctionStatusBadge status={auction.status} />
           </div>
           {isOpen && (
-            <div className="absolute bottom-3 left-3 rounded-full bg-canvas/75 px-3 py-1 text-xs backdrop-blur-sm">
+            <div className="absolute bottom-3 left-3 rounded-full bg-canvas/90 px-3 py-1 text-xs md:bg-canvas/75 md:backdrop-blur-sm">
               <span className="text-fg-subtle">{auction.status === 'live' ? 'Ends in ' : 'Opens in '}</span>
               <CompactCountdown
                 target={auction.status === 'live' ? auction.endTime : auction.startTime}

@@ -9,13 +9,15 @@ import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { formatDateTime, formatDuration, formatPrice, toDateTimeLocal } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { MAX_PRICE, MAX_PRICE_LABEL } from '@/lib/limits';
+import { serverNow } from '@/lib/clock';
+import { responsiveImage } from '@/lib/images';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const MIN_DURATION = 5 * MINUTE;
 const MAX_DURATION = 30 * DAY;
-const MAX_PRICE = 100_000_000;
 
 const INCREMENTS = [100, 500, 1000, 5000];
 const DURATIONS = [
@@ -40,21 +42,24 @@ function nextFullHour() {
   return toDateTimeLocal(d);
 }
 
-function computeWindow(form, now = new Date()) {
+/** "Now" on the server's clock: the server rejects start times in the past by its own clock. */
+const serverDate = () => new Date(serverNow());
+
+function computeWindow(form, now = serverDate()) {
   const start = form.startMode === 'now' ? now : new Date(form.startAt);
   const preset = DURATIONS.find((d) => d.id === form.duration);
   const end = form.duration === 'custom' ? new Date(form.endAt) : new Date(start.getTime() + preset.ms);
   return { start, end };
 }
 
-function validateAuction(form, now = new Date()) {
+function validateAuction(form, now = serverDate()) {
   const errors = {};
   if (!form.artworkId) errors.artworkId = 'Choose an artwork to auction';
 
   if (!/^\d+$/.test(form.startingPrice) || Number(form.startingPrice) < 1) {
     errors.startingPrice = 'Enter a whole amount of at least ₹1';
   } else if (Number(form.startingPrice) > MAX_PRICE) {
-    errors.startingPrice = 'That is above the ₹10 crore limit';
+    errors.startingPrice = `That is above the ${MAX_PRICE_LABEL} limit`;
   }
 
   if (!/^\d+$/.test(form.minIncrement) || Number(form.minIncrement) < 1) {
@@ -85,6 +90,11 @@ export default function AuctionFormPage() {
       slug ? artistsApi.artworks(slug, { status: 'available', limit: 48 }, signal) : Promise.resolve({ items: [] }),
     [slug]
   );
+
+  // Any auctions API response syncs serverNow(); make sure it has happened before "Start now".
+  useEffect(() => {
+    auctionsApi.list({ limit: 1 }).catch(() => {});
+  }, []);
 
   const requestedId = searchParams.get('artwork') ?? '';
   const [form, setForm] = useState({
@@ -143,7 +153,7 @@ export default function AuctionFormPage() {
     event.preventDefault();
     setFormError('');
 
-    const now = new Date();
+    const now = serverDate();
     const clientErrors = validateAuction(form, now);
     if (Object.keys(clientErrors).length) {
       setErrors(clientErrors);
@@ -188,23 +198,41 @@ export default function AuctionFormPage() {
 
           <section className="space-y-4">
             <h2 className="eyebrow text-fg-subtle">1 · Artwork</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Artwork">
-              {items.map((artwork) => {
+            <div
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+              role="radiogroup"
+              aria-label="Artwork"
+              onKeyDown={(event) => {
+                // Radio-group keyboard pattern: arrows move the selection, Tab leaves the group
+                const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+                if (!delta || !items.length) return;
+                event.preventDefault();
+                const current = items.findIndex((a) => a.id === form.artworkId);
+                const next = items[(Math.max(current, 0) + delta + items.length) % items.length];
+                set('artworkId', next.id);
+                event.currentTarget.querySelector(`[data-artwork-id="${next.id}"]`)?.focus();
+              }}
+            >
+              {items.map((artwork, index) => {
                 const active = artwork.id === form.artworkId;
                 const image = artwork.coverImage ?? artwork.images?.[0];
+                // One tab stop for the group: the selected artwork, or the first if none is selected
+                const tabbable = active || (!form.artworkId && index === 0);
                 return (
                   <button
                     key={artwork.id}
                     type="button"
                     role="radio"
                     aria-checked={active}
+                    data-artwork-id={artwork.id}
+                    tabIndex={tabbable ? 0 : -1}
                     onClick={() => set('artworkId', artwork.id)}
                     className={cn(
                       'overflow-hidden rounded-lg border text-left transition-colors duration-200',
                       active ? 'border-accent ring-2 ring-accent/40' : 'border-line hover:border-line-strong'
                     )}
                   >
-                    {image && <img src={image.url} alt="" className="aspect-square w-full object-cover" />}
+                    {image && <img {...responsiveImage(image, { width: 160 })} alt="" className="aspect-square w-full object-cover" />}
                     <span className="block truncate px-3 py-2 text-sm">{artwork.title}</span>
                   </button>
                 );
@@ -233,7 +261,7 @@ export default function AuctionFormPage() {
               <p className="text-sm font-medium text-fg">Minimum increment</p>
               <div className="flex flex-wrap gap-2">
                 {INCREMENTS.map((value) => (
-                  <button key={value} type="button" className={chipClass(Number(form.minIncrement) === value)} onClick={() => set('minIncrement', String(value))}>
+                  <button key={value} type="button" aria-pressed={Number(form.minIncrement) === value} className={chipClass(Number(form.minIncrement) === value)} onClick={() => set('minIncrement', String(value))}>
                     {formatPrice(value)}
                   </button>
                 ))}
@@ -252,10 +280,10 @@ export default function AuctionFormPage() {
           <section className="space-y-5">
             <h2 className="eyebrow text-fg-subtle">3 · Timing</h2>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={chipClass(form.startMode === 'now')} onClick={() => set('startMode', 'now')}>
+              <button type="button" aria-pressed={form.startMode === 'now'} className={chipClass(form.startMode === 'now')} onClick={() => set('startMode', 'now')}>
                 Start now
               </button>
-              <button type="button" className={chipClass(form.startMode === 'schedule')} onClick={() => set('startMode', 'schedule')}>
+              <button type="button" aria-pressed={form.startMode === 'schedule'} className={chipClass(form.startMode === 'schedule')} onClick={() => set('startMode', 'schedule')}>
                 Schedule
               </button>
             </div>
@@ -279,7 +307,7 @@ export default function AuctionFormPage() {
               <p className="text-sm font-medium text-fg">Duration</p>
               <div className="flex flex-wrap gap-2">
                 {DURATIONS.map((d) => (
-                  <button key={d.id} type="button" className={chipClass(form.duration === d.id)} onClick={() => set('duration', d.id)}>
+                  <button key={d.id} type="button" aria-pressed={form.duration === d.id} className={chipClass(form.duration === d.id)} onClick={() => set('duration', d.id)}>
                     {d.label}
                   </button>
                 ))}
@@ -307,7 +335,7 @@ export default function AuctionFormPage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Card className="overflow-hidden">
             {cover ? (
-              <img src={cover.url} alt="" className="aspect-[4/3] w-full object-cover" />
+              <img {...responsiveImage(cover, { width: 400 })} alt="" className="aspect-[4/3] w-full object-cover" />
             ) : (
               <div className="grid aspect-[4/3] place-items-center bg-surface-sunken text-sm text-fg-subtle">Choose an artwork</div>
             )}

@@ -9,6 +9,8 @@ import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/co
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { cn } from '@/lib/cn';
+import { responsiveImage, SIZES } from '@/lib/images';
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 function DetailSkeleton() {
   return (
@@ -32,6 +34,10 @@ export default function ArtworkDetailPage() {
     (signal) => artworksApi.get(artworkId, signal),
     [artworkId]
   );
+  usePageMeta({
+    title: artwork ? `${artwork.title}${artwork.profile ? ` by ${artwork.profile.displayName}` : ''}` : undefined,
+    description: artwork?.description,
+  });
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -46,6 +52,7 @@ export default function ArtworkDetailPage() {
     const missing = error.status === 404 || error.status === 400;
     return (
       <EmptyState
+        as="h1"
         title={missing ? "This artwork isn't on the wall" : "We couldn't load this artwork"}
         description={missing ? 'It may have been removed, or the link is incorrect.' : error.message}
         action={
@@ -103,7 +110,7 @@ export default function ArtworkDetailPage() {
             {image && (
               <img
                 key={image.url}
-                src={image.url}
+                {...responsiveImage(image, { sizes: SIZES.detail })}
                 alt={`${artwork.title} by ${profile?.displayName ?? 'the artist'}`}
                 className="max-h-[78vh] w-full object-contain motion-safe:animate-fade-in"
                 style={{ aspectRatio: aspectRatioOf(image) }}
@@ -124,7 +131,7 @@ export default function ArtworkDetailPage() {
                     index === activeIndex ? 'border-accent' : 'border-line opacity-70 hover:opacity-100'
                   )}
                 >
-                  <img src={img.url} alt="" className="size-full object-cover" />
+                  <img {...responsiveImage(img, { width: 64 })} alt="" className="size-full object-cover" />
                 </button>
               ))}
             </div>

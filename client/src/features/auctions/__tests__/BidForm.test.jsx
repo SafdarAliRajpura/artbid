@@ -39,6 +39,31 @@ describe('BidForm', () => {
     expect(onSubmit).toHaveBeenCalledWith(33000);
   });
 
+  it('keeps the reason on screen when someone else bid first', async () => {
+    const user = userEvent.setup();
+    const conflict = Object.assign(new Error('Bid must be at least ₹32,500.'), { status: 409 });
+    const onSubmit = vi.fn().mockRejectedValue(conflict);
+    const { rerender } = render(<BidForm auction={auction} onSubmit={onSubmit} onConflict={vi.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: /place bid/i }));
+    // The room reloads and the minimum moves up — this used to wipe the message.
+    rerender(<BidForm auction={{ ...auction, nextMinBid: 32500 }} onSubmit={onSubmit} onConflict={vi.fn()} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Bid must be at least ₹32,500.');
+    expect(screen.getByLabelText(/your bid/i)).toHaveValue('32500');
+  });
+
+  it('re-checks the auction when a bid times out instead of guessing', async () => {
+    const user = userEvent.setup();
+    const onConflict = vi.fn();
+    const timeout = Object.assign(new Error('waking'), { status: 0, transient: true });
+    render(<BidForm auction={auction} onSubmit={vi.fn().mockRejectedValue(timeout)} onConflict={onConflict} />);
+
+    await user.click(screen.getByRole('button', { name: /place bid/i }));
+    expect(onConflict).toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/couldn't confirm your bid/i);
+  });
+
   it('is disabled while the user is already the highest bidder', () => {
     render(<BidForm auction={auction} onSubmit={vi.fn()} disabled />);
     expect(screen.getByRole('button', { name: /highest bidder/i })).toBeDisabled();

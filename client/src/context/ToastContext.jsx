@@ -23,8 +23,9 @@ function ToastItem({ toast, onDismiss }) {
   }, [paused, toast, onDismiss]);
 
   return (
+    // No role here: the toast container is already an aria-live region (a role="status"
+    // inside it made screen readers announce each toast twice).
     <div
-      role="status"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -50,7 +51,7 @@ function ToastItem({ toast, onDismiss }) {
           type="button"
           aria-label="Dismiss notification"
           onClick={() => onDismiss(toast.id)}
-          className="-mr-1 -mt-1 rounded p-1 text-fg-subtle transition-colors hover:bg-white/5 hover:text-fg"
+          className="-mr-2.5 -mt-2.5 grid size-10 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-white/5 hover:text-fg"
         >
           <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
@@ -69,7 +70,9 @@ export function ToastProvider({ children }) {
   const show = useCallback((toast) => {
     const id = nextId++;
     // keep at most 4 on screen
-    setToasts((current) => [...current.slice(-3), { id, tone: 'info', duration: 6000, ...toast }]);
+    // Toasts with an action stay longer so there's time to reach the link (they also pause on hover/focus)
+    const duration = toast.link ? 10_000 : 6000;
+    setToasts((current) => [...current.slice(-3), { id, tone: 'info', duration, ...toast }]);
     return id;
   }, []);
 

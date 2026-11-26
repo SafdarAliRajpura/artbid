@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { AuctionStatusBadge, Button, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
+import { responsiveImage } from '@/lib/images';
 
 function timeline(auction) {
   switch (auction.status) {
@@ -24,7 +25,7 @@ export function StudioAuctionList({ auctions, onCancel }) {
         return (
           <li key={auction.id} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
             <Link to={paths.artwork(auction.artwork.id)} className="group flex min-w-0 flex-1 items-center gap-4">
-              {cover && <img src={cover.url} alt="" className="size-14 shrink-0 rounded-frame object-cover" />}
+              {cover && <img {...responsiveImage(cover, { width: 56 })} alt="" className="size-14 shrink-0 rounded-frame object-cover" />}
               <div className="min-w-0">
                 <p className="truncate font-display text-lg transition-colors group-hover:text-accent">
                   {auction.artwork.title}

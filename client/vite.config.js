@@ -20,6 +20,21 @@ export default defineConfig({
       '/socket.io': { target: API_TARGET, ws: true },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change rarely: separate chunks stay cached across app deploys.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+          if (id.includes('react-router')) return 'vendor-router';
+          if (/socket\.io|engine\.io|@socket\.io/.test(id)) return 'vendor-socket';
+          if (id.includes('axios')) return 'vendor-http';
+          return 'vendor';
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',

@@ -11,11 +11,11 @@ const variants = {
   secondary: 'border border-line-strong bg-surface-raised text-fg hover:border-accent/50 hover:text-accent',
   outline: 'border border-accent/60 text-accent hover:bg-accent-soft',
   ghost: 'text-fg-muted hover:bg-white/5 hover:text-fg',
-  danger: 'bg-danger text-white hover:bg-danger/90',
+  danger: 'bg-danger-strong text-white hover:bg-danger-strong/90',
 };
 
 const sizes = {
-  sm: 'h-8 px-3 text-xs',
+  sm: 'h-8 px-3 text-xs pointer-coarse:h-10 pointer-coarse:px-4', // bigger touch target on phones
   md: 'h-10 px-5 text-sm',
   lg: 'h-12 px-7 text-base',
   icon: 'size-10',

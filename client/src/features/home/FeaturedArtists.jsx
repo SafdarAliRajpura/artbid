@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Avatar, Badge, Card, SectionHeading } from '@/components/ui';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
+import { responsiveImage, SIZES } from '@/lib/images';
 
 function ArtistCard({ artist, works }) {
   const thumbs = works.slice(0, 3);
@@ -17,7 +18,7 @@ function ArtistCard({ artist, works }) {
                 <div key={work.id} className="overflow-hidden bg-surface-sunken">
                   {cover && (
                     <img
-                      src={cover.url}
+                      {...responsiveImage(cover, { sizes: '(min-width: 1024px) 12vw, 33vw' })}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -28,7 +29,7 @@ function ArtistCard({ artist, works }) {
               );
             })
           ) : artist.coverUrl ? (
-            <img src={artist.coverUrl} alt="" loading="lazy" className="col-span-3 size-full object-cover" />
+            <img {...responsiveImage(artist.coverUrl, { sizes: SIZES.grid3 })} alt="" loading="lazy" className="col-span-3 size-full object-cover" />
           ) : (
             <div className="col-span-3 bg-gradient-to-br from-gold-800/50 via-surface-raised to-copper-600/30" />
           )}

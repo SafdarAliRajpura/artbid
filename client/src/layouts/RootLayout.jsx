@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { paths } from '@/routes/paths';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/context/NotificationContext';
@@ -8,6 +8,73 @@ import { Avatar, Button, Skeleton } from '@/components/ui';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { cn } from '@/lib/cn';
+
+const FOOTER_COLUMNS = [
+  {
+    title: 'Explore',
+    links: [
+      { to: paths.auctions, label: 'Live auctions' },
+      { to: paths.gallery, label: 'The gallery' },
+      { to: `${paths.auctions}?status=ended`, label: 'Recent results' },
+    ],
+  },
+  {
+    title: 'Take part',
+    links: [
+      { to: paths.howItWorks, label: 'How bidding works' },
+      { to: `${paths.register}?role=bidder`, label: 'Start collecting' },
+      { to: `${paths.register}?role=artist`, label: 'Start selling' },
+    ],
+  },
+  {
+    title: 'ArtBid',
+    links: [
+      { to: paths.about, label: 'About' },
+      { to: paths.terms, label: 'Terms of use' },
+      { to: paths.privacy, label: 'Privacy' },
+    ],
+  },
+];
+
+function SiteFooter() {
+  return (
+    <footer className="border-t border-line bg-surface-sunken/40">
+      <div className="page-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="max-w-xs">
+          <Link to={paths.home} className="font-display text-2xl text-fg">
+            Art<em className="gilded">Bid</em>
+          </Link>
+          <p className="mt-3 text-sm text-fg-muted">
+            Live auctions for original digital art. Discover independent artists and bid the moment a piece speaks to you.
+          </p>
+        </div>
+        {FOOTER_COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="eyebrow text-fg-subtle">{column.title}</h2>
+            <ul className="mt-4 space-y-1">
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.to}
+                    className="inline-block py-1.5 text-sm text-fg-muted transition-colors hover:text-accent"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="border-t border-line">
+        <div className="page-shell flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} ArtBid · A Brainy Beam internship project</p>
+          <p>Bidders stay anonymous · No tracking cookies</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 function Logo() {
   return (
@@ -42,6 +109,20 @@ export default function RootLayout() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const location = useLocation();
+
+  // Any navigation (logo, Back, a link inside a page) closes the mobile menu
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // …and so does Escape
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => event.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const navItems = [
     { to: paths.auctions, label: 'Auctions' },
@@ -65,7 +146,7 @@ export default function RootLayout() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 md:bg-canvas/80 md:backdrop-blur-md">
         <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between">
           <Logo />
 
@@ -176,14 +257,7 @@ export default function RootLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line">
-        <div className="page-shell flex flex-col items-center justify-between gap-3 py-8 text-xs text-fg-subtle sm:flex-row">
-          <p>
-            <span className="font-display text-base italic text-fg-muted">ArtBid</span> — original art, auctioned live.
-          </p>
-          <p>© {new Date().getFullYear()} · A Brainy Beam internship project</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
   sceneRotation,
   wallLayout,
 } from './wallGeometry';
+import { responsiveImage } from '@/lib/images';
 
 const AUTOPLAY_MS = 4500;
 const DRAG_THRESHOLD_PX = 6;
@@ -115,7 +116,7 @@ function WallFrame({ artwork, index, active, layout, onSelect }) {
         <span className="block size-full bg-paper-100" style={{ padding: matPad }}>
           {cover && (
             <img
-              src={cover.url}
+              {...responsiveImage(cover, { width: Math.round(width) })}
               alt=""
               draggable={false}
               loading="lazy"

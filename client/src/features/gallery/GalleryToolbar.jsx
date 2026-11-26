@@ -56,7 +56,7 @@ export function GalleryToolbar({ values, onChange, total, onClear }) {
   const hasFilters = Boolean(values.q || values.medium || values.status);
 
   return (
-    <div className="-mx-4 border-y border-line bg-canvas/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 md:sticky md:top-16 md:z-30 lg:-mx-8 lg:px-8">
+    <div className="-mx-4 border-y border-line bg-canvas/95 px-4 md:bg-canvas/85 md:backdrop-blur-md sm:-mx-6 sm:px-6 md:sticky md:top-16 md:z-30 lg:-mx-8 lg:px-8">
       <div
         role="group"
         aria-label="Rooms by medium"

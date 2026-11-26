@@ -39,4 +39,9 @@ export const createArtworkBody = z.object({
   height: z.coerce.number().int().positive().max(20000).optional(),
 });
 
-export const updateArtworkBody = createArtworkBody.partial();
+/** Edits: every field optional; year and dimensions may be sent as null to clear them. */
+export const updateArtworkBody = createArtworkBody.partial().extend({
+  year: createArtworkBody.shape.year.unwrap().nullable().optional(),
+  width: createArtworkBody.shape.width.unwrap().nullable().optional(),
+  height: createArtworkBody.shape.height.unwrap().nullable().optional(),
+});

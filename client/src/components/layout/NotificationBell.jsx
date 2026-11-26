@@ -27,8 +27,8 @@ export function NotificationBell() {
       <button
         ref={buttonRef}
         type="button"
-        aria-haspopup="true"
         aria-expanded={open}
+        aria-controls="notification-panel"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         onClick={() => setOpen((value) => !value)}
         className="relative inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
@@ -48,7 +48,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-xl border border-line bg-surface-raised shadow-frame motion-safe:animate-scale-in">
+        <div id="notification-panel" className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-xl border border-line bg-surface-raised shadow-frame motion-safe:animate-scale-in">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-display text-lg">Notifications</p>
             {unreadCount > 0 && (

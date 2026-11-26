@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, Price } from '@/components/ui';
 import { CompactCountdown } from '@/features/auctions/Countdown';
@@ -17,6 +17,7 @@ import {
   pickHangingWorks,
   slotsFor,
 } from './heroScene';
+import { responsiveImage } from '@/lib/images';
 
 const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const IDLE_AFTER_MS = 2500;
@@ -157,7 +158,7 @@ function HangingFrame({ artwork, slot, index, room, compact, auction }) {
           >
             <span className="block bg-paper-100" style={{ padding: mat }}>
               <img
-                src={cover.url}
+                {...responsiveImage(cover, { width: Math.round(width) })}
                 alt=""
                 draggable={false}
                 decoding="async"
@@ -213,12 +214,17 @@ function TickerItem({ auction }) {
 }
 
 function AuctionTicker({ auctions }) {
+  // Moving content must be pausable (WCAG 2.2.2); hover/focus pauses it too, but touch screens need a button.
+  const [paused, setPaused] = useState(false);
   if (!auctions.length) return null;
   return (
-    <div className="absolute inset-x-0 bottom-0 z-30 border-t border-white/[0.06] bg-canvas/60 backdrop-blur-md">
-      <div className="group flex overflow-hidden py-3 motion-reduce:overflow-x-auto" aria-label="Live and upcoming auctions" role="region">
+    <div className="absolute inset-x-0 bottom-0 z-30 flex items-stretch border-t border-white/[0.06] bg-canvas/60 backdrop-blur-md">
+      <div className="group flex min-w-0 flex-1 overflow-hidden py-3 motion-reduce:overflow-x-auto" aria-label="Live and upcoming auctions" role="region">
         <div
-          className="flex shrink-0 motion-safe:animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]"
+          className={cn(
+            'flex shrink-0 motion-safe:animate-marquee group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]',
+            paused && '[animation-play-state:paused]'
+          )}
           style={{ '--marquee-duration': marqueeDuration(auctions.length) }}
         >
           {[0, 1].map((copy) => (
@@ -231,6 +237,17 @@ function AuctionTicker({ auctions }) {
           ))}
         </div>
       </div>
+      <button
+        type="button"
+        onClick={() => setPaused((value) => !value)}
+        aria-pressed={paused}
+        aria-label={paused ? 'Resume auction ticker' : 'Pause auction ticker'}
+        className="grid w-11 shrink-0 place-items-center border-l border-white/[0.06] text-fg-subtle transition-colors hover:text-fg motion-reduce:hidden"
+      >
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
+          {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
+        </svg>
+      </button>
     </div>
   );
 }

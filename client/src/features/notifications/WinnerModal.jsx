@@ -5,6 +5,7 @@ import { auctionsApi } from '@/features/auctions/api';
 import { Button, Price, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { useConfetti } from './useConfetti';
+import { responsiveImage } from '@/lib/images';
 
 export function WinnerModal({ notification, onClose }) {
   const open = Boolean(notification);
@@ -53,7 +54,7 @@ export function WinnerModal({ notification, onClose }) {
             {details.status === 'loading' ? (
               <Skeleton className="aspect-[4/3] w-full rounded-none" />
             ) : image ? (
-              <img src={image.url} alt="" className="aspect-[4/3] w-full object-cover" />
+              <img {...responsiveImage(image, { width: 480 })} alt="" className="aspect-[4/3] w-full object-cover" />
             ) : (
               <div className="aspect-[4/3] bg-surface-sunken" />
             )}

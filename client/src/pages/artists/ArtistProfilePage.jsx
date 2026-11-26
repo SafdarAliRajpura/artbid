@@ -7,6 +7,9 @@ import { ArtworkGrid } from '@/features/artworks/ArtworkGrid';
 import { Avatar, Badge, Button, Card, EmptyState, PageLoader, SectionHeading } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { mediumLabel } from '@/lib/media';
+import { responsiveImage } from '@/lib/images';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { LOCALE } from '@/lib/format';
 
 const COVER_FALLBACK =
   'radial-gradient(80% 120% at 15% 0%, #85672c 0%, transparent 60%), radial-gradient(70% 100% at 90% 100%, #b87333 0%, transparent 55%), linear-gradient(120deg, #16161b, #0b0b0d)';
@@ -27,6 +30,7 @@ export default function ArtistProfilePage() {
 
   const artist = useAsync((signal) => artistsApi.get(slug, signal), [slug]);
   const works = usePagedList((page, signal) => artistsApi.artworks(slug, { page, limit: 12 }, signal), [slug]);
+  usePageMeta({ title: artist.data?.displayName, description: artist.data?.bio });
 
   if (artist.status === 'loading') return <PageLoader label="Loading artist" />;
 
@@ -34,12 +38,19 @@ export default function ArtistProfilePage() {
     const missing = artist.error.status === 404 || artist.error.status === 400;
     return (
       <EmptyState
+        as="h1"
         title={missing ? "We couldn't find this artist" : 'Something went wrong'}
         description={missing ? 'The profile may have moved, or the link is incorrect.' : artist.error.message}
         action={
-          <Button as={Link} to={paths.gallery} variant="outline">
-            Browse the gallery
-          </Button>
+          missing ? (
+            <Button as={Link} to={paths.gallery} variant="outline">
+              Browse the gallery
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={artist.reload}>
+              Try again
+            </Button>
+          )
         }
       />
     );
@@ -49,7 +60,7 @@ export default function ArtistProfilePage() {
   const isMe = myProfile?.slug === a.slug;
   const links = Object.entries(a.socialLinks ?? {}).filter(([, url]) => url);
   const memberSince = a.user?.createdAt
-    ? new Date(a.user.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+    ? new Date(a.user.createdAt).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' })
     : null;
 
   return (
@@ -59,7 +70,7 @@ export default function ArtistProfilePage() {
           className="relative h-44 overflow-hidden rounded-frame shadow-frame sm:h-64"
           style={a.coverUrl ? undefined : { background: COVER_FALLBACK }}
         >
-          {a.coverUrl && <img src={a.coverUrl} alt="" className="size-full object-cover" />}
+          {a.coverUrl && <img {...responsiveImage(a.coverUrl, { sizes: '100vw' })} alt="" className="size-full object-cover" />}
         </div>
 
         <div className="relative z-10 flex flex-col gap-4 px-2 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-5">

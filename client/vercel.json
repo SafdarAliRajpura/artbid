@@ -1,9 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/:type(artworks|auctions|artists)/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|Slackbot|LinkedInBot|Discordbot|TelegramBot|WhatsApp|Pinterest|redditbot|SkypeUriPreview|Embedly|vkShare|Iframely|Mastodon|Applebot).*"
+        }
+      ],
+      "destination": "/api/share?type=:type&id=:id"
+    },
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/api/:path*", "destination": "https://artbid-api.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://artbid-api.onrender.com/uploads/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/auctions/:id?", "destination": "/index.html" },
+    { "source": "/artworks/:id?", "destination": "/index.html" },
+    { "source": "/artists/:slug", "destination": "/index.html" },
+    { "source": "/:page(login|register|about|how-it-works|terms|privacy|notifications|studio)", "destination": "/index.html" },
+    { "source": "/studio/:path*", "destination": "/index.html" },
+    { "source": "/me/bids", "destination": "/index.html" }
   ],
   "headers": [
     {

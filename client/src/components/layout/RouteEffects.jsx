@@ -42,7 +42,7 @@ export function RouteAnnouncer() {
   }, [pathname]);
 
   return (
-    <p aria-live="assertive" aria-atomic="true" className="sr-only">
+    <p aria-live="polite" aria-atomic="true" className="sr-only">
       {message}
     </p>
   );

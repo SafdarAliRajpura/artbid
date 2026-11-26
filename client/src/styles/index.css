@@ -24,10 +24,11 @@
   --accent-soft: rgb(201 162 77 / 0.12);
   --copper: #b87333;
 
-  --live: #e5484d;
+  --live: #f06a6e;            /* AA (≥4.5:1) as small text, even on tinted badges */
   --success: #3fa77a;
   --warning: #e0a43b;
-  --danger: #e5484d;
+  --danger: #f06a6e;
+  --danger-strong: #c93b40;   /* filled danger buttons: white text at 5:1 */
   --info: #7c9cc9;
   --ring: #d9b46a;
 }
@@ -187,6 +188,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
   --color-info: var(--info);
 }
 
@@ -197,7 +199,8 @@
   html {
     background-color: var(--canvas);
     -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
+    /* No global smooth scrolling: it animated every route change's scroll-to-top.
+       Code that wants a smooth scroll asks for it (scrollIntoView({ behavior: 'smooth' })). */
   }
 
   body {

@@ -1,10 +1,12 @@
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useNotifications } from '@/context/NotificationContext';
 import { usePagedList } from '@/hooks/usePagedList';
 import { notificationsApi } from '@/features/notifications/api';
 import { NotificationItem } from '@/features/notifications/NotificationItem';
-import { Button, EmptyState, SectionHeading, Skeleton } from '@/components/ui';
+import { Button, EmptyState, LoadMore, SectionHeading, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { LOCALE } from '@/lib/format';
 
 function dayLabel(date) {
   const d = new Date(date);
@@ -13,7 +15,7 @@ function dayLabel(date) {
   yesterday.setDate(today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return 'Today';
   if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function groupByDay(items) {
@@ -28,15 +30,29 @@ function groupByDay(items) {
 }
 
 export default function NotificationsPage() {
-  const { unreadCount, markRead, markAllRead, version } = useNotifications();
+  const { unreadCount, markRead, markAllRead, lastEvent } = useNotifications();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const unreadOnly = params.get('filter') === 'unread';
 
   const list = usePagedList(
     (page, signal) => notificationsApi.list({ page, limit: 20, ...(unreadOnly && { unread: 'true' }) }, signal),
-    [unreadOnly, version]
+    [unreadOnly]
   );
+
+  // Patch the loaded list in place when something changes elsewhere (socket, "mark all read")
+  const { prependItem, removeItem, setAllItems } = list;
+  useEffect(() => {
+    if (!lastEvent) return;
+    if (lastEvent.kind === 'new') {
+      if (lastEvent.replacesId) removeItem(lastEvent.replacesId);
+      prependItem(lastEvent.notification);
+    } else if (lastEvent.kind === 'allRead') {
+      setAllItems((items) => (unreadOnly ? [] : items.map((n) => (n.readAt ? n : { ...n, readAt: lastEvent.readAt }))));
+    }
+    // Only react to new events, not to filter changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastEvent]);
 
   function openNotification(notification) {
     if (!notification.readAt) {
@@ -118,13 +134,7 @@ export default function NotificationsPage() {
               </div>
             </section>
           ))}
-          {list.hasMore && (
-            <div className="flex justify-center">
-              <Button variant="secondary" onClick={list.loadMore} loading={list.status === 'loading-more'}>
-                Load more
-              </Button>
-            </div>
-          )}
+          <LoadMore list={list} />
         </div>
       )}
     </div>
