@@ -1,9 +1,10 @@
 import { Artwork, Auction, ArtistProfile } from '../models/index.js';
-import { ARTWORK_STATUS } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_STATUS } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { saveImages, deleteImage } from '../services/storage/index.js';
+import { publicAuction } from '../utils/bidderAlias.js';
 
 async function findOwnedArtwork(req) {
   const artwork = await Artwork.findById(req.valid.params.id);
@@ -36,7 +37,8 @@ export async function getArtwork(req, res) {
     .sort({ createdAt: -1 })
     .select('status startingPrice currentPrice minIncrement startTime endTime bidCount winner');
 
-  ok(res, { ...artwork.toJSON(), latestAuction });
+  // The winner is exposed only as a per-auction pseudonym, like everywhere else
+  ok(res, { ...artwork.toJSON(), latestAuction: latestAuction ? publicAuction(latestAuction) : null });
 }
 
 /* ---------- artist (owner) ---------- */
@@ -83,6 +85,13 @@ export async function createArtwork(req, res) {
 export async function updateArtwork(req, res) {
   const artwork = await findOwnedArtwork(req);
   if (artwork.status === ARTWORK_STATUS.SOLD) throw ApiError.conflict('Sold artworks can no longer be edited');
+  // No bait-and-switch: once collectors have bid, the lot's description is frozen
+  if (
+    artwork.status === ARTWORK_STATUS.IN_AUCTION &&
+    (await Auction.exists({ artwork: artwork._id, status: { $in: [AUCTION_STATUS.SCHEDULED, AUCTION_STATUS.LIVE] }, bidCount: { $gt: 0 } }))
+  ) {
+    throw ApiError.conflict("Bidding has started, so this artwork's details are locked until the auction ends.");
+  }
 
   const { width, height, ...fields } = req.valid.body;
   for (const [key, value] of Object.entries(fields)) {

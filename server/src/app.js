@@ -11,11 +11,13 @@ import { UPLOAD_DIR } from './config/paths.js';
 import apiRouter from './routes/index.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { ApiError } from './utils/ApiError.js';
 
 export const corsOptions = {
   origin(origin, callback) {
     if (!origin || env.clientUrls.includes(origin)) return callback(null, true);
-    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+    // Still rejected before any route runs, but as a clean 403 (not a 500 with a stack trace)
+    return callback(ApiError.forbidden('Origin not allowed'));
   },
   credentials: true,
 };

@@ -11,9 +11,11 @@ describe('names', () => {
     expect(maskName('')).toBe('Collector');
   });
 
-  it('shows "You" for the current user', () => {
-    expect(displayBidder({ id: 'u1', name: 'Rohan Shah' }, 'u1')).toBe('You');
-    expect(displayBidder({ id: 'u2', name: 'Aisha Khan' }, 'u1')).toBe('Aisha K.');
+  it('shows "You" for my pseudonym and the pseudonym for everyone else', () => {
+    expect(displayBidder({ id: 'b_1', name: 'Bidder 7F3A' }, 'b_1')).toBe('You');
+    expect(displayBidder({ id: 'b_2', name: 'Bidder 0C9E' }, 'b_1')).toBe('Bidder 0C9E');
+    expect(displayBidder({ id: 'b_2', name: 'Bidder 0C9E' }, null)).toBe('Bidder 0C9E');
+    expect(displayBidder(null, 'b_1')).toBe('Collector');
   });
 });
 

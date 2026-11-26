@@ -5,6 +5,7 @@ import { ok, created, paginate } from '../utils/respond.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { createAuction, cancelAuction } from '../services/auction.service.js';
 import { syncAuction } from '../services/auctionLifecycle.js';
+import { publicAuction } from '../utils/bidderAlias.js';
 
 const AUCTION_SORTS = {
   newest: { createdAt: -1 },
@@ -32,7 +33,11 @@ export async function listAuctions(req, res) {
     Auction.countDocuments(filter),
   ]);
 
-  ok(res, items, { ...paginate({ page, limit, total }), serverTime: new Date().toISOString() });
+  ok(
+    res,
+    items.map((auction) => publicAuction(auction)),
+    { ...paginate({ page, limit, total }), serverTime: new Date().toISOString() }
+  );
 }
 
 export async function getAuction(req, res) {
@@ -40,13 +45,11 @@ export async function getAuction(req, res) {
 
   const auction = await Auction.findById(req.valid.params.id)
     .populate('artwork', 'title description medium tags year dimensions images status')
-    .populate('profile', PROFILE_PUBLIC_FIELDS)
-    .populate('highestBidder', 'name')
-    .populate('winner', 'name');
+    .populate('profile', PROFILE_PUBLIC_FIELDS);
 
   if (!auction) throw ApiError.notFound('Auction not found');
 
-  ok(res, auction, { serverTime: new Date().toISOString() });
+  ok(res, publicAuction(auction, req.user?._id), { serverTime: new Date().toISOString() });
 }
 
 export async function createAuctionController(req, res) {

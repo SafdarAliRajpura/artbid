@@ -4,9 +4,22 @@ import { connectDB, disconnectDB } from '../config/db.js';
 import { User, ArtistProfile, Artwork, Auction, Bid, Notification } from '../models/index.js';
 import { ROLES, ARTWORK_STATUS, AUCTION_STATUS, NOTIFICATION_TYPES } from '../config/constants.js';
 import { slugify } from '../utils/strings.js';
+import { isLocalMongoUri, redactMongoUri } from '../utils/mongoUri.js';
 
 if (env.isProd) {
   console.error('✖ Refusing to seed a production database.');
+  process.exit(1);
+}
+
+// NODE_ENV alone is not enough: running this locally with the Atlas URI in .env would wipe
+// production and recreate demo accounts with a published password. Only seed local databases
+// unless the operator explicitly opts in.
+if (!isLocalMongoUri(env.mongoUri) && process.env.SEED_ALLOW_REMOTE !== 'yes') {
+  console.error(
+    `✖ Refusing to seed a non-local database (${redactMongoUri(env.mongoUri)}).\n` +
+      '  Seeding deletes all data and creates demo accounts with a public password.\n' +
+      '  If you really mean it, run again with SEED_ALLOW_REMOTE=yes.'
+  );
   process.exit(1);
 }
 

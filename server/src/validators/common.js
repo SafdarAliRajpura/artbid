@@ -22,7 +22,19 @@ export const money = z.coerce
 
 export const searchText = z.string().trim().min(1).max(80);
 
-export const optionalUrl = z.union([z.literal(''), z.string().trim().url('Must be a valid URL')]);
+/**
+ * Empty, or an http(s) URL. z.url() alone also accepts javascript: and data: URLs, which
+ * would become script links wherever the value is rendered as an href.
+ */
+export const optionalUrl = z.union([
+  z.literal(''),
+  z
+    .string()
+    .trim()
+    .max(500, 'URL is too long')
+    .url('Must be a valid URL')
+    .refine((value) => /^https?:\/\//i.test(value), 'Must start with http:// or https://'),
+]);
 
 /** "live,ended" → ['live','ended'] validated against allowed values. */
 export const csvOf = (values) =>

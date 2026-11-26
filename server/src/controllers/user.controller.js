@@ -3,6 +3,7 @@ import { AUCTION_STATUS } from '../config/constants.js';
 import { ok, paginate } from '../utils/respond.js';
 import { buildSession } from '../services/auth.service.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
+import { publicAuction } from '../utils/bidderAlias.js';
 
 const { SCHEDULED, LIVE, ENDED, CANCELLED } = AUCTION_STATUS;
 
@@ -70,7 +71,8 @@ export async function listMyBids(req, res) {
       if (!auction) return null;
       return {
         id: String(row._id),
-        auction,
+        // Pseudonymous like everywhere else; viewerBidderId lets the client match live updates
+        auction: publicAuction(auction, userId),
         myTopBid: row.myTopBid,
         myBidCount: row.myBidCount,
         lastBidAt: row.lastBidAt,

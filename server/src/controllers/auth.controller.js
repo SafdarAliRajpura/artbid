@@ -1,10 +1,10 @@
 import bcrypt from 'bcryptjs';
-import { User, ArtistProfile } from '../models/index.js';
+import { User, ArtistProfile, revokeToken } from '../models/index.js';
 import { ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/respond.js';
-import { signToken } from '../utils/jwt.js';
-import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
+import { signToken, tryVerifyToken } from '../utils/jwt.js';
+import { setAuthCookie, clearAuthCookie, readToken } from '../utils/authCookie.js';
 import { buildSession } from '../services/auth.service.js';
 
 let dummyHashPromise;
@@ -61,7 +61,10 @@ export async function login(req, res) {
   ok(res, await buildSession(user));
 }
 
-export function logout(_req, res) {
+export async function logout(req, res) {
+  // Revoke this session's token so a copied or stolen cookie stops working too
+  const payload = tryVerifyToken(readToken(req));
+  if (payload && !payload.purpose) await revokeToken(payload);
   clearAuthCookie(res);
   ok(res, { loggedOut: true });
 }
@@ -72,5 +75,7 @@ export async function me(req, res) {
 
 /** Short-lived token for the Socket.IO handshake (null for guests). */
 export function socketToken(req, res) {
-  ok(res, { token: req.user ? signToken(req.user, { expiresIn: '2h', purpose: 'socket' }) : null });
+  ok(res, {
+    token: req.user ? signToken(req.user, { expiresIn: '2h', purpose: 'socket', sid: req.auth?.jti }) : null,
+  });
 }

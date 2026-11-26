@@ -1,11 +1,16 @@
 import { Server } from 'socket.io';
 import { env } from '../config/env.js';
-import { User } from '../models/index.js';
+import { Auction, User, isRevoked } from '../models/index.js';
 import { verifyToken } from '../utils/jwt.js';
+import { bidderAlias, publicBidder } from '../utils/bidderAlias.js';
 import { auctionEvents, AUCTION_EVENTS } from '../services/auctionEvents.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const LOBBY = 'lobby';
+/** A browser tab only ever watches a handful of auctions at once. */
+export const MAX_AUCTION_ROOMS = 10;
+const JOIN_WINDOW_MS = 10_000;
+const JOINS_PER_WINDOW = 20;
 export const auctionRoom = (id) => `auction:${id}`;
 export const userRoom = (id) => `user:${id}`;
 
@@ -31,6 +36,8 @@ async function identify(socket) {
   if (!token) return null;
   try {
     const payload = verifyToken(token);
+    // A signed-out session (or a socket token minted from one) must not reconnect
+    if ((await isRevoked(payload.jti)) || (await isRevoked(payload.sid))) return null;
     const user = await User.findById(payload.sub).select('name role avatarUrl isActive');
     return user?.isActive ? user : null;
   } catch {
@@ -38,9 +45,44 @@ async function identify(socket) {
   }
 }
 
-const publicUser = (user) =>
-  user ? { id: String(user._id), name: user.name, avatarUrl: user.avatarUrl ?? '' } : null;
+/** Calls a Socket.IO acknowledgement only if the client actually sent a callback. */
+function reply(ack, data) {
+  if (typeof ack === 'function') ack(data);
+}
 
+/**
+ * Registers a handler that can never take the process down: Socket.IO runs handlers
+ * outside any request context, so a thrown error (sync or async) would be uncaught.
+ */
+function on(socket, event, handler) {
+  socket.on(event, (...args) => {
+    try {
+      const result = handler(...args);
+      if (result && typeof result.catch === 'function') {
+        result.catch((err) => console.error(`✖ Socket handler "${event}" failed:`, err.message));
+      }
+    } catch (err) {
+      console.error(`✖ Socket handler "${event}" failed:`, err.message);
+    }
+  });
+}
+
+/** Sliding-window limiter for room joins on one socket. */
+function joinThrottle() {
+  let windowStart = Date.now();
+  let count = 0;
+  return () => {
+    const now = Date.now();
+    if (now - windowStart > JOIN_WINDOW_MS) {
+      windowStart = now;
+      count = 0;
+    }
+    count += 1;
+    return count <= JOINS_PER_WINDOW;
+  };
+}
+
+/** Bidders are broadcast only as per-auction pseudonyms (see utils/bidderAlias.js). */
 function summarize(auction) {
   return {
     auctionId: String(auction._id),
@@ -50,7 +92,7 @@ function summarize(auction) {
     bidCount: auction.bidCount,
     startTime: auction.startTime,
     endTime: auction.endTime,
-    highestBidderId: auction.highestBidder ? String(auction.highestBidder) : null,
+    highestBidderId: bidderAlias(auction._id, auction.highestBidder),
   };
 }
 
@@ -69,7 +111,7 @@ function registerBroadcasts() {
   broadcastsRegistered = true;
 
   auctionEvents.on(AUCTION_EVENTS.BID_PLACED, ({ auction, bid, bidder }) => {
-    const leader = publicUser(bidder);
+    const leader = publicBidder(auction._id, bidder);
     toRoomAndLobby('auction:bid', {
       ...summarize(auction),
       highestBidder: leader,
@@ -83,13 +125,8 @@ function registerBroadcasts() {
     auctionEvents.on(name, ({ auction }) => toRoomAndLobby('auction:status', summarize(auction)));
   }
 
-  auctionEvents.on(AUCTION_EVENTS.ENDED, async ({ auction }) => {
-    try {
-      const winner = auction.winner ? await User.findById(auction.winner).select('name avatarUrl') : null;
-      toRoomAndLobby('auction:ended', { ...summarize(auction), winner: publicUser(winner) });
-    } catch (err) {
-      console.error('✖ Socket broadcast (ended) failed:', err.message);
-    }
+  auctionEvents.on(AUCTION_EVENTS.ENDED, ({ auction }) => {
+    toRoomAndLobby('auction:ended', { ...summarize(auction), winner: publicBidder(auction._id, auction.winner) });
   });
 }
 
@@ -109,23 +146,32 @@ export function initSocket(httpServer) {
     const user = socket.data.user;
     if (user) socket.join(userRoom(user._id));
 
-    socket.on('auction:join', (payload, ack) => {
-      const auctionId = payload?.auctionId;
-      if (!OBJECT_ID.test(String(auctionId))) return ack?.({ ok: false });
+    const allowJoin = joinThrottle();
+
+    on(socket, 'auction:join', async (payload, ack) => {
+      const auctionId = typeof payload?.auctionId === 'string' ? payload.auctionId : '';
+      if (!OBJECT_ID.test(auctionId) || !allowJoin()) return reply(ack, { ok: false });
+
+      const joined = [...socket.rooms].filter((room) => room.startsWith('auction:'));
+      if (!joined.includes(auctionRoom(auctionId)) && joined.length >= MAX_AUCTION_ROOMS) {
+        return reply(ack, { ok: false, reason: 'too_many_rooms' });
+      }
+      if (!(await Auction.exists({ _id: auctionId }))) return reply(ack, { ok: false, reason: 'not_found' });
+
       socket.join(auctionRoom(auctionId));
       broadcastViewers(auctionId);
-      ack?.({ ok: true, serverTime: Date.now() });
+      reply(ack, { ok: true, serverTime: Date.now() });
     });
 
-    socket.on('auction:leave', (payload) => {
-      const auctionId = payload?.auctionId;
-      if (!OBJECT_ID.test(String(auctionId))) return;
+    on(socket, 'auction:leave', (payload) => {
+      const auctionId = typeof payload?.auctionId === 'string' ? payload.auctionId : '';
+      if (!OBJECT_ID.test(auctionId) || !socket.rooms.has(auctionRoom(auctionId))) return;
       socket.leave(auctionRoom(auctionId));
       broadcastViewers(auctionId);
     });
 
-    socket.on('lobby:join', () => socket.join(LOBBY));
-    socket.on('lobby:leave', () => socket.leave(LOBBY));
+    on(socket, 'lobby:join', () => socket.join(LOBBY));
+    on(socket, 'lobby:leave', () => socket.leave(LOBBY));
 
     socket.on('disconnecting', () => {
       const rooms = [...socket.rooms].filter((room) => room.startsWith('auction:'));

@@ -6,6 +6,9 @@ import { ROLES } from '@/lib/roles';
 export const AuthContext = createContext(null);
 
 const GUEST = { status: 'guest', user: null, artistProfile: null };
+/** Long enough to ride out a free-tier cold start in a single request. */
+const SESSION_TIMEOUT_MS = 60_000;
+const SESSION_RECHECK_MS = 20_000;
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState({ status: 'loading', user: null, artistProfile: null });
@@ -16,16 +19,35 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => setSession(GUEST), []);
 
-  const refresh = useCallback(async () => {
-    try {
-      applySession(unwrap(await api.get('/auth/me')));
-    } catch {
-      clearSession();
-    }
-  }, [applySession, clearSession]);
+  const recheckTimer = useRef(null);
+  const statusRef = useRef(session.status);
+  statusRef.current = session.status;
+
+  /**
+   * Only a 401 means "signed out". A timeout or server error (e.g. the API cold-starting)
+   * must never drop a valid session: keep the current one, or — on first load — fall back
+   * to guest for now and quietly check once more shortly.
+   */
+  const refresh = useCallback(
+    async ({ isRecheck = false } = {}) => {
+      clearTimeout(recheckTimer.current);
+      try {
+        applySession(unwrap(await api.get('/auth/me', { timeout: SESSION_TIMEOUT_MS, retry: false })));
+      } catch (error) {
+        if (error.status === 401) return clearSession();
+        const wasUnknown = statusRef.current === 'loading';
+        setSession((current) => (current.status === 'loading' ? GUEST : current));
+        if (wasUnknown && !isRecheck) {
+          recheckTimer.current = setTimeout(() => refresh({ isRecheck: true }), SESSION_RECHECK_MS);
+        }
+      }
+    },
+    [applySession, clearSession]
+  );
 
   useEffect(() => {
     refresh();
+    return () => clearTimeout(recheckTimer.current);
   }, [refresh]);
 
   useEffect(() => {

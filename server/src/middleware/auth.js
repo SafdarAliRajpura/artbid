@@ -1,4 +1,4 @@
-import { User } from '../models/index.js';
+import { User, isRevoked } from '../models/index.js';
 import { ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyToken } from '../utils/jwt.js';
@@ -22,6 +22,10 @@ async function resolveUser(req) {
   // Socket-only tokens must never act as API sessions
   if (payload.purpose) throw ApiError.unauthorized('Invalid session. Please sign in again.');
 
+  // Signed out on this device: the token is still cryptographically valid but revoked
+  if (await isRevoked(payload.jti)) throw ApiError.unauthorized('You have signed out. Please sign in again.');
+
+  req.auth = payload;
   const user = await User.findById(payload.sub);
   if (!user) throw ApiError.unauthorized('This account no longer exists');
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated');

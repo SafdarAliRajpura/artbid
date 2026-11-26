@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from 'react-router';
-import { useAuth } from '@/hooks/useAuth';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketEvent } from '@/hooks/useSocket';
 import { usersApi } from '@/features/users/api';
@@ -24,10 +23,11 @@ const STATE_BADGES = {
   cancelled: { tone: 'neutral', label: 'Cancelled' },
 };
 
-function stateFromSummary(summary, userId) {
-  if (summary.status === 'ended') return summary.highestBidderId === userId ? 'won' : 'lost';
+/** myBidderId is this collector's pseudonym in that auction (live updates never carry real ids). */
+function stateFromSummary(summary, myBidderId) {
+  if (summary.status === 'ended') return summary.highestBidderId === myBidderId ? 'won' : 'lost';
   if (summary.status === 'cancelled') return 'cancelled';
-  return summary.highestBidderId === userId ? 'leading' : 'outbid';
+  return summary.highestBidderId === myBidderId ? 'leading' : 'outbid';
 }
 
 function BidRow({ row }) {
@@ -78,7 +78,6 @@ function BidRow({ row }) {
 }
 
 export default function MyBidsPage() {
-  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.find((f) => f.id === params.get('filter')) ?? FILTERS[0];
 
@@ -91,7 +90,7 @@ export default function MyBidsPage() {
   useSocketEvent('lobby:update', (s) =>
     list.updateItem(s.auctionId, (row) => ({
       ...row,
-      state: stateFromSummary(s, user.id),
+      state: stateFromSummary(s, row.auction.viewerBidderId),
       auction: { ...row.auction, status: s.status, currentPrice: s.currentPrice, bidCount: s.bidCount, endTime: s.endTime },
       _flash: s.bidCount !== row.auction.bidCount ? (row._flash ?? 0) + 1 : row._flash,
     }))

@@ -13,6 +13,42 @@ export const authLimiter = rateLimit({
   },
 });
 
+const normaliseEmail = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+
+/**
+ * Failed logins per ACCOUNT (not per IP). IP-based limits can be dodged by rotating or
+ * forging client IPs; this caps password guessing against any single account regardless.
+ * Successful logins don't count, so the real owner is never locked out by their own success.
+ */
+export const loginAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => `login:${normaliseEmail(req.body?.email) || 'missing'}`,
+  message: {
+    success: false,
+    error: { message: 'Too many failed sign-in attempts for this account. Please wait 15 minutes and try again.' },
+  },
+});
+
+/**
+ * Every registration counts (successful ones included) so one client can't mass-create
+ * accounts, e.g. fake bidders to push up an artist's own lots. Kept generous because the
+ * IP behind Vercel → Render may be shared by several visitors (see TRUST_PROXY).
+ */
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: { message: 'Too many new accounts from this network. Please try again later.' },
+  },
+});
+
 /** 30 bids per minute per signed-in collector. Must run after authenticate. */
 export const bidLimiter = rateLimit({
   windowMs: 60 * 1000,

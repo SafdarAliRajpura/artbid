@@ -13,21 +13,53 @@ export const setUnauthorizedHandler = (fn) => {
 
 const AUTH_ENDPOINTS = ['/auth/me', '/auth/login', '/auth/register'];
 
+/** Delays before automatic retries of idempotent GETs (the free-tier API can take ~30–50 s to wake). */
+export const GET_RETRY_DELAYS_MS = [1500, 4000];
+
+export const MESSAGES = {
+  waking: "ArtBid's server is waking up. Please try again in a few seconds.",
+  server: 'Something went wrong on our side. Please try again.',
+};
+
+/** No response at all (network error / timeout) or a gateway error while the API restarts. */
+export const isTransientStatus = (status) => status === 0 || status === 502 || status === 503 || status === 504;
+
+const sleep = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener?.('abort', () => {
+      clearTimeout(timer);
+      reject(new axios.CanceledError('canceled'));
+    });
+  });
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (axios.isCancel(error)) return Promise.reject(error); // keep aborts recognisable
 
+    const config = error.config ?? {};
     const status = error.response?.status ?? 0;
-    const url = error.config?.url ?? '';
+    const url = config.url ?? '';
+    const transient = isTransientStatus(status);
+
+    // Retry safe reads automatically so a cold start looks like a slow load, not an error.
+    const attempt = config.__retryCount ?? 0;
+    const retryable = transient && (config.method ?? 'get') === 'get' && config.retry !== false;
+    if (retryable && attempt < GET_RETRY_DELAYS_MS.length && !config.signal?.aborted) {
+      await sleep(GET_RETRY_DELAYS_MS[attempt], config.signal);
+      return api({ ...config, __retryCount: attempt + 1 });
+    }
 
     if (status === 401 && unauthorizedHandler && !AUTH_ENDPOINTS.some((p) => url.startsWith(p))) {
       unauthorizedHandler();
     }
 
     const payload = error.response?.data?.error;
-    const normalised = new Error(payload?.message || error.message || 'Something went wrong');
+    const message = transient ? MESSAGES.waking : status >= 500 ? payload?.message || MESSAGES.server : payload?.message;
+    const normalised = new Error(message || 'Something went wrong');
     normalised.status = status;
+    normalised.transient = transient;
     normalised.details = payload?.details;
     return Promise.reject(normalised);
   }

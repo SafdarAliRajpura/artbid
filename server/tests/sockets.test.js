@@ -1,0 +1,89 @@
+import http from 'node:http';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { io as connect } from 'socket.io-client';
+import { initSocket, MAX_AUCTION_ROOMS } from '../src/sockets/index.js';
+import { createAuctionDoc, createUser } from './helpers.js';
+
+let server;
+let ioServer;
+let url;
+
+beforeAll(async () => {
+  server = http.createServer();
+  ioServer = initSocket(server);
+  await new Promise((resolve) => server.listen(0, resolve));
+  url = `http://localhost:${server.address().port}`;
+});
+
+afterAll(async () => {
+  ioServer.close();
+  await new Promise((resolve) => server.close(resolve));
+});
+
+function client() {
+  return new Promise((resolve, reject) => {
+    const socket = connect(url, { transports: ['websocket'], forceNew: true });
+    socket.once('connect', () => resolve(socket));
+    socket.once('connect_error', reject);
+  });
+}
+
+const join = (socket, payload) =>
+  new Promise((resolve) => socket.emit('auction:join', payload, (res) => resolve(res)));
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe('socket hardening', () => {
+  it('survives malformed messages that used to crash the process', async () => {
+    const attacker = await client();
+    // A non-function "ack" used to throw `ack is not a function` outside any try/catch.
+    attacker.emit('auction:join', { auctionId: 'x' }, 'not-a-function');
+    attacker.emit('auction:join', { auctionId: 'x' }, 42);
+    attacker.emit('auction:join', null, {});
+    attacker.emit('auction:join', { auctionId: { $gt: '' } });
+    attacker.emit('auction:leave', 'garbage');
+    await wait(150);
+
+    // The server is still alive and answering.
+    const probe = await client();
+    expect(await join(probe, { auctionId: 'not-an-id' })).toEqual({ ok: false });
+    attacker.close();
+    probe.close();
+  });
+
+  it('only joins rooms for auctions that exist', async () => {
+    const { user, profile } = await createUser({ role: 'artist' });
+    const { auction } = await createAuctionDoc({ artist: user, profile });
+    const socket = await client();
+
+    expect(await join(socket, { auctionId: '0'.repeat(24) })).toMatchObject({ ok: false, reason: 'not_found' });
+    expect(await join(socket, { auctionId: String(auction._id) })).toMatchObject({ ok: true });
+    socket.close();
+  });
+
+  it('caps how many auction rooms one socket can watch', async () => {
+    const { user, profile } = await createUser({ role: 'artist' });
+    const auctions = [];
+    for (let i = 0; i <= MAX_AUCTION_ROOMS; i++) auctions.push((await createAuctionDoc({ artist: user, profile })).auction);
+
+    const socket = await client();
+    for (const auction of auctions.slice(0, MAX_AUCTION_ROOMS)) {
+      expect(await join(socket, { auctionId: String(auction._id) })).toMatchObject({ ok: true });
+    }
+    expect(await join(socket, { auctionId: String(auctions.at(-1)._id) })).toMatchObject({
+      ok: false,
+      reason: 'too_many_rooms',
+    });
+    socket.close();
+  });
+
+  it('throttles rapid room joins', async () => {
+    const socket = await client();
+    const results = [];
+    for (let i = 0; i < 25; i++) results.push(await join(socket, { auctionId: 'f'.repeat(24) }));
+    // The first 20 are looked up (and not found); the rest are refused without touching the DB.
+    expect(results.slice(0, 20).every((r) => r.reason === 'not_found')).toBe(true);
+    expect(results.slice(20).every((r) => r.ok === false && !r.reason)).toBe(true);
+    socket.close();
+  });
+});

@@ -14,7 +14,6 @@ import { isCanceled } from '@/lib/api';
 import { serverNow } from '@/lib/clock';
 import { aspectRatioOf } from '@/lib/media';
 import { formatDateTime, formatPrice } from '@/lib/format';
-import { maskName } from '@/lib/names';
 
 const OPEN = ['scheduled', 'live'];
 
@@ -109,6 +108,7 @@ export default function AuctionRoomPage() {
         startTime: s.startTime ?? current.startTime,
         endTime: s.endTime ?? current.endTime,
         highestBidder: s.highestBidder ?? current.highestBidder,
+        viewerBidderId: s.viewerBidderId ?? current.viewerBidderId,
         ...(s.winner !== undefined && { winner: s.winner }),
       };
     });
@@ -116,11 +116,13 @@ export default function AuctionRoomPage() {
 
   useSocketEvent('auction:bid', (payload) => {
     if (payload.auctionId !== auctionId) return;
-    const wasLeading = Boolean(user && auctionRef.current?.highestBidder?.id === user.id);
+    // Bidders are pseudonymous per auction; the server tells us which pseudonym is ours.
+    const myBidderId = auctionRef.current?.viewerBidderId;
+    const wasLeading = Boolean(myBidderId && auctionRef.current?.highestBidder?.id === myBidderId);
     applySummary(payload);
     setLiveBids((current) => (current.some((b) => b.id === payload.bid.id) ? current : [payload.bid, ...current]));
     setFlash((f) => (f ?? 0) + 1);
-    if (wasLeading && payload.bid.bidder?.id !== user.id) {
+    if (wasLeading && payload.bid.bidder?.id !== myBidderId) {
       setNotice({ tone: 'warning', text: `You've been outbid. The minimum bid is now ${formatPrice(payload.nextMinBid)}.` });
     }
   });
@@ -229,9 +231,10 @@ export default function AuctionRoomPage() {
   const artwork = a.artwork ?? {};
   const image = artwork.images?.[0];
   const hasBids = a.bidCount > 0;
-  const isLeader = Boolean(user && a.highestBidder?.id === user.id);
+  const myBidderId = user ? a.viewerBidderId : null;
+  const isLeader = Boolean(myBidderId && a.highestBidder?.id === myBidderId);
   const isOwner = Boolean(user && a.artist === user.id);
-  const isWinner = Boolean(user && a.status === 'ended' && a.winner?.id === user.id);
+  const isWinner = Boolean(myBidderId && a.status === 'ended' && a.winner?.id === myBidderId);
 
   const priceLabel =
     a.status === 'ended' ? (hasBids ? 'Final price' : 'Starting price') : hasBids ? 'Current bid' : 'Starting price';
@@ -327,7 +330,7 @@ export default function AuctionRoomPage() {
                 {a.winner ? (
                   <>
                     <p className="eyebrow text-fg-subtle">{isWinner ? 'Congratulations' : 'Sold to'}</p>
-                    <p className="font-display text-3xl">{isWinner ? 'You won this piece!' : maskName(a.winner.name)}</p>
+                    <p className="font-display text-3xl">{isWinner ? 'You won this piece!' : a.winner.name}</p>
                   </>
                 ) : (
                   <p className="font-display text-3xl">Ended without bids</p>
@@ -346,7 +349,7 @@ export default function AuctionRoomPage() {
                 {a.bidCount} {a.bidCount === 1 ? 'bid' : 'bids'}
                 {hasBids &&
                   OPEN.includes(a.status) &&
-                  (isLeader ? ' · You are leading' : ` · Leading: ${maskName(a.highestBidder?.name)}`)}
+                  (isLeader ? ' · You are leading' : ` · Leading: ${a.highestBidder?.name}`)}
               </p>
             </div>
 
@@ -355,7 +358,7 @@ export default function AuctionRoomPage() {
             {bidArea}
           </Card>
 
-          <BidFeed bids={bids} newIds={newIds} currentUserId={user?.id} status={a.status} />
+          <BidFeed bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} />
 
           {OPEN.includes(a.status) && (
             <p className="text-xs text-fg-subtle">
@@ -367,7 +370,7 @@ export default function AuctionRoomPage() {
 
       <section className="space-y-6">
         <SectionHeading title="Bid history" description={`${a.bidCount} ${a.bidCount === 1 ? 'bid' : 'bids'}, newest first.`} />
-        <BidHistoryTable list={history} bids={bids} newIds={newIds} currentUserId={user?.id} status={a.status} />
+        <BidHistoryTable list={history} bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} />
       </section>
     </div>
   );

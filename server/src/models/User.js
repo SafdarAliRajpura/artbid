@@ -25,8 +25,11 @@ const userSchema = new mongoose.Schema(
 
 userSchema.plugin(toJSONPlugin);
 
+/** Cost 12 for new hashes (existing cost-10 hashes keep verifying). Tests use a cheaper cost. */
+const BCRYPT_COST = process.env.NODE_ENV === 'test' ? 4 : 12;
+
 userSchema.statics.hashPassword = function hashPassword(plain) {
-  return bcrypt.hash(plain, 10);
+  return bcrypt.hash(plain, BCRYPT_COST);
 };
 
 /** Requires the document to be loaded with .select('+passwordHash'). */

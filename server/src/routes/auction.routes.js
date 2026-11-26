@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { authenticate, requireArtist, requireBidder } from '../middleware/auth.js';
+import { authenticate, optionalAuth, requireArtist, requireBidder } from '../middleware/auth.js';
 import { bidLimiter } from '../middleware/rateLimits.js';
 import { idParams } from '../validators/common.js';
 import { listAuctionsQuery, createAuctionBody, placeBidBody, listBidsQuery } from '../validators/auction.schemas.js';
@@ -17,10 +17,11 @@ const router = Router();
 router.get('/', validate({ query: listAuctionsQuery }), listAuctions);
 router.post('/', authenticate, requireArtist, validate({ body: createAuctionBody }), createAuctionController);
 
-router.get('/:id', validate({ params: idParams }), getAuction);
+// optionalAuth: signed-in viewers learn their own (pseudonymous) bidder id
+router.get('/:id', optionalAuth, validate({ params: idParams }), getAuction);
 router.patch('/:id/cancel', authenticate, requireArtist, validate({ params: idParams }), cancelAuctionController);
 
-router.get('/:id/bids', validate({ params: idParams, query: listBidsQuery }), listBids);
+router.get('/:id/bids', optionalAuth, validate({ params: idParams, query: listBidsQuery }), listBids);
 router.post(
   '/:id/bids',
   authenticate,

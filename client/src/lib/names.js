@@ -1,4 +1,4 @@
-/** "Rohan Shah" → "Rohan S." (privacy for other bidders) */
+/** "Rohan Shah" → "Rohan S." */
 export function maskName(name = '') {
   const [first, ...rest] = name.trim().split(/\s+/);
   const last = rest.at(-1);
@@ -6,8 +6,12 @@ export function maskName(name = '') {
   return last ? `${first} ${last[0].toUpperCase()}.` : first;
 }
 
-export function displayBidder(bidder, currentUserId) {
+/**
+ * The API only ever sends bidders as per-auction pseudonyms ("Bidder 7F3A"), plus the
+ * viewer's own pseudonym, so "You" is decided by comparing those, never real user ids.
+ */
+export function displayBidder(bidder, myBidderId) {
   if (!bidder) return 'Collector';
-  if (currentUserId && bidder.id === currentUserId) return 'You';
-  return maskName(bidder.name);
+  if (myBidderId && bidder.id === myBidderId) return 'You';
+  return bidder.name || 'Collector';
 }

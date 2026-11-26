@@ -43,6 +43,13 @@ process.on('unhandledRejection', (reason) => {
   console.error('✖ Unhandled promise rejection:', reason);
 });
 
+// Last line of defence: log the bug, then exit so the platform restarts a clean process.
+// (Handlers are written not to throw; reaching this means a real bug.)
+process.on('uncaughtException', (err) => {
+  console.error('✖ Uncaught exception:', err);
+  setTimeout(() => process.exit(1), 500).unref();
+});
+
 start().catch((err) => {
   console.error('✖ Failed to start server:', err.message);
   process.exit(1);
