@@ -9,6 +9,7 @@ import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { GalleryCursor } from '@/components/layout/GalleryCursor';
+import { Logo } from '@/components/brand/Logo';
 import { GalleryDoors } from '@/features/transitions/GalleryDoors';
 import { cn } from '@/lib/cn';
 
@@ -46,8 +47,8 @@ function SiteFooter() {
     <footer className="border-t border-line bg-surface-sunken/40">
       <div className="page-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
-          <Link to={paths.home} className="font-display text-2xl text-fg">
-            Art<em className="gilded">Bid</em>
+          <Link to={paths.home} aria-label="ArtBid home" className="group inline-flex">
+            <Logo markClassName="w-9" textClassName="text-[1.75rem]" />
           </Link>
           <p className="mt-3 text-sm text-fg-muted">
             Live auctions for original digital art. Discover independent artists and bid the moment a piece speaks to you.
@@ -81,15 +82,10 @@ function SiteFooter() {
   );
 }
 
-function Logo() {
+function HeaderLogo() {
   return (
-    <Link
-      to={paths.home}
-      aria-label="ArtBid home"
-      className="group inline-flex items-baseline font-display text-2xl font-semibold tracking-tight"
-    >
-      <span>Art</span>
-      <span className="italic text-accent transition-colors duration-200 group-hover:text-accent-hover">Bid</span>
+    <Link to={paths.home} aria-label="ArtBid home" className="group inline-flex">
+      <Logo markClassName="w-7 sm:w-8" textClassName="text-[1.45rem] sm:text-2xl" />
     </Link>
   );
 }
@@ -154,7 +150,7 @@ export default function RootLayout() {
 
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 md:bg-canvas/80 md:backdrop-blur-md">
         <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between">
-          <Logo />
+          <HeaderLogo />
 
           <div className="hidden items-center gap-8 md:flex">
             {navItems.map((item) => (
