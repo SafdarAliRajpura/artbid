@@ -9,6 +9,7 @@ const STATIC_PATHS = [
   '/artworks',
   '/auctions',
   '/exhibitions',
+  '/virtual-gallery',
   ...EXHIBITIONS.map((e) => `/exhibitions/${e.slug}`),
   '/about',
   '/how-it-works',

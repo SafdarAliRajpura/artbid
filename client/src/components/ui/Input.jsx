@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
 
 const control =
@@ -44,20 +44,44 @@ function a11yProps(id, error, hint) {
   };
 }
 
-export function Input({ id, label, hint, error, required, className, ref, ...props }) {
+export function Input({ id, label, hint, error, required, className, ref, type, ...props }) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  // Password fields get a show/hide toggle: fewer typos, especially on phones
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = type === 'password';
+
+  const input = (
+    <input
+      ref={ref}
+      id={fieldId}
+      required={required}
+      type={isPassword && revealed ? 'text' : type}
+      {...a11yProps(fieldId, error, hint)}
+      className={cn(control, 'h-11', isPassword && 'pr-20', error ? errorState : okState, className)}
+      {...props}
+    />
+  );
 
   return (
     <Field id={fieldId} label={label} hint={hint} error={error} required={required}>
-      <input
-        ref={ref}
-        id={fieldId}
-        required={required}
-        {...a11yProps(fieldId, error, hint)}
-        className={cn(control, 'h-11', error ? errorState : okState, className)}
-        {...props}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setRevealed((value) => !value)}
+            aria-pressed={revealed}
+            aria-controls={fieldId}
+            aria-label={revealed ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+          >
+            {revealed ? 'Hide' : 'Show'}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
     </Field>
   );
 }

@@ -19,7 +19,7 @@
     { "source": "/artworks/:id?", "destination": "/index.html" },
     { "source": "/artists/:slug", "destination": "/index.html" },
     { "source": "/exhibitions/:slug?", "destination": "/index.html" },
-    { "source": "/:page(login|register|about|how-it-works|terms|privacy|notifications|studio)", "destination": "/index.html" },
+    { "source": "/:page(login|register|about|how-it-works|terms|privacy|notifications|studio|virtual-gallery)", "destination": "/index.html" },
     { "source": "/studio/:path*", "destination": "/index.html" },
     { "source": "/me/bids", "destination": "/index.html" }
   ],

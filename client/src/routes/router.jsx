@@ -30,6 +30,7 @@ export const router = createBrowserRouter([
       { path: 'artworks/:artworkId', handle: { title: 'Artwork' }, lazy: lazyPage(() => import('@/pages/artworks/ArtworkDetailPage')) },
       { path: 'artists/:slug', handle: { title: 'Artist' }, lazy: lazyPage(() => import('@/pages/artists/ArtistProfilePage')) },
 
+      { path: 'virtual-gallery', handle: { title: '3D gallery' }, lazy: lazyPage(() => import('@/pages/virtual-gallery/VirtualGalleryPage')) },
       { path: 'exhibitions', handle: { title: 'Exhibitions' }, lazy: lazyPage(() => import('@/pages/exhibitions/ExhibitionsPage')) },
       { path: 'exhibitions/:slug', handle: { title: 'Exhibition' }, lazy: lazyPage(() => import('@/pages/exhibitions/ExhibitionPage')) },
 

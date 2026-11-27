@@ -10,6 +10,9 @@ import { ArtworkGrid } from '@/features/artworks/ArtworkGrid';
 import { StudioAuctionList } from '@/features/auctions/StudioAuctionList';
 import { Button, Card, ConfirmDialog, EmptyState, SectionHeading, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
+import { SalesChart } from '@/features/studio/SalesChart';
+import { greeting, studioInsights } from '@/features/studio/insights';
+import { formatPrice, LOCALE } from '@/lib/format';
 
 export default function StudioPage() {
   const { user, artistProfile } = useAuth();
@@ -18,7 +21,15 @@ export default function StudioPage() {
   const profile = useAsync((signal) => artistsApi.me(signal), []);
   const auctions = useAsync(
     (signal) =>
-      auctionsApi.list({ artist: user.id, status: 'scheduled,live,ended,cancelled', sort: 'newest', limit: 48 }, signal),
+      auctionsApi.list(
+        {
+          artist: user.id,
+          status: 'scheduled,live,ended,cancelled',
+          sort: 'newest',
+          limit: 48,
+        },
+        signal
+      ),
     [user.id]
   );
   const works = usePagedList(
@@ -75,44 +86,120 @@ export default function StudioPage() {
 
   const stats = profile.data?.stats;
   const auctionItems = auctions.data?.items ?? [];
+  const insights = studioInsights(auctionItems);
 
   return (
     <div className="space-y-14">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="motion-safe:animate-fade-up">
-          <p className="eyebrow text-accent">Your studio</p>
-          <h1 className="mt-3 text-display-lg">Welcome back, {user.name.split(' ')[0]}</h1>
-          <p className="mt-2 max-w-xl text-fg-muted">
-            Upload new work, keep your profile fresh and put pieces under the hammer.
-          </p>
+      {/* greeting + quick actions */}
+      <header
+        data-theme="night"
+        className="relative isolate overflow-hidden rounded-3xl border border-line bg-canvas p-6 text-fg sm:p-10"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_0%_0%,rgb(201_162_77/0.16),transparent_60%),radial-gradient(50%_70%_at_100%_100%,rgb(184_115_51/0.12),transparent_70%)]"
+        />
+        <p className="eyebrow text-accent">
+          Your studio ·{' '}
+          {new Intl.DateTimeFormat(LOCALE, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }).format(new Date())}
+        </p>
+        <h1 className="mt-3 text-display-lg motion-safe:animate-fade-up">
+          {greeting()}, {user.name.split(' ')[0]}
+        </h1>
+        <p className="mt-2 max-w-xl text-fg-muted">
+          {insights.live.length
+            ? `You have ${insights.live.length} ${insights.live.length === 1 ? 'piece' : 'pieces'} under the hammer right now.`
+            : 'Upload new work, keep your profile fresh and put pieces under the hammer.'}
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              to: paths.studioNewArtwork,
+              label: 'Upload artwork',
+              hint: 'Add a new piece',
+              icon: 'M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+            },
+            {
+              to: paths.studioNewAuction,
+              label: 'New auction',
+              hint: 'Put a piece on the block',
+              icon: 'M14 4l6 6-8 8-6-6 8-8ZM4 20h8',
+            },
+            {
+              to: paths.studioProfile,
+              label: 'Edit profile',
+              hint: 'Bio, links & images',
+              icon: 'M4 20h4L19 9l-4-4L4 16v4Z',
+            },
+            {
+              to: slug ? paths.artist(slug) : paths.studioProfile,
+              label: 'View public studio',
+              hint: 'See what collectors see',
+              icon: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+            },
+          ].map((action) => (
+            <Link
+              key={action.label}
+              to={action.to}
+              className="group flex items-center gap-4 rounded-2xl border border-line bg-surface/60 p-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-accent/50"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={action.icon} />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block font-medium text-fg">{action.label}</span>
+                <span className="block truncate text-xs text-fg-subtle">{action.hint}</span>
+              </span>
+            </Link>
+          ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button as={Link} to={paths.studioNewArtwork}>
-            Upload artwork
-          </Button>
-          <Button as={Link} to={paths.studioNewAuction} variant="outline">
-            New auction
-          </Button>
-          <Button as={Link} to={paths.studioProfile} variant="secondary">
-            Edit profile
-          </Button>
-        </div>
-      </div>
+      </header>
 
-      <dl className="grid grid-cols-3 gap-3 sm:gap-4">
+      {/* key numbers */}
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {[
           ['Artworks', stats?.artworks],
           ['Sold', stats?.sold],
-          ['Live auctions', stats?.liveAuctions],
+          ['Live now', stats?.liveAuctions],
+          ['Bids received', auctions.status === 'success' ? insights.bidsReceived : undefined],
+          ['Total raised', auctions.status === 'success' ? formatPrice(insights.raised) : undefined],
         ].map(([label, value]) => (
-          <Card key={label} className="p-4 sm:p-5">
-            <dt className="eyebrow text-fg-subtle">{label}</dt>
-            <dd className="mt-2 font-sans text-3xl font-semibold tabular-nums">
-              {value ?? (profile.status === 'error' ? <span className="text-fg-subtle">—</span> : <Skeleton className="h-9 w-12" />)}
+          <Card key={label} className="flex flex-col-reverse p-4 sm:p-5">
+            <dt className="eyebrow mt-2 text-fg-subtle">{label}</dt>
+            <dd className="font-display text-4xl leading-none tabular-nums lining-nums">
+              {value ??
+                (profile.status === 'error' ? <span className="text-fg-subtle">—</span> : <Skeleton className="h-9 w-14" />)}
             </dd>
           </Card>
         ))}
       </dl>
+
+      {/* sales chart */}
+      <section className="space-y-4">
+        <SectionHeading
+          eyebrow="Performance"
+          title="Recent sales"
+          description="Final prices of your last sold pieces. Hover a bar for details."
+        />
+        <Card className="p-4 sm:p-6">
+          {auctions.status === 'loading' ? <Skeleton className="h-[220px] w-full" /> : <SalesChart sales={insights.sales} />}
+        </Card>
+      </section>
 
       <section className="space-y-6">
         <SectionHeading title="Your auctions" />
@@ -122,7 +209,11 @@ export default function StudioPage() {
           <EmptyState
             title="We couldn't load your auctions"
             description={auctions.error.message}
-            action={<Button variant="outline" onClick={auctions.reload}>Try again</Button>}
+            action={
+              <Button variant="outline" onClick={auctions.reload}>
+                Try again
+              </Button>
+            }
           />
         ) : auctionItems.length ? (
           <StudioAuctionList auctions={auctionItems} onCancel={setPendingCancel} />
@@ -130,7 +221,11 @@ export default function StudioPage() {
           <EmptyState
             title="No auctions yet"
             description="Pick an available artwork and set a starting price. It takes under a minute."
-            action={<Button as={Link} to={paths.studioNewAuction}>Create your first auction</Button>}
+            action={
+              <Button as={Link} to={paths.studioNewAuction}>
+                Create your first auction
+              </Button>
+            }
           />
         )}
       </section>
@@ -173,7 +268,11 @@ export default function StudioPage() {
             <EmptyState
               title="Your studio is empty"
               description="Upload your first artwork. You can schedule an auction for it right after."
-              action={<Button as={Link} to={paths.studioNewArtwork}>Upload your first artwork</Button>}
+              action={
+                <Button as={Link} to={paths.studioNewArtwork}>
+                  Upload your first artwork
+                </Button>
+              }
             />
           }
         />

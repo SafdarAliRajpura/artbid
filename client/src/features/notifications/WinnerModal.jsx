@@ -14,10 +14,7 @@ export function WinnerModal({ notification, onClose }) {
   const auctionId = notification?.data?.auctionId;
 
   // Load the real auction (works for live wins and wins that happened while away)
-  const details = useAsync(
-    (signal) => (auctionId ? auctionsApi.get(auctionId, signal) : Promise.resolve(null)),
-    [auctionId]
-  );
+  const details = useAsync((signal) => (auctionId ? auctionsApi.get(auctionId, signal) : Promise.resolve(null)), [auctionId]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -50,44 +47,82 @@ export function WinnerModal({ notification, onClose }) {
 
       <div className="pointer-events-none absolute inset-0 grid place-items-center p-4">
         {open && (
-          <div className="pointer-events-auto relative w-[min(28rem,100%)] overflow-hidden rounded-2xl border border-accent/40 bg-surface-raised text-center shadow-glow motion-safe:animate-scale-in">
-            {details.status === 'loading' ? (
-              <Skeleton className="aspect-[4/3] w-full rounded-none" />
-            ) : image ? (
-              <img {...responsiveImage(image, { width: 480 })} alt="" className="aspect-[4/3] w-full object-cover" />
-            ) : (
-              <div className="aspect-[4/3] bg-surface-sunken" />
-            )}
-
-            <div className="space-y-4 p-8">
-              <p className="eyebrow text-accent">Auction won</p>
-              <h2 id="winner-title" className="text-display-md">
-                <span className="gilded">Congratulations!</span>
-              </h2>
-              <p className="text-fg-muted">
-                <span className="text-fg">“{title}”</span> is yours.
-              </p>
-
-              {amount != null && (
-                <div>
-                  <p className="eyebrow text-fg-subtle">Winning bid</p>
-                  <Price value={amount} size="xl" tone="accent" />
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
-                {auctionId && (
-                  <Button as={Link} to={paths.auction(auctionId)} onClick={onClose} size="lg">
-                    View auction
-                  </Button>
-                )}
-                <Button variant="ghost" size="lg" onClick={onClose}>
-                  Close
-                </Button>
-              </div>
-              <p className="text-xs text-fg-subtle">We've also let the artist know.</p>
+          <>
+            {/* slow-turning light rays behind the prize */}
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 size-[140vmax] -translate-x-1/2 -translate-y-1/2 opacity-60 [mask-image:radial-gradient(closest-side,black,transparent_70%)]"
+            >
+              <div
+                className="win-rays size-full"
+                style={{
+                  background: 'repeating-conic-gradient(from 0deg, rgb(233 207 143 / 0.16) 0deg 6deg, transparent 6deg 18deg)',
+                }}
+              />
             </div>
-          </div>
+
+            <div className="win-reveal pointer-events-auto relative w-[min(28rem,100%)] overflow-hidden rounded-2xl border border-accent/40 bg-surface-raised text-center shadow-glow">
+              {/* the prize: the artwork in a gold frame that spins in out of the dark */}
+              <div data-theme="night" className="relative grid place-items-center overflow-hidden bg-canvas px-10 pb-8 pt-10">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_0%,rgb(255_236_200/0.22),transparent_70%)]"
+                />
+                <div className="win-frame relative" style={{ transformStyle: 'preserve-3d' }}>
+                  <div
+                    className="rounded-[2px] p-2.5 shadow-frame"
+                    style={{
+                      background: 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)',
+                    }}
+                  >
+                    <div className="bg-paper-100 p-2.5">
+                      {details.status === 'loading' ? (
+                        <Skeleton className="h-40 w-52 rounded-none" />
+                      ) : image ? (
+                        <img
+                          {...responsiveImage(image, { width: 320 })}
+                          alt=""
+                          className="block max-h-48 w-auto max-w-[14rem] object-cover"
+                        />
+                      ) : (
+                        <div className="h-40 w-52 bg-surface-sunken" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div aria-hidden="true" className="mt-5 h-3 w-40 rounded-[50%] bg-black/70 blur-md" />
+              </div>
+
+              <div className="space-y-4 p-8">
+                <p className="eyebrow text-accent">Auction won</p>
+                <h2 id="winner-title" className="text-display-md">
+                  <span className="gilded">Congratulations!</span>
+                </h2>
+                <p className="text-fg-muted">
+                  <span className="text-fg">“{title}”</span> is yours.
+                </p>
+
+                {amount != null && (
+                  <div>
+                    <p className="eyebrow text-fg-subtle">Winning bid</p>
+                    <Price value={amount} size="xl" tone="accent" />
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
+                  {auctionId && (
+                    <Button as={Link} to={paths.auction(auctionId)} onClick={onClose} size="lg">
+                      View auction
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="lg" onClick={onClose}>
+                    Close
+                  </Button>
+                </div>
+                <p className="text-xs text-fg-subtle">We've also let the artist know.</p>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </dialog>

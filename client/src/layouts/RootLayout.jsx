@@ -9,6 +9,7 @@ import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { GalleryCursor } from '@/components/layout/GalleryCursor';
+import { GalleryDoors } from '@/features/transitions/GalleryDoors';
 import { cn } from '@/lib/cn';
 
 const FOOTER_COLUMNS = [
@@ -18,6 +19,7 @@ const FOOTER_COLUMNS = [
       { to: paths.auctions, label: 'Live auctions' },
       { to: paths.gallery, label: 'The gallery' },
       { to: paths.exhibitions, label: 'Exhibitions' },
+      { to: paths.virtualGallery, label: '3D gallery' },
       { to: `${paths.auctions}?status=ended`, label: 'Recent results' },
     ],
   },
@@ -265,6 +267,7 @@ export default function RootLayout() {
 
       <SiteFooter />
       <GalleryCursor />
+      <GalleryDoors />
     </div>
   );
 }

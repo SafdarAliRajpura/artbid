@@ -1,7 +1,7 @@
 import { formatRelative } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
-const ICONS = {
+export const ICONS = {
   down: 'M7 7l10 10M17 9v8H9',
   up: 'M7 17L17 7M9 7h8v8',
   star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z',
@@ -10,7 +10,7 @@ const ICONS = {
   info: 'M12 8h.01M11 12h1v4h1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
 };
 
-const TYPE_META = {
+export const TYPE_META = {
   outbid: { icon: 'down', tone: 'bg-danger/10 text-danger' },
   new_bid: { icon: 'up', tone: 'bg-accent-soft text-accent' },
   auction_won: { icon: 'star', tone: 'bg-accent-soft text-accent' },

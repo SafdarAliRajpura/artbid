@@ -1,3 +1,4 @@
+import { DoorLink } from '@/features/transitions/DoorLink';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, SectionHeading } from '@/components/ui';
@@ -263,9 +264,14 @@ export function GalleryWall({ artworks }) {
         title="Walk the gallery"
         description="Drag, swipe or use the arrows to stroll past the newest pieces. Click a frame to step closer."
         action={
-          <Button as={Link} to={paths.gallery} variant="ghost">
-            Full gallery →
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button as={DoorLink} to={paths.virtualGallery} variant="secondary">
+              Enter the 3D gallery
+            </Button>
+            <Button as={Link} to={paths.gallery} variant="ghost">
+              Full gallery →
+            </Button>
+          </div>
         }
       />
 

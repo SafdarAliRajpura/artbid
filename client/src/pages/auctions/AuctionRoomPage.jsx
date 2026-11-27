@@ -9,6 +9,7 @@ import { BidForm } from '@/features/auctions/BidForm';
 import { BidFeed, BidHistoryTable } from '@/features/auctions/BidHistory';
 import { ConnectionStatus } from '@/features/auctions/ConnectionStatus';
 import { MobileBidBar } from '@/features/auctions/MobileBidBar';
+import { FramedArtwork3D } from '@/features/auctions/FramedArtwork3D';
 import { RollingPrice } from '@/features/auctions/RollingPrice';
 import { AuctionFuse } from '@/features/auctions/AuctionFuse';
 import { getSocket } from '@/lib/socket';
@@ -18,12 +19,10 @@ import { Alert, AuctionStatusBadge, Avatar, Button, Card, EmptyState, SectionHea
 import { paths } from '@/routes/paths';
 import { isCanceled } from '@/lib/api';
 import { serverNow } from '@/lib/clock';
-import { aspectRatioOf } from '@/lib/media';
 import { formatDateTime, formatPrice } from '@/lib/format';
-import { responsiveImage, SIZES } from '@/lib/images';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { HeroPreview } from '@/components/layout/HeroPreview';
-import { HERO_TRANSITION, previewFromState } from '@/lib/viewTransition';
+import { previewFromState } from '@/lib/viewTransition';
 import { AmbientGlow } from '@/components/layout/AmbientGlow';
 
 const OPEN = ['scheduled', 'live'];
@@ -353,16 +352,7 @@ export default function AuctionRoomPage() {
       <AmbientGlow image={artwork.coverImage ?? image} />
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
         <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="grid place-items-center overflow-hidden rounded-frame bg-surface-sunken shadow-frame">
-            {image && (
-              <img
-                {...responsiveImage(image, { sizes: SIZES.detail })}
-                alt={artwork.title ?? ''}
-                className="max-h-[78vh] w-full object-contain"
-                style={{ aspectRatio: aspectRatioOf(image), viewTransitionName: HERO_TRANSITION }}
-              />
-            )}
-          </div>
+          <FramedArtwork3D image={image} alt={artwork.title ?? ''} />
           <Link to={paths.artwork(artwork.id)} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
             View artwork details →
           </Link>

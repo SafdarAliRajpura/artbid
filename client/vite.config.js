@@ -30,6 +30,8 @@ export default defineConfig({
           if (id.includes('react-router')) return 'vendor-router';
           if (/socket\.io|engine\.io|@socket\.io/.test(id)) return 'vendor-socket';
           if (id.includes('axios')) return 'vendor-http';
+          // ~130 KB gzipped, only requested by the 3D gallery page
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-three';
           return 'vendor';
         },
       },

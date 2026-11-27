@@ -15,6 +15,7 @@ export const paths = {
   myBids: '/me/bids',
   notifications: '/notifications',
   styleguide: '/styleguide',
+  virtualGallery: '/virtual-gallery',
   exhibitions: '/exhibitions',
   exhibition: (slug = ':slug') => `/exhibitions/${slug}`,
   about: '/about',

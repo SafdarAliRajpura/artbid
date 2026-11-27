@@ -57,7 +57,8 @@ function sampleColor(url) {
  */
 export function useAmbientColor(image) {
   const stored = hexToRgbTriplet(image?.color);
-  const url = image?.url && /res\.cloudinary\.com/.test(image.url) ? imageUrl(image, 16) : null;
+  // Cloudinary and picsum both send CORS headers, so a tiny copy can be sampled on a canvas
+  const url = image?.url && /res\.cloudinary\.com|picsum\.photos/.test(image.url) ? imageUrl(image, 16) : null;
   const [sampled, setSampled] = useState(() => (url ? cache.get(url) ?? null : null));
 
   useEffect(() => {
