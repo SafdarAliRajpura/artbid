@@ -10,7 +10,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Tests](https://img.shields.io/badge/tests-147_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Tests](https://img.shields.io/badge/tests-149_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -50,9 +50,9 @@ A live auction house for digital art. Artists hang their work and run timed auct
     <td width="33%" valign="top"><b>Auction-room theatre</b><br/>A draggable 3D gold frame, a rolling price, a burning countdown fuse and a "someone is bidding…" signal.</td>
   </tr>
   <tr>
-    <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, a salon wall with depth parallax, curated exhibitions and gallery-door transitions.</td>
+    <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, a salon wall with depth parallax, gallery-door transitions and a loading screen where a gold line draws a hanging frame.</td>
     <td valign="top"><b>Built for both sides</b><br/>An artist studio with a sales chart, a collector "My bids" board, notifications and a 3D winner reveal.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, bidder pseudonyms, rate limits, CSP, accessible UI and 147 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, bidder pseudonyms, rate limits, CSP, accessible UI and 149 automated tests.</td>
   </tr>
 </table>
 
@@ -70,7 +70,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 </table>
 
 <details>
-<summary><b>More screenshots</b>: gallery, artist page, my bids, notifications, sign in</summary>
+<summary><b>More screenshots</b>: gallery, artist page, my bids, notifications, sign in, loading screens</summary>
 <br/>
 
 <table>
@@ -85,6 +85,10 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td><img src="docs/screenshots/3d-gallery.jpg" alt="The full 3D gallery hall with framed works on both walls" /><p align="center"><sub><b>The 3D hall</b>: the newest works under spotlights</sub></p></td>
     <td><img src="docs/screenshots/sign-in.jpg" alt="Sign-in page with a floating gold frame showing a rotating artwork" /><p align="center"><sub><b>Sign in</b>: the collection rotates beside the form</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/loading-screen.jpg" alt="Loading screen: a gold line has drawn two thirds of a picture frame hanging from a nail, with the ArtBid wordmark inside and 66% below" /><p align="center"><sub><b>Loading screen</b>: the frame is drawn as the app really loads</sub></p></td>
+    <td><img src="docs/screenshots/page-loader.jpg" alt="In-app page loader: a gold segment tracing a small frame above the words Loading artist" /><p align="center"><sub><b>Page loader</b>: the same motif while a page fetches data</sub></p></td>
   </tr>
 </table>
 
@@ -111,6 +115,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 - **The Night Gallery homepage:** a salon hang lit by a spotlight that follows the cursor, a walkable gallery wall, the artist of the week and a live ticker.
 - **Gallery page:** mediums as "rooms", a salon wall with depth parallax, quick view, and a full-screen viewer with deep zoom and "view in a room".
 - **Curated exhibitions**, shared-element transitions where the artwork glides into its page, and **gallery doors** for the big entrances.
+- **Loading screen, "The Hanging":** a single gold line draws a picture frame as the app loads. The frame hangs from a nail and swings toward your cursor, a spotlight follows the pointer, and dust drifts through the light. Page loads inside the app use the same motif.
 - **Day and night themes.** All motion respects reduced-motion, and pages are AA-contrast and keyboard-accessible.
 
 ### Under the hood
@@ -123,6 +128,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
   - hardened sockets and upload format checks
   - zod validation, CSP and security headers
 - **Reliability:** cold starts never sign users out, idempotent requests retry, and stale chunks reload after a deploy.
+- **Honest loading:** the boot loader's progress follows real milestones (page, fonts, app code, layout, session check) and creeps slowly in between, never past the next one. It weighs about 9.5 KB with no libraries, runs before the app bundle arrives, and falls back to a simple fade for reduced motion or low-end devices.
 - **Performance and SEO:**
   - lazy routes (three.js loads only on the 3D page) and responsive images
   - dynamic titles and Open Graph previews
@@ -198,7 +204,7 @@ sequenceDiagram
 | Client | React 19, Vite 6, React Router 7, Tailwind CSS 4, three.js, Axios, Socket.IO client |
 | Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer |
 | Data | MongoDB (local or Atlas), Cloudinary (optional image storage) |
-| Tests | Vitest, Supertest, mongodb-memory-server, Testing Library (server 53, client 94) |
+| Tests | Vitest, Supertest, mongodb-memory-server, Testing Library (server 53, client 96) |
 
 ## Getting started
 
@@ -238,6 +244,7 @@ client/src    components/ui (design system) · layouts · context · hooks · li
                         studio · users · virtual-gallery (three.js scene) · transitions (gallery doors)
               pages: home · gallery · artworks · auctions · artists · exhibitions · studio · bids
                      notifications · auth · info (about, how it works, terms, privacy) · virtual-gallery
+client/public boot-loader.js (the loading screen's motion and progress; plain script so it runs before the app)
 client/api    serverless helpers on Vercel (share previews, sitemap)
 docs          README screenshots and demo
 ```
