@@ -5,11 +5,13 @@ import { NotificationProvider } from '@/context/NotificationContext';
 import { TitleManager, RouteAnnouncer } from '@/components/layout/RouteEffects';
 import { OfflineBanner } from '@/components/layout/OfflineBanner';
 import { useAuth } from '@/hooks/useAuth';
-import { hideBootLoader } from '@/lib/bootLoader';
+import { hideBootLoader, markBootStage } from '@/lib/bootLoader';
 import RootLayout from './RootLayout';
 
 function BootLoaderDismiss() {
   const { status } = useAuth();
+
+  useEffect(() => markBootStage('shell'), []);
 
   useEffect(() => {
     if (status !== 'loading') {

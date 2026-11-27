@@ -418,6 +418,13 @@
 .doors[data-phase='opening'] .door-left  { animation: door-open-left 1000ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
 .doors[data-phase='opening'] .door-right { animation: door-open-right 1000ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
 
+/* Page loader: a gold segment travels around a small frame (the boot loader's motif) */
+@keyframes frame-trace { to { stroke-dashoffset: -1; } }
+.frame-trace { stroke-dasharray: 0.3 0.7; animation: frame-trace 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .frame-trace { stroke-dasharray: none; animation: none !important; opacity: 0.8; }
+}
+
 /* Winner reveal: the prize swings up out of the dark, light rays turn slowly behind it */
 @keyframes win-reveal {
   0%   { opacity: 0; transform: perspective(1200px) translate3d(0, 80px, -500px) rotateX(65deg); }

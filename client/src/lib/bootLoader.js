@@ -13,6 +13,19 @@ let removeTimer = null;
 let dismissed = false;
 let pendingDismiss = false;
 
+/**
+ * Tell the loader's progress line which milestone the app has reached
+ * ('app' → bundle running, 'shell' → layout mounted, 'done' → ready). The controller lives in
+ * public/boot-loader.js; without it (tests, or the script failed) this is a no-op.
+ */
+export function markBootStage(stage) {
+  try {
+    window.__artbidBoot?.mark(stage);
+  } catch {
+    // The loader is decoration: never let it break the app.
+  }
+}
+
 function clearTimers() {
   clearTimeout(slowTimer);
   clearTimeout(safetyTimer);
@@ -53,6 +66,7 @@ function performDismiss() {
   minDelayTimer = null;
 
   markBootSeen();
+  markBootStage('done'); // the line completes while the fade (delayed in CSS) begins
 
   const root = document.getElementById('root');
   if (root) {
@@ -65,7 +79,7 @@ function performDismiss() {
   let removed = false;
   const onDone = (event) => {
     const target = event?.target;
-    if (target === loader || target?.classList?.contains('boot-door-l')) {
+    if (target === loader) {
       removeLoader();
     }
   };
@@ -94,6 +108,7 @@ export function startBootLoaderTimers() {
   startedAt = Date.now();
   dismissed = false;
   pendingDismiss = false;
+  markBootStage('app');
 
   slowTimer = setTimeout(() => {
     const status = document.getElementById('boot-status');

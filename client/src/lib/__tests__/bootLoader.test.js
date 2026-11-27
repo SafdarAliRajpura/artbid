@@ -105,4 +105,35 @@ describe('bootLoader', () => {
     vi.advanceTimersByTime(1200);
     expect(document.getElementById('boot-loader')).toBeNull();
   });
+
+  it('reports milestones to the progress controller: app on start, done on dismiss', async () => {
+    setupBootDom();
+    const mark = vi.fn();
+    window.__artbidBoot = { mark };
+    const { startBootLoaderTimers, hideBootLoader, markBootStage } = await import('@/lib/bootLoader');
+
+    startBootLoaderTimers();
+    expect(mark).toHaveBeenLastCalledWith('app');
+    markBootStage('shell');
+    expect(mark).toHaveBeenLastCalledWith('shell');
+
+    hideBootLoader();
+    vi.advanceTimersByTime(1100);
+    expect(mark).toHaveBeenLastCalledWith('done');
+    delete window.__artbidBoot;
+  });
+
+  it('never throws when the progress controller is missing or broken', async () => {
+    setupBootDom();
+    window.__artbidBoot = {
+      mark() {
+        throw new Error('boom');
+      },
+    };
+    const { markBootStage, startBootLoaderTimers } = await import('@/lib/bootLoader');
+    expect(() => markBootStage('shell')).not.toThrow();
+    expect(() => startBootLoaderTimers()).not.toThrow();
+    delete window.__artbidBoot;
+    expect(() => markBootStage('shell')).not.toThrow();
+  });
 });
