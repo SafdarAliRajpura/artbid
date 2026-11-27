@@ -9,7 +9,7 @@ const driver = env.storageDriver === 'cloudinary' ? cloud : local;
 export async function saveImage(buffer, kind) {
   const processed = await processImage(buffer, kind);
   const stored = await driver.save(processed, kind);
-  return { ...stored, original: processed.original };
+  return { ...stored, original: processed.original, ...(processed.color && { color: processed.color }) };
 }
 
 /** Saves several images; if any fails, already-saved ones are removed. */

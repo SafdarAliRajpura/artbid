@@ -10,7 +10,7 @@ const variants = {
   primary: 'bg-accent text-accent-fg hover:bg-accent-hover hover:shadow-glow',
   secondary: 'border border-line-strong bg-surface-raised text-fg hover:border-accent/50 hover:text-accent',
   outline: 'border border-accent/60 text-accent hover:bg-accent-soft',
-  ghost: 'text-fg-muted hover:bg-white/5 hover:text-fg',
+  ghost: 'text-fg-muted hover:bg-hover hover:text-fg',
   danger: 'bg-danger-strong text-white hover:bg-danger-strong/90',
 };
 

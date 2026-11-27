@@ -30,6 +30,9 @@ export const router = createBrowserRouter([
       { path: 'artworks/:artworkId', handle: { title: 'Artwork' }, lazy: lazyPage(() => import('@/pages/artworks/ArtworkDetailPage')) },
       { path: 'artists/:slug', handle: { title: 'Artist' }, lazy: lazyPage(() => import('@/pages/artists/ArtistProfilePage')) },
 
+      { path: 'exhibitions', handle: { title: 'Exhibitions' }, lazy: lazyPage(() => import('@/pages/exhibitions/ExhibitionsPage')) },
+      { path: 'exhibitions/:slug', handle: { title: 'Exhibition' }, lazy: lazyPage(() => import('@/pages/exhibitions/ExhibitionPage')) },
+
       // About & trust pages
       { path: 'about', handle: { title: 'About' }, lazy: lazyPage(() => import('@/pages/info/AboutPage')) },
       { path: 'how-it-works', handle: { title: 'How bidding works' }, lazy: lazyPage(() => import('@/pages/info/HowItWorksPage')) },

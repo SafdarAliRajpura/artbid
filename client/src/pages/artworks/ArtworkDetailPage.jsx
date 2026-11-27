@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { artworksApi } from '@/features/artworks/api';
@@ -11,11 +11,15 @@ import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { cn } from '@/lib/cn';
 import { responsiveImage, SIZES } from '@/lib/images';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { HeroPreview } from '@/components/layout/HeroPreview';
+import { HERO_TRANSITION, previewFromState } from '@/lib/viewTransition';
+import { ArtworkViewer } from '@/features/artworks/ArtworkViewer';
+import { AmbientGlow } from '@/components/layout/AmbientGlow';
 
-function DetailSkeleton() {
+function DetailSkeleton({ preview }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]" aria-hidden="true">
-      <Skeleton className="aspect-[4/5] w-full rounded-frame" />
+      <HeroPreview preview={preview} />
       <div className="space-y-4">
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-14 w-4/5" />
@@ -30,6 +34,7 @@ export default function ArtworkDetailPage() {
   const { artworkId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { status, data: artwork, error, reload } = useAsync(
     (signal) => artworksApi.get(artworkId, signal),
     [artworkId]
@@ -43,10 +48,11 @@ export default function ArtworkDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [viewer, setViewer] = useState(null); // 'zoom' | 'room' | null
 
   useEffect(() => setActiveIndex(0), [artworkId]);
 
-  if (status === 'loading') return <DetailSkeleton />;
+  if (status === 'loading') return <DetailSkeleton preview={previewFromState(location.state)} />;
 
   if (status === 'error') {
     const missing = error.status === 404 || error.status === 400;
@@ -100,23 +106,54 @@ export default function ArtworkDetailPage() {
 
   return (
     <article className="space-y-8">
+      <AmbientGlow image={artwork.coverImage ?? images[0]} />
+      <ArtworkViewer
+        open={Boolean(viewer)}
+        initialMode={viewer ?? 'zoom'}
+        onClose={() => setViewer(null)}
+        image={image}
+        title={artwork.title}
+      />
       <Link to={paths.gallery} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
         ← Back to the gallery
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
         <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="grid place-items-center overflow-hidden rounded-frame bg-surface-sunken shadow-frame">
+          <div className="group relative grid place-items-center overflow-hidden rounded-frame bg-surface-sunken shadow-frame">
             {image && (
-              <img
-                key={image.url}
-                {...responsiveImage(image, { sizes: SIZES.detail })}
-                alt={`${artwork.title} by ${profile?.displayName ?? 'the artist'}`}
-                className="max-h-[78vh] w-full object-contain motion-safe:animate-fade-in"
-                style={{ aspectRatio: aspectRatioOf(image) }}
-              />
+              <button
+                type="button"
+                onClick={() => setViewer('zoom')}
+                aria-label={`Open ${artwork.title} in the full-screen viewer`}
+                className="block w-full cursor-zoom-in"
+              >
+                <img
+                  key={image.url}
+                  {...responsiveImage(image, { sizes: SIZES.detail })}
+                  alt={`${artwork.title} by ${profile?.displayName ?? 'the artist'}`}
+                  className="max-h-[78vh] w-full object-contain"
+                  style={{ aspectRatio: aspectRatioOf(image), viewTransitionName: HERO_TRANSITION }}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-3 py-1.5 text-xs text-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100"
+                >
+                  Click to zoom
+                </span>
+              </button>
             )}
           </div>
+          {image && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setViewer('zoom')}>
+                Zoom &amp; inspect
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setViewer('room')}>
+                View in a room
+              </Button>
+            </div>
+          )}
           {images.length > 1 && (
             <div className="flex gap-3 overflow-x-auto pb-1">
               {images.map((img, index) => (

@@ -16,12 +16,13 @@ async function findOwnedArtwork(req) {
 /* ---------- public ---------- */
 
 export async function listArtworks(req, res) {
-  const { q, medium, tag, artist, status, sort, page, limit } = req.valid.query;
+  const { q, medium, tag, tags, artist, status, sort, page, limit } = req.valid.query;
 
   const filter = {};
   if (q) filter.$text = { $search: q };
   if (medium) filter.medium = { $in: medium };
   if (tag) filter.tags = tag;
+  if (tags) filter.tags = tag ? { $all: [tag], $in: tags } : { $in: tags };
   if (artist) filter.artist = artist;
   if (status) filter.status = { $in: status };
 
@@ -70,7 +71,7 @@ export async function createArtwork(req, res) {
         width && height
           ? { width, height, unit: 'px' }
           : { width: cover.original.width, height: cover.original.height, unit: 'px' },
-      images: images.map(({ url, publicId, width: w, height: h }) => ({ url, publicId, width: w, height: h })),
+      images: images.map(({ url, publicId, width: w, height: h, color }) => ({ url, publicId, width: w, height: h, ...(color && { color }) })),
       status: ARTWORK_STATUS.AVAILABLE,
     });
 

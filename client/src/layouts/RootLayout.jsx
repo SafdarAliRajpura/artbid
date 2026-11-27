@@ -7,6 +7,8 @@ import { roleLabel } from '@/lib/roles';
 import { Avatar, Button, Skeleton } from '@/components/ui';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { GalleryCursor } from '@/components/layout/GalleryCursor';
 import { cn } from '@/lib/cn';
 
 const FOOTER_COLUMNS = [
@@ -15,6 +17,7 @@ const FOOTER_COLUMNS = [
     links: [
       { to: paths.auctions, label: 'Live auctions' },
       { to: paths.gallery, label: 'The gallery' },
+      { to: paths.exhibitions, label: 'Exhibitions' },
       { to: `${paths.auctions}?status=ended`, label: 'Recent results' },
     ],
   },
@@ -100,7 +103,7 @@ const desktopLink = ({ isActive }) =>
 const mobileLink = ({ isActive }) =>
   cn(
     'rounded-md px-3 py-3 text-base transition-colors duration-200',
-    isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-white/5 hover:text-fg'
+    isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-hover hover:text-fg'
   );
 
 export default function RootLayout() {
@@ -127,6 +130,7 @@ export default function RootLayout() {
   const navItems = [
     { to: paths.auctions, label: 'Auctions' },
     { to: paths.gallery, label: 'Gallery' },
+    { to: paths.exhibitions, label: 'Exhibitions' },
     ...(isArtist ? [{ to: paths.studio, label: 'Studio' }] : []),
     ...(isBidder ? [{ to: paths.myBids, label: 'My bids' }] : []),
   ];
@@ -158,6 +162,7 @@ export default function RootLayout() {
             ))}
 
             <div className="flex items-center gap-2 border-l border-line pl-6">
+              <ThemeToggle />
               {status === 'loading' ? (
                 <Skeleton className="h-8 w-28 rounded-full" />
               ) : isAuthenticated ? (
@@ -179,10 +184,11 @@ export default function RootLayout() {
           </div>
 
           <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle />
             {isAuthenticated && <NotificationBell />}
             <button
               type="button"
-              className="inline-flex size-10 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+              className="inline-flex size-10 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-hover hover:text-fg"
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
@@ -230,7 +236,7 @@ export default function RootLayout() {
                     <button
                       type="button"
                       onClick={handleMobileLogout}
-                      className="rounded-md px-3 py-3 text-left text-base text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+                      className="rounded-md px-3 py-3 text-left text-base text-fg-muted transition-colors hover:bg-hover hover:text-fg"
                     >
                       Sign out
                     </button>
@@ -258,6 +264,7 @@ export default function RootLayout() {
       </main>
 
       <SiteFooter />
+      <GalleryCursor />
     </div>
   );
 }

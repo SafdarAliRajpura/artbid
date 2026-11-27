@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
-import { responsiveImage, SIZES } from '@/lib/images';
+import { SIZES } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
+import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 
 /** A frameless, art-first tile with a museum-style wall label. Clicking the image opens quick view. */
 export function SalonPiece({ artwork, index = 0, onQuickView }) {
@@ -22,16 +24,15 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
         <button
           type="button"
           onClick={() => onQuickView(index)}
+          data-cursor="View"
           aria-label={`Quick view: ${artwork.title}${artist ? ` by ${artist}` : ''}`}
           className="block size-full cursor-zoom-in focus-visible:outline-offset-[-3px]"
         >
           {cover && (
-            <img
-              {...responsiveImage(cover, { sizes: SIZES.salon })}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover transition-transform duration-[900ms] ease-gallery group-hover:scale-[1.045]"
+            <ProgressiveImage
+              image={cover}
+              sizes={SIZES.salon}
+              className="size-full object-cover transition-[transform,opacity] duration-[900ms] ease-gallery group-hover:scale-[1.045]"
             />
           )}
         </button>
@@ -41,7 +42,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 flex h-1/2 items-end justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent pb-4 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         >
-          <span className="translate-y-2 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-medium tracking-wide text-white md:backdrop-blur-md transition-transform duration-500 ease-gallery group-hover:translate-y-0">
+          <span className="translate-y-2 pointer-fine:hidden rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-medium tracking-wide text-white md:backdrop-blur-md transition-transform duration-500 ease-gallery group-hover:translate-y-0">
             Quick view
           </span>
         </div>
@@ -58,6 +59,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
         <div className="min-w-0">
           <Link
             to={paths.artwork(artwork.id)}
+            {...artLinkProps(cover)}
             className="line-clamp-2 font-display text-base leading-snug text-fg transition-colors hover:text-accent sm:text-xl"
           >
             {artwork.title}

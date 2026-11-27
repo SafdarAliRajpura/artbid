@@ -3,7 +3,8 @@
 /* ==========================================================================
    1. SEMANTIC TOKENS — runtime CSS variables (safe to use in any CSS)
    ========================================================================== */
-:root {
+:root,
+[data-theme='night'] {
   color-scheme: dark;
 
   --canvas: #0b0b0d;          /* ink-950 — page background            */
@@ -13,6 +14,7 @@
 
   --line: rgb(243 238 227 / 0.08);
   --line-strong: rgb(243 238 227 / 0.16);
+  --hover: rgb(255 255 255 / 0.05);
 
   --fg: #f3eee3;              /* paper-100 — primary text             */
   --fg-muted: #a89f8e;        /* paper-400 — secondary text           */
@@ -31,6 +33,42 @@
   --danger-strong: #c93b40;   /* filled danger buttons: white text at 5:1 */
   --info: #7c9cc9;
   --ring: #d9b46a;
+}
+
+/*
+ * Day gallery: warm paper walls, ink text, deeper gold. Every value passes WCAG AA on the
+ * surfaces it is used on. Sections that are deliberately dark rooms (the Night Gallery hero,
+ * the 3D wall, exhibition posters) set data-theme="night" to keep their dark tokens.
+ */
+[data-theme='day'] {
+  color-scheme: light;
+
+  --canvas: #f6f2ea;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebe5d8;
+
+  --line: rgb(28 26 22 / 0.10);
+  --line-strong: rgb(28 26 22 / 0.20);
+  --hover: rgb(28 26 22 / 0.05);
+
+  --fg: #1c1a16;
+  --fg-muted: #5a5246;
+  --fg-subtle: #6e6658;
+
+  --accent: #7a5a1a;
+  --accent-hover: #6a4e16;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(122 90 26 / 0.10);
+  --copper: #8e5426;
+
+  --live: #b8282e;
+  --success: #22714f;
+  --warning: #8a5a00;
+  --danger: #b8282e;
+  --danger-strong: #b8282e;
+  --info: #3a5f99;
+  --ring: #7a5a1a;
 }
 
 /* ==========================================================================
@@ -184,6 +222,7 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-copper: var(--copper);
+  --color-hover: var(--hover);
   --color-live: var(--live);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -201,6 +240,17 @@
     -webkit-text-size-adjust: 100%;
     /* No global smooth scrolling: it animated every route change's scroll-to-top.
        Code that wants a smooth scroll asks for it (scrollIntoView({ behavior: 'smooth' })). */
+  }
+
+  /* Text colour is inherited as a computed value, so each themed scope (the page, or a
+     night-room nested in the Day theme) must re-apply it from its own tokens. */
+  [data-theme] {
+    color: var(--fg);
+  }
+
+  /* Cormorant's default old-style figures make "11" read as "I I": use lining numerals. */
+  h1, h2, h3, h4, .font-display {
+    font-variant-numeric: lining-nums;
   }
 
   body {
@@ -297,6 +347,43 @@
 }
 
 /* ==========================================================================
+   6b. PAGE TRANSITIONS (View Transitions API; ignored by browsers without it)
+   ========================================================================== */
+/* The page itself: a quick, soft cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+}
+/* The clicked artwork glides and resizes from its card into the detail view */
+::view-transition-group(artwork-hero) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-gallery);
+  z-index: 50;
+}
+::view-transition-old(artwork-hero),
+::view-transition-new(artwork-hero) {
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   6c. SCROLL CHOREOGRAPHY — sections rise into view as you scroll.
+   Pure CSS scroll-driven animation; browsers without it just show the content.
+   ========================================================================== */
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+/* ==========================================================================
    7. REDUCED MOTION
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -305,5 +392,13 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .reveal {
+    animation: none !important;
   }
 }

@@ -20,6 +20,14 @@ export const listArtworksQuery = z.object({
   q: searchText.optional(),
   medium: csvOf(MEDIUMS).optional(),
   tag: z.string().trim().toLowerCase().max(30).optional(),
+  /** "city,dawn,urban": artworks with ANY of these tags (used by curated exhibitions). */
+  tags: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .transform((s) => [...new Set(s.split(',').map((t) => t.trim()).filter(Boolean))])
+    .pipe(z.array(z.string().max(30)).min(1).max(20))
+    .optional(),
   artist: objectId.optional(),
   status: csvOf(Object.values(ARTWORK_STATUS)).optional(),
   sort: z.enum(['newest', 'oldest', 'title']).default('newest'),

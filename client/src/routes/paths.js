@@ -15,6 +15,8 @@ export const paths = {
   myBids: '/me/bids',
   notifications: '/notifications',
   styleguide: '/styleguide',
+  exhibitions: '/exhibitions',
+  exhibition: (slug = ':slug') => `/exhibitions/${slug}`,
   about: '/about',
   howItWorks: '/how-it-works',
   terms: '/terms',

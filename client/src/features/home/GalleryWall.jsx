@@ -17,6 +17,7 @@ import {
   wallLayout,
 } from './wallGeometry';
 import { responsiveImage } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
 
 const AUTOPLAY_MS = 4500;
 const DRAG_THRESHOLD_PX = 6;
@@ -99,12 +100,15 @@ function WallFrame({ artwork, index, active, layout, onSelect }) {
         data-wall-index={index}
         tabIndex={isActive ? 0 : -1}
         draggable={false}
-        onClick={(event) => {
-          if (!isActive) {
-            event.preventDefault();
-            onSelect(index);
-          }
-        }}
+        {...artLinkProps(cover, {
+          onClick: (event) => {
+            // A side frame first comes to the centre; only the centred frame opens the artwork
+            if (!isActive) {
+              event.preventDefault();
+              onSelect(index);
+            }
+          },
+        })}
         aria-label={`${artwork.title} by ${artwork.profile?.displayName ?? 'unknown artist'}`}
         className="relative block size-full rounded-[2px] transition-shadow duration-300 hover:shadow-glow focus-visible:shadow-glow"
         style={{
@@ -253,7 +257,7 @@ export function GalleryWall({ artworks }) {
   const rounded = Math.round(clampIndex(active, count));
 
   return (
-    <section className="space-y-8">
+    <section className="reveal space-y-8">
       <SectionHeading
         eyebrow="Step inside"
         title="Walk the gallery"
@@ -267,6 +271,7 @@ export function GalleryWall({ artworks }) {
 
       <div
         ref={stageRef}
+        data-theme="night"
         role="region"
         aria-roledescription="carousel"
         aria-label="3D gallery wall. Use the left and right arrow keys to move between artworks."

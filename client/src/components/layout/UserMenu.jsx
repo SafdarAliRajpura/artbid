@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 const itemClass = ({ isActive }) =>
   cn(
     'block rounded-md px-3 py-2 text-sm transition-colors duration-150',
-    isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-white/5 hover:text-fg'
+    isActive ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-hover hover:text-fg'
   );
 
 export function UserMenu() {
@@ -65,7 +65,7 @@ export function UserMenu() {
         aria-expanded={open}
         aria-controls="user-menu-panel"
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-colors duration-200 hover:bg-white/5"
+        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-colors duration-200 hover:bg-hover"
       >
         <Avatar name={user.name} src={user.avatarUrl} />
         <span className="text-sm text-fg">{firstName}</span>
@@ -103,7 +103,7 @@ export function UserMenu() {
               type="button"
              
               onClick={handleLogout}
-              className="block w-full rounded-md px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+              className="block w-full rounded-md px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:bg-hover hover:text-fg"
             >
               Sign out
             </button>

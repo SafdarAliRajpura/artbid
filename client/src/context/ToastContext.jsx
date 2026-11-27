@@ -51,7 +51,7 @@ function ToastItem({ toast, onDismiss }) {
           type="button"
           aria-label="Dismiss notification"
           onClick={() => onDismiss(toast.id)}
-          className="-mr-2.5 -mt-2.5 grid size-10 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-white/5 hover:text-fg"
+          className="-mr-2.5 -mt-2.5 grid size-10 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-hover hover:text-fg"
         >
           <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />

@@ -15,8 +15,8 @@ const TYPE_META = {
   new_bid: { icon: 'up', tone: 'bg-accent-soft text-accent' },
   auction_won: { icon: 'star', tone: 'bg-accent-soft text-accent' },
   auction_sold: { icon: 'up', tone: 'bg-success/10 text-success' },
-  auction_lost: { icon: 'close', tone: 'bg-white/5 text-fg-muted' },
-  auction_unsold: { icon: 'close', tone: 'bg-white/5 text-fg-muted' },
+  auction_lost: { icon: 'close', tone: 'bg-hover text-fg-muted' },
+  auction_unsold: { icon: 'close', tone: 'bg-hover text-fg-muted' },
   auction_started: { icon: 'clock', tone: 'bg-live/10 text-live' },
   system: { icon: 'info', tone: 'bg-info/10 text-info' },
 };
@@ -30,7 +30,7 @@ export function NotificationItem({ notification, onOpen, compact = false }) {
       type="button"
       onClick={() => onOpen(notification)}
       className={cn(
-        'flex w-full items-start gap-3 text-left transition-colors hover:bg-white/5',
+        'flex w-full items-start gap-3 text-left transition-colors hover:bg-hover',
         compact ? 'px-4 py-3' : 'px-5 py-4',
         unread && 'bg-accent-soft/40'
       )}

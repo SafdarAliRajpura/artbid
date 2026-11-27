@@ -1,8 +1,20 @@
 /** GET /sitemap.xml (rewritten here): public pages plus current artworks, auctions and artists. */
+import { EXHIBITIONS } from '../src/features/exhibitions/exhibitions.js';
+
 const API_ORIGIN = (process.env.API_ORIGIN || 'https://artbid-api.onrender.com').replace(/\/$/, '');
 const TIMEOUT_MS = 8000;
 
-const STATIC_PATHS = ['/', '/artworks', '/auctions', '/about', '/how-it-works', '/terms', '/privacy'];
+const STATIC_PATHS = [
+  '/',
+  '/artworks',
+  '/auctions',
+  '/exhibitions',
+  ...EXHIBITIONS.map((e) => `/exhibitions/${e.slug}`),
+  '/about',
+  '/how-it-works',
+  '/terms',
+  '/privacy',
+];
 
 async function list(path) {
   try {

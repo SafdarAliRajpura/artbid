@@ -2,7 +2,7 @@ import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { io as connect } from 'socket.io-client';
 import { initSocket, MAX_AUCTION_ROOMS } from '../src/sockets/index.js';
-import { createAuctionDoc, createUser } from './helpers.js';
+import { createAuctionDoc, createUser, loginAgent } from './helpers.js';
 
 let server;
 let ioServer;
@@ -85,5 +85,64 @@ describe('socket hardening', () => {
     expect(results.slice(0, 20).every((r) => r.reason === 'not_found')).toBe(true);
     expect(results.slice(20).every((r) => r.ok === false && !r.reason)).toBe(true);
     socket.close();
+  });
+});
+
+describe('bidding activity signal', () => {
+  async function bidderSocket() {
+    const { user } = await createUser();
+    const agent = await loginAgent(user);
+    const { body } = await agent.get('/api/auth/socket-token');
+    return new Promise((resolve, reject) => {
+      const socket = connect(url, { transports: ['websocket'], forceNew: true, auth: { token: body.data.token } });
+      socket.once('connect', () => resolve(socket));
+      socket.once('connect_error', reject);
+    });
+  }
+
+  const received = (socket, ms = 300) =>
+    new Promise((resolve) => {
+      const events = [];
+      socket.on('auction:activity', (e) => events.push(e));
+      setTimeout(() => resolve(events), ms);
+    });
+
+  it('tells other watchers (not the sender) that a collector is about to bid, throttled', async () => {
+    const { user, profile } = await createUser({ role: 'artist' });
+    const { auction } = await createAuctionDoc({ artist: user, profile });
+    const id = String(auction._id);
+
+    const bidder = await bidderSocket();
+    const watcher = await client();
+    await join(bidder, { auctionId: id });
+    await join(watcher, { auctionId: id });
+
+    const watcherEvents = received(watcher);
+    const senderEvents = received(bidder);
+    bidder.emit('auction:typing', { auctionId: id });
+    bidder.emit('auction:typing', { auctionId: id }); // within the throttle window: dropped
+
+    expect(await watcherEvents).toEqual([{ auctionId: id }]);
+    expect(await senderEvents).toEqual([]);
+    bidder.close();
+    watcher.close();
+  });
+
+  it('ignores guests and sockets outside the room', async () => {
+    const { user, profile } = await createUser({ role: 'artist' });
+    const { auction } = await createAuctionDoc({ artist: user, profile });
+    const id = String(auction._id);
+
+    const guest = await client();
+    const outsider = await bidderSocket(); // never joins the room
+    const watcher = await client();
+    await join(guest, { auctionId: id });
+    await join(watcher, { auctionId: id });
+
+    const events = received(watcher);
+    guest.emit('auction:typing', { auctionId: id });
+    outsider.emit('auction:typing', { auctionId: id });
+    expect(await events).toEqual([]);
+    [guest, outsider, watcher].forEach((s) => s.close());
   });
 });

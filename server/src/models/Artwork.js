@@ -10,6 +10,8 @@ const imageSchema = new Schema(
     publicId: { type: String, default: '' }, // Cloudinary id or local filename (Part 5)
     width: { type: Number, min: 1 },
     height: { type: Number, min: 1 },
+    // Dominant colour (#rrggbb), computed at upload: lets pages glow in the artwork's own colour
+    color: { type: String, match: /^#[0-9a-f]{6}$/i },
   },
   { _id: false }
 );

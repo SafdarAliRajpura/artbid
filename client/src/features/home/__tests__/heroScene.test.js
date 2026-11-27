@@ -80,3 +80,25 @@ describe('motion helpers', () => {
     expect(marqueeDuration(6)).toBe('54s');
   });
 });
+
+describe('artist spotlight', async () => {
+  const { pickSpotlight, weekIndex } = await import('../ArtistSpotlight');
+  const artists = [
+    { slug: 'zoya', artworksCount: 3 },
+    { slug: 'arjun', artworksCount: 2 },
+    { slug: 'empty', artworksCount: 0 },
+    { slug: 'meera', artworksCount: 4 },
+  ];
+  const WEEK = 7 * 24 * 3600 * 1000;
+
+  it('rotates weekly through artists who have work, the same for everyone', () => {
+    const picks = [0, 1, 2, 3].map((w) => pickSpotlight(artists, (weekIndex(0) + w) * WEEK + 1000).slug);
+    expect(new Set(picks.slice(0, 3)).size).toBe(3); // each eligible artist gets a week
+    expect(picks).not.toContain('empty');
+    expect(picks[3]).toBe(picks[0]); // and the cycle repeats
+  });
+
+  it('handles nobody being eligible', () => {
+    expect(pickSpotlight([{ slug: 'x', artworksCount: 0 }])).toBeNull();
+  });
+});

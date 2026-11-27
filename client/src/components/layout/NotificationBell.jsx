@@ -31,7 +31,7 @@ export function NotificationBell() {
         aria-controls="notification-panel"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         onClick={() => setOpen((value) => !value)}
-        className="relative inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+        className="relative inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-hover hover:text-fg"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path
@@ -77,7 +77,7 @@ export function NotificationBell() {
             <Link
               to={paths.notifications}
               onClick={() => setOpen(false)}
-              className="block rounded-md px-3 py-2 text-center text-sm text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+              className="block rounded-md px-3 py-2 text-center text-sm text-fg-muted transition-colors hover:bg-hover hover:text-fg"
             >
               View all notifications
             </Link>

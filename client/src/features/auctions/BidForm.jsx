@@ -11,7 +11,7 @@ const chipClass = (active) =>
     active ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
   );
 
-export function BidForm({ auction, onSubmit, onConflict, disabled = false }) {
+export function BidForm({ auction, onSubmit, onConflict, onIntent, disabled = false }) {
   const min = auction.nextMinBid;
   const step = auction.minIncrement;
 
@@ -92,7 +92,9 @@ export function BidForm({ auction, onSubmit, onConflict, disabled = false }) {
         autoComplete="off"
         value={value}
         disabled={disabled || submitting}
+        onFocus={() => onIntent?.()}
         onChange={(event) => {
+          onIntent?.();
           setTyped(true);
           setValue(event.target.value.replace(/[^\d]/g, ''));
           setError('');
@@ -109,6 +111,7 @@ export function BidForm({ auction, onSubmit, onConflict, disabled = false }) {
             disabled={disabled || submitting}
             className={chipClass(amount === quick)}
             onClick={() => {
+              onIntent?.();
               setTyped(quick !== min);
               setValue(String(quick));
               setError('');

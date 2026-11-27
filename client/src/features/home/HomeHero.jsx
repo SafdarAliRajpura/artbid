@@ -18,6 +18,7 @@ import {
   slotsFor,
 } from './heroScene';
 import { responsiveImage } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
 
 const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const IDLE_AFTER_MS = 2500;
@@ -143,6 +144,7 @@ function HangingFrame({ artwork, slot, index, room, compact, auction }) {
 
           <Link
             to={to}
+            {...artLinkProps(cover)}
             tabIndex={compact ? -1 : undefined}
             aria-hidden={compact || undefined}
             aria-label={compact ? undefined : `${artwork.title} by ${artwork.profile?.displayName ?? 'unknown artist'}`}
@@ -301,6 +303,7 @@ export function HomeHero({ featured, artworks = [], tickerAuctions = [] }) {
   return (
     <section
       ref={roomRef}
+      data-theme="night"
       aria-label="Welcome to ArtBid"
       className="relative isolate overflow-hidden rounded-3xl border border-line"
       style={{

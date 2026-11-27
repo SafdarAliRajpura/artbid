@@ -11,7 +11,7 @@ export function FreshArtworks({ loading, artworks }) {
   if (!loading && !artworks.length) return null;
 
   return (
-    <section className="space-y-8">
+    <section className="reveal space-y-8">
       <SectionHeading
         eyebrow="Just added"
         title="Fresh in the gallery"

@@ -3,7 +3,9 @@ import { AuctionStatusBadge, Card, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
 import { CompactCountdown } from './Countdown';
-import { responsiveImage, SIZES } from '@/lib/images';
+import { SIZES } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
+import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 
 function priceLabel(auction) {
   if (auction.status === 'ended') return auction.bidCount ? 'Sold for' : 'No bids';
@@ -16,15 +18,13 @@ export function AuctionCard({ auction }) {
 
   return (
     <Card as="article" interactive className="group overflow-hidden">
-      <Link to={paths.auction(auction.id)} className="block focus-visible:outline-offset-[-3px]">
+      <Link to={paths.auction(auction.id)} {...artLinkProps(cover)} data-cursor={auction.status === 'live' ? 'Bid' : 'View'} className="block focus-visible:outline-offset-[-3px]">
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-sunken">
           {cover && (
-            <img
-              {...responsiveImage(cover, { sizes: SIZES.grid3 })}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover transition-transform duration-700 ease-gallery group-hover:scale-[1.03]"
+            <ProgressiveImage
+              image={cover}
+              sizes={SIZES.grid3}
+              className="size-full object-cover transition-[transform,opacity] duration-700 ease-gallery group-hover:scale-[1.03]"
             />
           )}
           <div className="absolute left-3 top-3 rounded-full bg-canvas/85 md:bg-canvas/70 md:backdrop-blur-sm">

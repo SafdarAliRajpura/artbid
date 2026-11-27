@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn';
 
 const tones = {
-  neutral: 'bg-white/5 text-fg-muted ring-line-strong',
+  neutral: 'bg-hover text-fg-muted ring-line-strong',
   accent: 'bg-accent-soft text-accent ring-accent/30',
   live: 'bg-live/10 text-live ring-live/30',
   success: 'bg-success/10 text-success ring-success/30',

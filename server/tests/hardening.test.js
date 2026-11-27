@@ -81,3 +81,19 @@ describe('editing artworks', () => {
     expect(fresh.dimensions).toBeUndefined();
   });
 });
+
+describe('listing artworks by any of several tags', () => {
+  it('returns artworks matching at least one tag', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const base = { artist: artist._id, profile: profile._id, medium: 'photography', images: [{ url: 'https://example.com/a.webp', width: 10, height: 10 }] };
+    await Artwork.create([
+      { ...base, title: 'Dawn over the city', tags: ['city', 'dawn'] },
+      { ...base, title: 'Rain study', tags: ['rain'] },
+      { ...base, title: 'Kites', tags: ['festival'] },
+    ]);
+    const res = await request(app).get('/api/artworks?tags=city,rain').expect(200);
+    expect(res.body.data.map((a) => a.title).sort()).toEqual(['Dawn over the city', 'Rain study']);
+    const tooMany = Array.from({ length: 25 }, (_, i) => `t${i}`).join(',');
+    await request(app).get(`/api/artworks?tags=${tooMany}`).expect(400);
+  });
+});

@@ -4,8 +4,10 @@ import { RouterProvider } from 'react-router';
 import { AuthProvider } from '@/context/AuthContext';
 import { router } from '@/routes/router';
 import { startBootLoaderTimers } from '@/lib/bootLoader';
+import { applyTheme, readTheme } from '@/lib/theme';
 import '@/styles/index.css';
 
+applyTheme(readTheme()); // before the first render, so the saved theme never flashes
 startBootLoaderTimers();
 
 createRoot(document.getElementById('root')).render(

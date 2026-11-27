@@ -3,22 +3,22 @@ import { Card } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { ArtworkStatusBadge } from './ArtworkStatusBadge';
-import { responsiveImage, SIZES } from '@/lib/images';
+import { SIZES } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
+import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 
 export function ArtworkCard({ artwork, showArtist = true, actions }) {
   const cover = artwork.coverImage ?? artwork.images?.[0];
 
   return (
     <Card as="article" interactive className="group overflow-hidden">
-      <Link to={paths.artwork(artwork.id)} className="block focus-visible:outline-offset-[-3px]">
+      <Link to={paths.artwork(artwork.id)} {...artLinkProps(cover)} data-cursor="View" className="block focus-visible:outline-offset-[-3px]">
         <div className="relative overflow-hidden bg-surface-sunken" style={{ aspectRatio: aspectRatioOf(cover) }}>
           {cover && (
-            <img
-              {...responsiveImage(cover, { sizes: SIZES.grid4 })}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover transition-transform duration-700 ease-gallery group-hover:scale-[1.03]"
+            <ProgressiveImage
+              image={cover}
+              sizes={SIZES.grid4}
+              className="size-full object-cover transition-[transform,opacity] duration-700 ease-gallery group-hover:scale-[1.03]"
             />
           )}
           {artwork.status !== 'available' && (

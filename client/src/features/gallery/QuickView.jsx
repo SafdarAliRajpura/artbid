@@ -123,7 +123,7 @@ export function QuickView({ items, index, onClose, onNavigate, hasMore, onLoadMo
                 type="button"
                 onClick={onClose}
                 aria-label="Close quick view"
-                className="-mr-2 -mt-2 grid size-10 place-items-center rounded-full text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
+                className="-mr-2 -mt-2 grid size-10 place-items-center rounded-full text-fg-muted transition-colors hover:bg-hover hover:text-fg"
               >
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />

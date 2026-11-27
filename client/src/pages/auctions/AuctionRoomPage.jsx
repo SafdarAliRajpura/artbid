@@ -9,7 +9,12 @@ import { BidForm } from '@/features/auctions/BidForm';
 import { BidFeed, BidHistoryTable } from '@/features/auctions/BidHistory';
 import { ConnectionStatus } from '@/features/auctions/ConnectionStatus';
 import { MobileBidBar } from '@/features/auctions/MobileBidBar';
-import { Alert, AuctionStatusBadge, Avatar, Button, Card, EmptyState, Price, SectionHeading, Skeleton, Spinner } from '@/components/ui';
+import { RollingPrice } from '@/features/auctions/RollingPrice';
+import { AuctionFuse } from '@/features/auctions/AuctionFuse';
+import { getSocket } from '@/lib/socket';
+import { SoundToggle, FinalTicks } from '@/features/auctions/SoundToggle';
+import { playBidPlaced, playGavel, playOutbid } from '@/lib/sound';
+import { Alert, AuctionStatusBadge, Avatar, Button, Card, EmptyState, SectionHeading, Skeleton, Spinner } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { isCanceled } from '@/lib/api';
 import { serverNow } from '@/lib/clock';
@@ -17,13 +22,17 @@ import { aspectRatioOf } from '@/lib/media';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { responsiveImage, SIZES } from '@/lib/images';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { HeroPreview } from '@/components/layout/HeroPreview';
+import { HERO_TRANSITION, previewFromState } from '@/lib/viewTransition';
+import { AmbientGlow } from '@/components/layout/AmbientGlow';
 
 const OPEN = ['scheduled', 'live'];
+const ACTIVITY_VISIBLE_MS = 5000;
 
-function RoomSkeleton() {
+function RoomSkeleton({ preview }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]" aria-hidden="true">
-      <Skeleton className="aspect-[4/5] w-full rounded-frame" />
+      <HeroPreview preview={preview} />
       <div className="space-y-4">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-14 w-4/5" />
@@ -154,6 +163,8 @@ export default function AuctionRoomPage() {
     setFlash((f) => (f ?? 0) + 1);
     if (wasLeading && payload.bid.bidder?.id !== myBidderId) {
       setNotice({ tone: 'warning', text: `You've been outbid. The minimum bid is now ${formatPrice(payload.nextMinBid)}.` });
+      navigator.vibrate?.([70, 50, 70]); // a buzz on phones, so an outbid is felt even mid-scroll
+      playOutbid();
     }
   });
 
@@ -172,8 +183,30 @@ export default function AuctionRoomPage() {
     if (payload.auctionId !== auctionId) return;
     applySummary({ ...payload, status: 'ended' });
     setClosing(false);
+    playGavel();
     load(); // pick up endedAt + populated winner
   });
+
+  // "Someone is placing a bid…" for a few seconds after another collector starts typing
+  const [activityAt, setActivityAt] = useState(0);
+  const activeBidder = activityAt > 0;
+  useSocketEvent('auction:activity', (payload) => {
+    if (payload.auctionId === auctionId) setActivityAt(Date.now());
+  });
+  useEffect(() => {
+    if (!activityAt) return undefined;
+    const timer = setTimeout(() => setActivityAt(0), ACTIVITY_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [activityAt]);
+
+  // Tell the room (anonymously) that we're about to bid — at most every few seconds
+  const lastIntent = useRef(0);
+  const signalIntent = useCallback(() => {
+    const now = Date.now();
+    if (now - lastIntent.current < 3000) return;
+    lastIntent.current = now;
+    getSocket().emit('auction:typing', { auctionId });
+  }, [auctionId]);
 
   useSocketEvent('auction:viewers', (payload) => {
     if (payload.auctionId === auctionId) setViewers(payload.count);
@@ -232,6 +265,7 @@ export default function AuctionRoomPage() {
       applySummary({ auctionId, ...result.auction });
       setLiveBids((current) => (current.some((b) => b.id === result.bid.id) ? current : [result.bid, ...current]));
       setFlash((f) => (f ?? 0) + 1);
+      playBidPlaced();
       setNotice({
         tone: 'success',
         text: result.auction.extended
@@ -262,7 +296,7 @@ export default function AuctionRoomPage() {
         />
       );
     }
-    return <RoomSkeleton />;
+    return <RoomSkeleton preview={previewFromState(location.state)} />;
   }
 
   const a = auction;
@@ -304,7 +338,7 @@ export default function AuctionRoomPage() {
     } else if (!isBidder) {
       bidArea = <p className="text-sm text-fg-muted">Only collector accounts can bid. Artists can watch auctions live.</p>;
     } else {
-      bidArea = <BidForm auction={a} onSubmit={submitBid} onConflict={() => load()} disabled={isLeader} />;
+      bidArea = <BidForm auction={a} onSubmit={submitBid} onConflict={() => load()} onIntent={signalIntent} disabled={isLeader} />;
     }
   } else if (a.status === 'scheduled') {
     bidArea = (
@@ -316,6 +350,7 @@ export default function AuctionRoomPage() {
 
   return (
     <div className="space-y-16">
+      <AmbientGlow image={artwork.coverImage ?? image} />
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
         <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="grid place-items-center overflow-hidden rounded-frame bg-surface-sunken shadow-frame">
@@ -324,7 +359,7 @@ export default function AuctionRoomPage() {
                 {...responsiveImage(image, { sizes: SIZES.detail })}
                 alt={artwork.title ?? ''}
                 className="max-h-[78vh] w-full object-contain"
-                style={{ aspectRatio: aspectRatioOf(image) }}
+                style={{ aspectRatio: aspectRatioOf(image), viewTransitionName: HERO_TRANSITION }}
               />
             )}
           </div>
@@ -338,6 +373,8 @@ export default function AuctionRoomPage() {
             <div className="flex flex-wrap items-center gap-3">
               <AuctionStatusBadge status={a.status} />
               {isOpen && <ConnectionStatus connected={connected} everConnected={connection.current.seen} />}
+              {isOpen && <SoundToggle />}
+              {a.status === 'live' && <FinalTicks end={a.endTime} />}
               {viewers > 1 && <span className="text-xs text-fg-subtle">{viewers} watching</span>}
             </div>
             <h1 className="text-display-lg">{artwork.title}</h1>
@@ -355,6 +392,7 @@ export default function AuctionRoomPage() {
                 <div>
                   <p className="eyebrow mb-3 text-fg-subtle">Ends in</p>
                   <Countdown target={a.endTime} label="Ends in" onComplete={handleEndReached} />
+                  <AuctionFuse start={a.startTime} end={a.endTime} />
                 </div>
               )}
               {a.status === 'scheduled' && (
@@ -383,7 +421,25 @@ export default function AuctionRoomPage() {
 
               <div className="border-t border-line pt-6">
                 <p className="eyebrow text-fg-subtle">{priceLabel}</p>
-                <Price value={hasBids ? a.currentPrice : a.startingPrice} size="xl" tone="accent" flashKey={flash} />
+                <RollingPrice
+                  value={hasBids ? a.currentPrice : a.startingPrice}
+                  flashKey={flash}
+                  className="text-4xl text-accent sm:text-5xl"
+                />
+                {a.status === 'live' && activeBidder && (
+                  <p role="status" className="mt-2 flex items-center gap-2 text-sm text-fg-muted motion-safe:animate-fade-in">
+                    <span aria-hidden="true" className="flex gap-1">
+                      {[0, 1, 2].map((i) => (
+                        <span
+                          key={i}
+                          className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse"
+                          style={{ animationDelay: `${i * 160}ms` }}
+                        />
+                      ))}
+                    </span>
+                    Someone is placing a bid…
+                  </p>
+                )}
                 <p className="mt-1 text-sm text-fg-muted">
                   {a.bidCount} {a.bidCount === 1 ? 'bid' : 'bids'}
                   {hasBids &&

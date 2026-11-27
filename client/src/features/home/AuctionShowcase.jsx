@@ -20,7 +20,7 @@ export function AuctionShowcase({ items }) {
   const { eyebrow, title } = headingFor(items);
 
   return (
-    <section className="space-y-8">
+    <section className="reveal space-y-8">
       <SectionHeading
         eyebrow={eyebrow}
         title={title}

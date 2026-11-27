@@ -59,7 +59,7 @@ function ArtistCallToAction() {
 
 export function HowItWorks() {
   return (
-    <section className="space-y-10">
+    <section className="reveal space-y-10">
       <SectionHeading eyebrow="How it works" title="From first look to final bid" align="center" />
       <div className="grid gap-6 md:grid-cols-2">
         {journeys.map((journey) => (

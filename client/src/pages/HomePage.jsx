@@ -9,6 +9,7 @@ import { artistsApi } from '@/features/artists/api';
 import { HomeHero } from '@/features/home/HomeHero';
 import { AuctionShowcase } from '@/features/home/AuctionShowcase';
 import { FeaturedArtists } from '@/features/home/FeaturedArtists';
+import { ArtistSpotlight, pickSpotlight } from '@/features/home/ArtistSpotlight';
 import { FreshArtworks } from '@/features/home/FreshArtworks';
 import { GalleryWall } from '@/features/home/GalleryWall';
 import { HowItWorks } from '@/features/home/HowItWorks';
@@ -115,12 +116,15 @@ export default function HomePage() {
   const auctions = useAsync(loadAuctions, []);
   // One artworks request feeds both "Fresh in the gallery" and the artist card thumbnails.
   const artworks = useAsync((signal) => itemsOrNull(artworksApi.list({ sort: 'newest', limit: 24 }, signal)), []);
-  const artists = useAsync((signal) => itemsOrNull(artistsApi.list({ limit: 3 }, signal)), []);
+  const artists = useAsync((signal) => itemsOrNull(artistsApi.list({ limit: 12 }, signal)), []);
 
   const { live = [], upcoming = [], ended = [] } = auctions.data ?? {};
   const allArtworks = artworks.data ?? [];
 
   const featured = live[0] ?? upcoming[0] ?? null;
+  const allArtists = artists.data ?? [];
+  const spotlight = pickSpotlight(allArtists);
+  const otherArtists = allArtists.filter((artist) => artist.id !== spotlight?.id).slice(0, 3);
   const showcase = [...live, ...upcoming, ...ended].filter((a) => a.id !== featured?.id).slice(0, SHOWCASE_SIZE);
 
   // Everything failed (not just "no data yet"): say so and offer a retry instead of a bare page.
@@ -144,7 +148,13 @@ export default function HomePage() {
 
       <hr className="rule-gold" />
 
-      <FeaturedArtists artists={artists.data ?? []} artworks={allArtworks} />
+      <ArtistSpotlight
+        artist={spotlight}
+        artworks={allArtworks.filter((work) => work.profile?.id === spotlight?.id)}
+        liveAuction={live.find((auction) => auction.profile?.slug === spotlight?.slug) ?? null}
+      />
+
+      <FeaturedArtists artists={otherArtists} artworks={allArtworks} />
 
       <FreshArtworks loading={artworks.status === 'loading'} artworks={allArtworks.slice(0, FRESH_SIZE)} />
 

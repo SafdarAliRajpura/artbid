@@ -68,7 +68,7 @@ export function FeaturedArtists({ artists, artworks }) {
   if (!artists.length) return null;
 
   return (
-    <section className="space-y-8">
+    <section className="reveal space-y-8">
       <SectionHeading
         eyebrow="The studios"
         title="Featured artists"

@@ -4,6 +4,7 @@ import { CompactCountdown } from '@/features/auctions/Countdown';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
 import { responsiveImage, SIZES } from '@/lib/images';
+import { artLinkProps } from '@/lib/viewTransition';
 
 const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 
@@ -26,7 +27,7 @@ function SpotlightPiece({ auction, artwork }) {
   const to = auction ? paths.auction(auction.id) : paths.artwork(artwork.id);
 
   return (
-    <Link to={to} className="group relative mx-auto block w-full max-w-md lg:max-w-none [perspective:1400px]">
+    <Link to={to} {...artLinkProps(cover)} className="group relative mx-auto block w-full max-w-md lg:max-w-none [perspective:1400px]">
       <div
         className="relative mx-auto w-[86%] transition-transform duration-1000 ease-gallery motion-safe:lg:[transform:rotateY(-8deg)_rotateX(2deg)] motion-safe:lg:group-hover:[transform:none]"
         style={{ transformStyle: 'preserve-3d' }}

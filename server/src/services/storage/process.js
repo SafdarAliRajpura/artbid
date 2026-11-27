@@ -19,6 +19,32 @@ const isAllowedFormat = (meta) => ALLOWED.has(meta.format) || (meta.format === '
 /** Decompression-bomb guard: ~50 megapixels is far above any real artwork upload. */
 export const MAX_INPUT_PIXELS = 50_000_000;
 
+const hex = (n) => n.toString(16).padStart(2, '0');
+
+/**
+ * The artwork's vivid tone as #rrggbb (null if it can't be determined), for ambient glows.
+ * The most common colour of art on a dark background is just black, so instead we sample an
+ * 8×8 thumbnail and average the most saturated, brightest quarter of its pixels.
+ */
+export async function dominantColor(buffer) {
+  try {
+    const { data } = await sharp(buffer).resize(8, 8, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const pixels = [];
+    for (let i = 0; i < data.length; i += 3) {
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      const max = Math.max(r, g, b);
+      const saturation = max === 0 ? 0 : (max - Math.min(r, g, b)) / max;
+      pixels.push({ r, g, b, score: saturation * (max / 255) });
+    }
+    pixels.sort((a, b) => b.score - a.score);
+    const top = pixels.slice(0, Math.max(1, Math.ceil(pixels.length / 4)));
+    const avg = (key) => Math.round(top.reduce((sum, p) => sum + p[key], 0) / top.length);
+    return `#${hex(avg('r'))}${hex(avg('g'))}${hex(avg('b'))}`;
+  } catch {
+    return null;
+  }
+}
+
 const INVALID = 'One of the images could not be processed. Please upload a valid JPG, PNG, WebP, AVIF or GIF file.';
 
 /**
@@ -52,7 +78,7 @@ export async function processImage(buffer, kind) {
       .webp({ quality: 86 })
       .toBuffer({ resolveWithObject: true });
 
-    return { buffer: data, width: info.width, height: info.height, original };
+    return { buffer: data, width: info.width, height: info.height, original, color: await dominantColor(data) };
   } catch {
     throw ApiError.badRequest(INVALID);
   }
