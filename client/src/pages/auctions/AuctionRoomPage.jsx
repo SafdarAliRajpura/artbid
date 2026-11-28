@@ -169,7 +169,7 @@ export default function AuctionRoomPage() {
 
   useSocketEvent('auction:bid', (payload) => {
     if (payload.auctionId !== auctionId) return;
-    // Bidders are pseudonymous per auction; the server tells us which pseudonym is ours.
+    // Each bidder has a per-auction id; the server tells us which one is ours.
     const myBidderId = auctionRef.current?.viewerBidderId;
     const wasLeading = Boolean(myBidderId && auctionRef.current?.highestBidder?.id === myBidderId);
     applySummary(payload);

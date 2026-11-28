@@ -4,7 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { saveImages, deleteImage } from '../services/storage/index.js';
-import { publicAuction } from '../utils/bidderAlias.js';
+import { BIDDER_PUBLIC_FIELDS, publicAuction } from '../utils/bidderAlias.js';
 
 async function findOwnedArtwork(req) {
   const artwork = await Artwork.findById(req.valid.params.id);
@@ -36,9 +36,10 @@ export async function getArtwork(req, res) {
 
   const latestAuction = await Auction.findOne({ artwork: artwork._id })
     .sort({ createdAt: -1 })
-    .select('status startingPrice currentPrice minIncrement startTime endTime bidCount winner');
+    .select('status startingPrice currentPrice minIncrement startTime endTime bidCount winner')
+    .populate('winner', BIDDER_PUBLIC_FIELDS);
 
-  // The winner is exposed only as a per-auction pseudonym, like everywhere else
+  // The winner is shown by display name only (never email or account id)
   ok(res, { ...artwork.toJSON(), latestAuction: latestAuction ? publicAuction(latestAuction) : null });
 }
 

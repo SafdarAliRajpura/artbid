@@ -3,7 +3,7 @@ import { AUCTION_STATUS } from '../config/constants.js';
 import { ok, paginate } from '../utils/respond.js';
 import { buildSession } from '../services/auth.service.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
-import { publicAuction } from '../utils/bidderAlias.js';
+import { BIDDER_PUBLIC_FIELDS, isSameUser, publicAuction } from '../utils/bidderAlias.js';
 
 const { SCHEDULED, LIVE, ENDED, CANCELLED } = AUCTION_STATUS;
 
@@ -16,9 +16,9 @@ export async function updateMe(req, res) {
 }
 
 function stateFor(auction, userId) {
-  if (auction.status === ENDED) return auction.winner?.equals(userId) ? 'won' : 'lost';
+  if (auction.status === ENDED) return isSameUser(auction.winner, userId) ? 'won' : 'lost';
   if (auction.status === CANCELLED) return 'cancelled';
-  return auction.highestBidder?.equals(userId) ? 'leading' : 'outbid';
+  return isSameUser(auction.highestBidder, userId) ? 'leading' : 'outbid';
 }
 
 /** GET /users/me/bids — one row per auction the collector has bid on. */
@@ -62,7 +62,8 @@ export async function listMyBids(req, res) {
 
   const auctions = await Auction.find({ _id: { $in: rows.map((r) => r._id) } })
     .populate('artwork', 'title medium images')
-    .populate('profile', PROFILE_PUBLIC_FIELDS);
+    .populate('profile', PROFILE_PUBLIC_FIELDS)
+    .populate('highestBidder winner', BIDDER_PUBLIC_FIELDS);
   const byId = new Map(auctions.map((a) => [String(a._id), a]));
 
   const items = rows
@@ -71,7 +72,7 @@ export async function listMyBids(req, res) {
       if (!auction) return null;
       return {
         id: String(row._id),
-        // Pseudonymous like everywhere else; viewerBidderId lets the client match live updates
+        // Bidders by display name; viewerBidderId lets the client match live updates
         auction: publicAuction(auction, userId),
         myTopBid: row.myTopBid,
         myBidCount: row.myBidCount,

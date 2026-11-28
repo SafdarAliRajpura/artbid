@@ -42,7 +42,7 @@ const STATE_BADGES = {
   cancelled: { tone: 'neutral', label: 'Cancelled' },
 };
 
-/** myBidderId is this collector's pseudonym in that auction (live updates never carry real ids). */
+/** myBidderId is this collector's per-auction bidder id (live updates never carry real user ids). */
 function stateFromSummary(summary, myBidderId) {
   if (summary.status === 'ended') return summary.highestBidderId === myBidderId ? 'won' : 'lost';
   if (summary.status === 'cancelled') return 'cancelled';

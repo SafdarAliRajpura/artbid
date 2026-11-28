@@ -7,8 +7,8 @@ export function maskName(name = '') {
 }
 
 /**
- * The API only ever sends bidders as per-auction pseudonyms ("Bidder 7F3A"), plus the
- * viewer's own pseudonym, so "You" is decided by comparing those, never real user ids.
+ * The API sends each bidder's display name with a per-auction bidder id (never a real user id),
+ * plus the viewer's own bidder id, so "You" is decided by comparing those ids.
  */
 export function displayBidder(bidder, myBidderId) {
   if (!bidder) return 'Collector';

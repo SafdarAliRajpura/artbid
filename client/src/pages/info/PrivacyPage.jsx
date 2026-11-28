@@ -22,8 +22,8 @@ export default function PrivacyPage() {
         <ul>
           <li>Artist profiles and artworks are public.</li>
           <li>
-            <strong>Bidders are anonymous to the public.</strong> In each auction you appear as a bidder number (for
-            example "Bidder 7F3A"), which is different in every auction. Your name, email and account ID are never shown
+            <strong>Bidders are shown by name.</strong> When you bid, the name on your account appears in that auction's
+            live feed and bid history, and on the result if you win. Your email address and account ID are never shown
             to other people.
           </li>
           <li>When you win, the artist receives your name and email so they can arrange payment and delivery.</li>

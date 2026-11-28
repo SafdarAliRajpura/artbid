@@ -19,7 +19,10 @@ describe('saleroom layout', () => {
     expect(a).toBeLessThan(60);
   });
 
-  it('paints the pseudonym code on the paddle', () => {
+  it('paints initials (or a fallback bidder code) on the paddle', () => {
+    expect(paddleNumber('Aisha Khan')).toBe('AK');
+    expect(paddleNumber('Rohan Kumar Shah')).toBe('RS');
+    expect(paddleNumber('Zoya')).toBe('ZO');
     expect(paddleNumber('Bidder 2DDB')).toBe('2DDB');
     expect(paddleNumber('Bidder 7f3a')).toBe('7F3A');
     expect(paddleNumber(undefined)).toBe('—');

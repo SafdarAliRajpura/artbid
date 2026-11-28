@@ -75,7 +75,7 @@ function SiteFooter() {
       <div className="border-t border-line">
         <div className="page-shell flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} ArtBid · A Brainy Beam internship project</p>
-          <p>Bidders stay anonymous · No tracking cookies</p>
+          <p>Transparent live bidding · No tracking cookies</p>
         </div>
       </div>
     </footer>

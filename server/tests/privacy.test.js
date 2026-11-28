@@ -13,13 +13,14 @@ async function setup() {
   return { auction, other, rohan, aisha, rohanAgent, aishaAgent };
 }
 
+// Display names are public by design; emails and account ids must never leave the server
 const leaks = (body, users) => {
   const text = JSON.stringify(body);
-  return users.filter((u) => text.includes(String(u._id)) || text.includes(u.name) || text.includes(u.email));
+  return users.filter((u) => text.includes(String(u._id)) || text.includes(u.email));
 };
 
-describe('bidder privacy', () => {
-  it('never exposes bidder names, emails or user ids in public payloads', async () => {
+describe('bidder identity', () => {
+  it('shows bidders by display name but never exposes emails or user ids', async () => {
     const { auction, rohan, aisha, rohanAgent, aishaAgent } = await setup();
     await rohanAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1000 }).expect(201);
     await aishaAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1100 }).expect(201);
@@ -30,13 +31,25 @@ describe('bidder privacy', () => {
 
     for (const res of [detail, bids, list]) expect(leaks(res.body, [rohan, aisha])).toEqual([]);
 
-    expect(detail.body.data.highestBidder.name).toMatch(/^Bidder [0-9A-F]{4}$/);
+    expect(detail.body.data.highestBidder.name).toBe('Aisha Khan');
     expect(detail.body.data.highestBidder.id).toMatch(/^b_[0-9a-f]{12}$/);
     expect(detail.body.data.viewerBidderId).toBeNull();
-    expect(bids.body.data.every((b) => b.bidder.avatarUrl === '')).toBe(true);
+    expect(bids.body.data.map((b) => b.bidder.name)).toEqual(['Aisha Khan', 'Rohan Shah']);
+    const listed = list.body.data.find((a) => a.id === String(auction._id));
+    expect(listed.highestBidder.name).toBe('Aisha Khan');
   });
 
-  it('lets a signed-in collector recognise their own pseudonym', async () => {
+  it('names the winner when the auction closes', async () => {
+    const { auction, aishaAgent } = await setup();
+    await aishaAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1000 }).expect(201);
+    const { Auction } = await import('../src/models/index.js');
+    await Auction.updateOne({ _id: auction._id }, { $set: { endTime: new Date(Date.now() - 1000) } });
+    const ended = await request(app).get(`/api/auctions/${auction._id}`).expect(200);
+    expect(ended.body.data.status).toBe('ended');
+    expect(ended.body.data.winner.name).toBe('Aisha Khan');
+  });
+
+  it('lets a signed-in collector recognise their own bidder id', async () => {
     const { auction, rohanAgent, aishaAgent } = await setup();
     const placed = await rohanAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1000 }).expect(201);
     expect(placed.body.data.auction.viewerBidderId).toBe(placed.body.data.auction.highestBidder.id);
@@ -51,7 +64,7 @@ describe('bidder privacy', () => {
     expect(history.body.meta.viewerBidderId).toBe(asRohan.body.data.viewerBidderId);
   });
 
-  it('keeps a pseudonym stable within an auction but different across auctions', async () => {
+  it('keeps the bidder id stable within an auction but different across auctions', async () => {
     const { auction, other, rohanAgent } = await setup();
     await rohanAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1000 }).expect(201);
     await rohanAgent.post(`/api/auctions/${other._id}/bids`).send({ amount: 1000 }).expect(201);
@@ -64,12 +77,13 @@ describe('bidder privacy', () => {
     expect(b).not.toBe(a); // can't follow one collector from auction to auction
   });
 
-  it('shows my bids with my own pseudonym for live matching', async () => {
+  it('shows my bids with my own bidder id for live matching', async () => {
     const { auction, rohanAgent } = await setup();
     await rohanAgent.post(`/api/auctions/${auction._id}/bids`).send({ amount: 1000 }).expect(201);
     const mine = await rohanAgent.get('/api/users/me/bids').expect(200);
     const row = mine.body.data[0];
     expect(row.state).toBe('leading');
     expect(row.auction.viewerBidderId).toBe(row.auction.highestBidder.id);
+    expect(row.auction.highestBidder.name).toBe('Rohan Shah');
   });
 });

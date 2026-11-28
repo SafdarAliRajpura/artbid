@@ -17,7 +17,7 @@ export function seatPositions({ rows, cols, aisleAfter, spacingX, spacingZ, firs
   return seats;
 }
 
-/** A stable seat for a bidder pseudonym, so the same collector always bids from the same chair. */
+/** A stable seat per bidder id, so the same collector always bids from the same chair. */
 export function seatFor(bidderId, seatCount, reserved = []) {
   const key = String(bidderId ?? 'anonymous');
   let hash = 2166136261;
@@ -30,11 +30,14 @@ export function seatFor(bidderId, seatCount, reserved = []) {
   return seat;
 }
 
-/** The number painted on a bidder's paddle: "Bidder 2DDB" → "2DDB". */
+/** What's painted on a bidder's paddle: initials for a name ("Aisha Khan" → "AK"), or the code of a "Bidder 2DDB" fallback. */
 export function paddleNumber(name) {
   if (!name) return '—';
-  const match = String(name).match(/([A-Z0-9]{3,5})\s*$/i);
-  return (match ? match[1] : String(name).slice(0, 4)).toUpperCase();
+  const code = String(name).match(/^Bidder\s+([A-Z0-9]{3,5})$/i);
+  if (code) return code[1].toUpperCase();
+  const words = String(name).trim().split(/\s+/).filter(Boolean);
+  const initials = words.length > 1 ? words[0][0] + words.at(-1)[0] : words[0].slice(0, 2);
+  return initials.toUpperCase();
 }
 
 /** "1d 15:20" for a day or more, "02:01:55" for hours, "4:07" under an hour, "0:00" when done. */

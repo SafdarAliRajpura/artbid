@@ -5,7 +5,7 @@ import { ok, created, paginate } from '../utils/respond.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { createAuction, cancelAuction } from '../services/auction.service.js';
 import { syncAuction } from '../services/auctionLifecycle.js';
-import { publicAuction } from '../utils/bidderAlias.js';
+import { BIDDER_PUBLIC_FIELDS, publicAuction } from '../utils/bidderAlias.js';
 
 const AUCTION_SORTS = {
   newest: { createdAt: -1 },
@@ -29,7 +29,8 @@ export async function listAuctions(req, res) {
       .skip((page - 1) * limit)
       .limit(limit)
       .populate('artwork', 'title medium images')
-      .populate('profile', PROFILE_PUBLIC_FIELDS),
+      .populate('profile', PROFILE_PUBLIC_FIELDS)
+      .populate('highestBidder winner', BIDDER_PUBLIC_FIELDS),
     Auction.countDocuments(filter),
   ]);
 
@@ -45,7 +46,8 @@ export async function getAuction(req, res) {
 
   const auction = await Auction.findById(req.valid.params.id)
     .populate('artwork', 'title description medium tags year dimensions images status')
-    .populate('profile', PROFILE_PUBLIC_FIELDS);
+    .populate('profile', PROFILE_PUBLIC_FIELDS)
+    .populate('highestBidder winner', BIDDER_PUBLIC_FIELDS);
 
   if (!auction) throw ApiError.notFound('Auction not found');
 

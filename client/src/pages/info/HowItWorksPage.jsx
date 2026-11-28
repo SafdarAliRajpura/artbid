@@ -36,8 +36,8 @@ export default function HowItWorksPage() {
           and get a notification, with a quick way to bid again.
         </p>
         <p>
-          Bidders are shown as a number per auction (for example "Bidder 7F3A"), never by name, and you're shown as
-          "You". The same person gets a different number in every auction.
+          Every bid shows the bidder's name, so you always know who you're bidding against; your own bids show as
+          "You". Email addresses are never shown.
         </p>
       </Section>
 

@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 import { Auction, User, isRevoked } from '../models/index.js';
 import { verifyToken } from '../utils/jwt.js';
 import { ROLES } from '../config/constants.js';
-import { bidderAlias, publicBidder } from '../utils/bidderAlias.js';
+import { BIDDER_PUBLIC_FIELDS, bidderAlias, publicBidder } from '../utils/bidderAlias.js';
 import { auctionEvents, AUCTION_EVENTS } from '../services/auctionEvents.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -84,7 +84,7 @@ function joinThrottle() {
   };
 }
 
-/** Bidders are broadcast only as per-auction pseudonyms (see utils/bidderAlias.js). */
+/** Bidders are broadcast by display name with a per-auction id (see utils/bidderAlias.js). */
 function summarize(auction) {
   return {
     auctionId: String(auction._id),
@@ -127,8 +127,13 @@ function registerBroadcasts() {
     auctionEvents.on(name, ({ auction }) => toRoomAndLobby('auction:status', summarize(auction)));
   }
 
-  auctionEvents.on(AUCTION_EVENTS.ENDED, ({ auction }) => {
-    toRoomAndLobby('auction:ended', { ...summarize(auction), winner: publicBidder(auction._id, auction.winner) });
+  auctionEvents.on(AUCTION_EVENTS.ENDED, async ({ auction }) => {
+    // the closing service only knows the winner's id: look up their display name
+    let winner = auction.winner;
+    if (winner && !winner.name) {
+      winner = (await User.findById(winner).select(BIDDER_PUBLIC_FIELDS).lean().catch(() => null)) ?? winner;
+    }
+    toRoomAndLobby('auction:ended', { ...summarize(auction), winner: publicBidder(auction._id, winner) });
   });
 }
 

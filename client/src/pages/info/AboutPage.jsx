@@ -22,7 +22,7 @@ export default function AboutPage() {
         <ul>
           <li>Every piece is original work, uploaded by the artist who made it.</li>
           <li>Prices, bids and countdowns update live. No refreshing.</li>
-          <li>Your identity stays private: other people only see you as a bidder number in each auction.</li>
+          <li>Transparent bidding: every bid shows who placed it, how much and when.</li>
           <li>
             You'll be alerted the moment you're outbid. See <Link to={paths.howItWorks}>how bidding works</Link>.
           </li>

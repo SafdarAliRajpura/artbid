@@ -17,7 +17,7 @@ const router = Router();
 router.get('/', validate({ query: listAuctionsQuery }), listAuctions);
 router.post('/', authenticate, requireArtist, validate({ body: createAuctionBody }), createAuctionController);
 
-// optionalAuth: signed-in viewers learn their own (pseudonymous) bidder id
+// optionalAuth: signed-in viewers learn their own per-auction bidder id
 router.get('/:id', optionalAuth, validate({ params: idParams }), getAuction);
 router.patch('/:id/cancel', authenticate, requireArtist, validate({ params: idParams }), cancelAuctionController);
 
