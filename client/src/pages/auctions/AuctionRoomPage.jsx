@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketConnected, useSocketEvent } from '@/hooks/useSocket';
@@ -24,6 +24,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { HeroPreview } from '@/components/layout/HeroPreview';
 import { previewFromState } from '@/lib/viewTransition';
 import { AmbientGlow } from '@/components/layout/AmbientGlow';
+import { Saleroom } from '@/features/saleroom/Saleroom';
 
 const OPEN = ['scheduled', 'live'];
 const ACTIVITY_VISIBLE_MS = 5000;
@@ -58,8 +59,22 @@ export default function AuctionRoomPage() {
 
   const auctionRef = useRef(null);
   const bidPanelRef = useRef(null);
+
+  // "Enter the 3D saleroom" lives at ?view=3d so it can be shared and survives a reload
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const inSaleroom = searchParams.get('view') === '3d';
+  const openSaleroom = useCallback(() => {
+    setSearchParams({ view: '3d' }, { state: { saleroom: true }, preventScrollReset: true });
+  }, [setSearchParams]);
+  const closeSaleroom = useCallback(() => {
+    if (location.state?.saleroom) navigate(-1);
+    else setSearchParams({}, { replace: true, preventScrollReset: true });
+  }, [location.state, navigate, setSearchParams]);
   usePageMeta({
-    title: auction?.artwork?.title ? `${auction.artwork.title} · ${auction.status === 'live' ? 'Live auction' : 'Auction'}` : undefined,
+    title: auction?.artwork?.title
+      ? `${auction.artwork.title} · ${auction.status === 'live' ? 'Live auction' : 'Auction'}`
+      : undefined,
     description: auction?.artwork?.description,
   });
   useEffect(() => {
@@ -291,7 +306,11 @@ export default function AuctionRoomPage() {
           as="h1"
           title={missing ? "This auction doesn't exist" : "We couldn't open the auction room"}
           description={missing ? 'The link may be wrong, or the auction was removed.' : loadState.error.message}
-          action={<Button as={Link} to={paths.auctions} variant="outline">Browse auctions</Button>}
+          action={
+            <Button as={Link} to={paths.auctions} variant="outline">
+              Browse auctions
+            </Button>
+          }
         />
       );
     }
@@ -326,7 +345,11 @@ export default function AuctionRoomPage() {
           </Button>
           <p className="text-center text-sm text-fg-muted">
             New here?{' '}
-            <Link to={`${paths.register}?role=bidder`} state={{ from: location }} className="text-accent underline-offset-4 hover:underline">
+            <Link
+              to={`${paths.register}?role=bidder`}
+              state={{ from: location }}
+              className="text-accent underline-offset-4 hover:underline"
+            >
               Create a collector account
             </Link>
           </p>
@@ -337,7 +360,9 @@ export default function AuctionRoomPage() {
     } else if (!isBidder) {
       bidArea = <p className="text-sm text-fg-muted">Only collector accounts can bid. Artists can watch auctions live.</p>;
     } else {
-      bidArea = <BidForm auction={a} onSubmit={submitBid} onConflict={() => load()} onIntent={signalIntent} disabled={isLeader} />;
+      bidArea = (
+        <BidForm auction={a} onSubmit={submitBid} onConflict={() => load()} onIntent={signalIntent} disabled={isLeader} />
+      );
     }
   } else if (a.status === 'scheduled') {
     bidArea = (
@@ -347,15 +372,97 @@ export default function AuctionRoomPage() {
     );
   }
 
+  const bidPanel = (
+    <Card className={a.status === 'live' ? 'space-y-6 p-6 ring-1 ring-live/30' : 'space-y-6 p-6'}>
+      {a.status === 'live' && (
+        <div>
+          <p className="eyebrow mb-3 text-fg-subtle">Ends in</p>
+          <Countdown target={a.endTime} label="Ends in" onComplete={handleEndReached} />
+          <AuctionFuse start={a.startTime} end={a.endTime} />
+        </div>
+      )}
+      {a.status === 'scheduled' && (
+        <div>
+          <p className="eyebrow mb-3 text-fg-subtle">Opens in</p>
+          <Countdown target={a.startTime} label="Opens in" onComplete={handleStartReached} />
+          <p className="mt-3 text-xs text-fg-subtle">{formatDateTime(a.startTime)}</p>
+        </div>
+      )}
+      {a.status === 'ended' && (
+        <div className="space-y-1">
+          {a.winner ? (
+            <>
+              <p className="eyebrow text-fg-subtle">{isWinner ? 'Congratulations' : 'Sold to'}</p>
+              <p className="font-display text-3xl">{isWinner ? 'You won this piece!' : a.winner.name}</p>
+            </>
+          ) : (
+            <p className="font-display text-3xl">Ended without bids</p>
+          )}
+          <p className="text-sm text-fg-subtle">Closed {formatDateTime(a.endedAt ?? a.endTime)}</p>
+        </div>
+      )}
+      {a.status === 'cancelled' && <p className="font-display text-2xl">This auction was cancelled before it opened.</p>}
+
+      <div className="border-t border-line pt-6">
+        <p className="eyebrow text-fg-subtle">{priceLabel}</p>
+        <RollingPrice
+          value={hasBids ? a.currentPrice : a.startingPrice}
+          flashKey={flash}
+          className="text-4xl text-accent sm:text-5xl"
+        />
+        {a.status === 'live' && activeBidder && (
+          <p role="status" className="mt-2 flex items-center gap-2 text-sm text-fg-muted motion-safe:animate-fade-in">
+            <span aria-hidden="true" className="flex gap-1">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse"
+                  style={{ animationDelay: `${i * 160}ms` }}
+                />
+              ))}
+            </span>
+            Someone is placing a bid…
+          </p>
+        )}
+        <p className="mt-1 text-sm text-fg-muted">
+          {a.bidCount} {a.bidCount === 1 ? 'bid' : 'bids'}
+          {hasBids && OPEN.includes(a.status) && (isLeader ? ' · You are leading' : ` · Leading: ${a.highestBidder?.name}`)}
+        </p>
+      </div>
+
+      {isLeader && a.status === 'live' && (
+        <Alert tone="success">You're the highest bidder. We'll show it here if anyone outbids you.</Alert>
+      )}
+      {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+      {bidArea}
+    </Card>
+  );
+
+  if (inSaleroom) {
+    return (
+      <Saleroom auction={a} liveBids={liveBids} myBidderId={myBidderId} viewers={viewers} onExit={closeSaleroom}>
+        {bidPanel}
+      </Saleroom>
+    );
+  }
+
   return (
     <div className="space-y-16">
       <AmbientGlow image={artwork.coverImage ?? image} />
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
         <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <FramedArtwork3D image={image} alt={artwork.title ?? ''} />
-          <Link to={paths.artwork(artwork.id)} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
-            View artwork details →
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link to={paths.artwork(artwork.id)} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
+              View artwork details →
+            </Link>
+            <Button variant="secondary" size="sm" onClick={openSaleroom}>
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5" />
+              </svg>
+              Enter the 3D saleroom
+            </Button>
+          </div>
         </figure>
 
         <div className="space-y-6">
@@ -371,78 +478,14 @@ export default function AuctionRoomPage() {
             {a.profile && (
               <Link to={paths.artist(a.profile.slug)} className="group inline-flex items-center gap-3">
                 <Avatar name={a.profile.displayName} src={a.profile.avatarUrl} size="md" />
-                <span className="text-sm text-fg-muted transition-colors group-hover:text-accent">by {a.profile.displayName}</span>
+                <span className="text-sm text-fg-muted transition-colors group-hover:text-accent">
+                  by {a.profile.displayName}
+                </span>
               </Link>
             )}
           </header>
 
-          <div ref={bidPanelRef}>
-            <Card className={a.status === 'live' ? 'space-y-6 p-6 ring-1 ring-live/30' : 'space-y-6 p-6'}>
-              {a.status === 'live' && (
-                <div>
-                  <p className="eyebrow mb-3 text-fg-subtle">Ends in</p>
-                  <Countdown target={a.endTime} label="Ends in" onComplete={handleEndReached} />
-                  <AuctionFuse start={a.startTime} end={a.endTime} />
-                </div>
-              )}
-              {a.status === 'scheduled' && (
-                <div>
-                  <p className="eyebrow mb-3 text-fg-subtle">Opens in</p>
-                  <Countdown target={a.startTime} label="Opens in" onComplete={handleStartReached} />
-                  <p className="mt-3 text-xs text-fg-subtle">{formatDateTime(a.startTime)}</p>
-                </div>
-              )}
-              {a.status === 'ended' && (
-                <div className="space-y-1">
-                  {a.winner ? (
-                    <>
-                      <p className="eyebrow text-fg-subtle">{isWinner ? 'Congratulations' : 'Sold to'}</p>
-                      <p className="font-display text-3xl">{isWinner ? 'You won this piece!' : a.winner.name}</p>
-                    </>
-                  ) : (
-                    <p className="font-display text-3xl">Ended without bids</p>
-                  )}
-                  <p className="text-sm text-fg-subtle">Closed {formatDateTime(a.endedAt ?? a.endTime)}</p>
-                </div>
-              )}
-              {a.status === 'cancelled' && (
-                <p className="font-display text-2xl">This auction was cancelled before it opened.</p>
-              )}
-
-              <div className="border-t border-line pt-6">
-                <p className="eyebrow text-fg-subtle">{priceLabel}</p>
-                <RollingPrice
-                  value={hasBids ? a.currentPrice : a.startingPrice}
-                  flashKey={flash}
-                  className="text-4xl text-accent sm:text-5xl"
-                />
-                {a.status === 'live' && activeBidder && (
-                  <p role="status" className="mt-2 flex items-center gap-2 text-sm text-fg-muted motion-safe:animate-fade-in">
-                    <span aria-hidden="true" className="flex gap-1">
-                      {[0, 1, 2].map((i) => (
-                        <span
-                          key={i}
-                          className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse"
-                          style={{ animationDelay: `${i * 160}ms` }}
-                        />
-                      ))}
-                    </span>
-                    Someone is placing a bid…
-                  </p>
-                )}
-                <p className="mt-1 text-sm text-fg-muted">
-                  {a.bidCount} {a.bidCount === 1 ? 'bid' : 'bids'}
-                  {hasBids &&
-                    OPEN.includes(a.status) &&
-                    (isLeader ? ' · You are leading' : ` · Leading: ${a.highestBidder?.name}`)}
-                </p>
-              </div>
-
-              {isLeader && a.status === 'live' && <Alert tone="success">You're the highest bidder. We'll show it here if anyone outbids you.</Alert>}
-              {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
-              {bidArea}
-            </Card>
-          </div>
+          <div ref={bidPanelRef}>{bidPanel}</div>
 
           <BidFeed bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} />
 
