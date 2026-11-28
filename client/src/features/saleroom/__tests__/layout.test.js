@@ -27,6 +27,7 @@ describe('saleroom layout', () => {
 
   it('formats the countdown for the big screen', () => {
     expect(formatClock(2 * 3600_000 + 61_000)).toBe('02:01:01');
+    expect(formatClock(39 * 3600_000 + 20 * 60_000 + 22_000)).toBe('1d 15:20');
     expect(formatClock(247_000)).toBe('4:07');
     expect(formatClock(-5)).toBe('0:00');
   });

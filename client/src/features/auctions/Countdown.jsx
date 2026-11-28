@@ -16,7 +16,7 @@ function Segment({ value, label }) {
   const text = pad(value);
   return (
     <div className="flex flex-col items-center">
-      <span className="font-sans text-4xl font-semibold leading-none tabular-nums sm:text-5xl" aria-hidden="true">
+      <span className="whitespace-nowrap font-sans text-4xl font-semibold leading-none tabular-nums sm:text-5xl" aria-hidden="true">
         {text.split('').map((digit, i) => (
           // key changes only when this digit changes → only that digit animates
           <span key={`${i}-${digit}`} className="inline-block motion-safe:animate-tick-in">

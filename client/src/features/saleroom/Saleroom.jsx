@@ -96,7 +96,7 @@ export function Saleroom({ auction, liveBids, myBidderId, viewers, onExit, child
     const wide = window.matchMedia('(min-width: 1024px)');
     const apply = () => {
       const sheet = panel.getBoundingClientRect();
-      scene.setInsetRight(wide.matches && panelOpen ? 424 : 0);
+      scene.setInsetRight(wide.matches && panelOpen ? 464 : 0);
       scene.setInsetBottom(!wide.matches ? Math.max(0, window.innerHeight - sheet.top) : 0);
     };
     apply();
@@ -198,7 +198,7 @@ export function Saleroom({ auction, liveBids, myBidderId, viewers, onExit, child
         className={cn(
           'absolute z-30 flex flex-col transition-transform duration-500 ease-gallery',
           'inset-x-0 bottom-0 max-h-[50dvh] rounded-t-3xl border-t border-line bg-canvas/88 backdrop-blur-md',
-          'lg:inset-x-auto lg:bottom-6 lg:right-6 lg:top-24 lg:max-h-none lg:w-[400px] lg:rounded-3xl lg:border',
+          'lg:inset-x-auto lg:bottom-6 lg:right-6 lg:top-24 lg:max-h-none lg:w-[440px] lg:rounded-3xl lg:border',
           !panelOpen && 'translate-y-[calc(100%-3.25rem)] lg:translate-x-[calc(100%+1.5rem)] lg:translate-y-0'
         )}
       >

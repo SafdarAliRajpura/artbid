@@ -11,6 +11,16 @@ const MAX_PADDLES = 6;
 
 const formatINR = (n) => `₹${Number(n ?? 0).toLocaleString('en-IN')}`;
 
+/** Set a font, shrinking it until the text fits in maxWidth. */
+function fitFont(ctx, text, maxWidth, px, template) {
+  let size = px;
+  ctx.font = template(size);
+  while (size > 24 && ctx.measureText(text).width > maxWidth) {
+    size -= 4;
+    ctx.font = template(size);
+  }
+}
+
 function canvasTexture(width, height, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -451,8 +461,8 @@ export class SaleroomScene {
     ctx.font = '600 40px Inter, system-ui, sans-serif';
     ctx.fillText('NOW ON THE BLOCK', 90, 150);
     ctx.fillStyle = ivory;
-    ctx.font = '600 96px "Cormorant Garamond", Georgia, serif';
-    const title = (s.title ?? '').length > 18 ? `${s.title.slice(0, 17)}…` : (s.title ?? '');
+    const title = (s.title ?? '').length > 24 ? `${s.title.slice(0, 23)}…` : (s.title ?? '');
+    fitFont(ctx, title, W * 0.34, 96, (px) => `600 ${px}px "Cormorant Garamond", Georgia, serif`);
     ctx.fillText(title, 86, 262);
     ctx.fillStyle = muted;
     ctx.font = '400 44px Inter, system-ui, sans-serif';
@@ -475,10 +485,10 @@ export class SaleroomScene {
         : s.bidCount > 0
           ? 'CURRENT BID'
           : 'STARTING AT';
-    ctx.fillText(priceLabel, W * 0.6, 170);
+    ctx.fillText(priceLabel, W * 0.575, 170);
     ctx.fillStyle = flashing ? '#fff3d6' : gold;
-    ctx.font = '600 170px Inter, system-ui, sans-serif';
-    ctx.fillText(formatINR(price), W * 0.6, 340);
+    fitFont(ctx, formatINR(price), W * 0.3, 170, (px) => `600 ${px}px Inter, system-ui, sans-serif`);
+    ctx.fillText(formatINR(price), W * 0.575, 340);
 
     // right: the clock / result
     ctx.textAlign = 'right';
@@ -487,7 +497,7 @@ export class SaleroomScene {
     ctx.fillText(view.label, W - 90, 170);
     if (view.clock) {
       ctx.fillStyle = view.urgent ? '#f06a6e' : ivory;
-      ctx.font = '600 120px Inter, system-ui, sans-serif';
+      fitFont(ctx, view.clock, W * 0.2, 120, (px) => `600 ${px}px Inter, system-ui, sans-serif`);
       ctx.fillText(view.clock, W - 90, 320);
     } else if (s.status === 'ended' && s.bidCount > 0) {
       ctx.fillStyle = gold;

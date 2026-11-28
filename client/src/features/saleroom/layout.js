@@ -37,9 +37,12 @@ export function paddleNumber(name) {
   return (match ? match[1] : String(name).slice(0, 4)).toUpperCase();
 }
 
-/** "02:01:55" for long countdowns, "4:07" under an hour, "0:00" when done. */
+/** "1d 15:20" for a day or more, "02:01:55" for hours, "4:07" under an hour, "0:00" when done. */
 export function formatClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
+  const days = Math.floor(total / 86400);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  if (days > 0) return `${days}d ${pad2(Math.floor((total % 86400) / 3600))}:${pad2(Math.floor((total % 3600) / 60))}`;
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
