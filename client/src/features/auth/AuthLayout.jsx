@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { requestDoors } from '@/features/transitions/doors';
 import { cn } from '@/lib/cn';
@@ -22,9 +22,9 @@ function BackLink() {
 
 /**
  * Shared layout for /login and /register: art on the left and the form on a quiet panel on the
- * right. Sign in shows a still painting (generative oil marbling, rendered in code, drifting slowly);
- * sign up shows a scene animated in code: a collector studying a painting, or an artist painting
- * one, crossfading as you switch roles. A successful sign in / sign up walks in through the gallery doors.
+ * right. Every picture is a scene animated in code: sign in is an evening sale (a collector waiting
+ * with their paddle); sign up is a collector studying a painting, or an artist painting one,
+ * crossfading as you switch roles. A successful sign in / sign up walks in through the gallery doors.
  */
 export function AuthLayout({ onSuccessTarget }) {
   const { pathname } = useLocation();
@@ -54,10 +54,21 @@ export function AuthLayout({ onSuccessTarget }) {
           data-theme="night"
           className="relative isolate h-56 overflow-hidden bg-[#0b0b0d] text-fg sm:h-72 md:h-auto md:min-h-[40rem]"
         >
-          {mounted.map((key) =>
-            PLATES[key].scene ? (
+          {mounted.map((key) => (
+            <Fragment key={key}>
+              {PLATES[key].poster && (
+                <img
+                  src={PLATES[key].poster}
+                  alt=""
+                  aria-hidden="true"
+                  fetchPriority="high"
+                  className={cn(
+                    'absolute inset-0 -z-10 size-full object-cover object-[58%_38%] transition-opacity duration-[1400ms] ease-out',
+                    key === current ? 'opacity-100' : 'opacity-0'
+                  )}
+                />
+              )}
               <SceneCanvas
-                key={key}
                 scene={PLATES[key].scene}
                 src={PLATES[key].src}
                 active={key === current}
@@ -66,22 +77,8 @@ export function AuthLayout({ onSuccessTarget }) {
                   key === current ? 'opacity-100' : 'opacity-0!'
                 )}
               />
-            ) : (
-              <img
-                key={key}
-                src={PLATES[key].src}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                fetchPriority={key === current ? 'high' : 'low'}
-                className={cn(
-                  'absolute inset-0 -z-10 size-full object-cover transition-opacity duration-[1400ms] ease-out',
-                  'motion-safe:animate-[auth-drift_32s_ease-in-out_infinite_alternate]',
-                  key === current ? 'opacity-100' : 'opacity-0'
-                )}
-              />
-            )
-          )}
+            </Fragment>
+          ))}
           {/* a soft shade at the foot so the label stays legible on the bright passages */}
           <div
             aria-hidden="true"

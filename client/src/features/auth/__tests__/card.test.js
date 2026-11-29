@@ -13,6 +13,9 @@ describe('auth page side', () => {
     expect(plateFor('back', 'artist')).toBe('artist');
     expect(plateFor('back', 'bidder')).toBe('collector');
     expect(plateFor('back', null)).toBe('collector');
-    for (const key of ['signin', 'collector', 'artist']) expect(PLATES[key].src).toMatch(/^\/auth\/.+\.webp$/);
+    for (const key of ['signin', 'collector', 'artist']) {
+      expect(PLATES[key].src).toMatch(/^\/auth\/.+\.webp$/);
+      expect(['room', 'viewer', 'painter']).toContain(PLATES[key].scene);
+    }
   });
 });

@@ -2,15 +2,18 @@
 export const sideFor = (pathname = '') => (pathname.startsWith('/register') ? 'back' : 'front');
 
 /**
- * What sits beside the form. Sign in: a still painting (generative oil marbling, rendered in code).
- * Sign up: an animated scene drawn in code (./scenes) that uses the same kind of painting.
+ * What sits beside the form: a scene animated in code (./scenes). Sign in brings a picture of an
+ * evening sale to life (`poster` shows it instantly while the scene loads); sign up draws a
+ * collector or a painter around a generative oil-marbling painting.
  */
 export const PLATES = {
   signin: {
-    src: '/auth/signin.webp',
+    src: '/auth/signin-room.webp',
+    poster: '/auth/signin-room.webp',
+    scene: 'room',
     number: 'Plate I',
-    title: 'Molten Gold',
-    medium: 'Generative oil marbling, rendered in code',
+    title: 'The Evening Sale',
+    medium: 'Paddle 27 waits for the lot. Animated in code',
   },
   collector: {
     src: '/auth/collector.webp',

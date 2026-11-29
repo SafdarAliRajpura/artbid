@@ -6,6 +6,7 @@ import { coverTransform } from './scenes/stage';
 const SCENES = {
   viewer: () => import('./scenes/viewer').then((m) => m.createViewer),
   painter: () => import('./scenes/painter').then((m) => m.createPainter),
+  room: () => import('./scenes/room').then((m) => m.createRoom),
 };
 
 /**
