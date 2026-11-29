@@ -1,15 +1,15 @@
 /**
- * The form column of the sign-in / sign-up pages. The 3D membership card beside it lives in the
- * shared layout (features/auth/AuthLayout.jsx), so it stays on screen and flips between the pages.
+ * The text and form inside the gilded panel on the sign-in / sign-up pages. The living painting
+ * behind it and the Sign in | Create account switch live in features/auth/AuthLayout.jsx.
  */
 export function AuthShell({ eyebrow, title, description, children, footer }) {
   return (
-    <div className="mx-auto w-full max-w-md py-2 motion-safe:animate-fade-up lg:py-10">
+    <div className="motion-safe:animate-fade-up">
       <p className="eyebrow text-accent">{eyebrow}</p>
-      <h1 className="mt-4 text-display-md">{title}</h1>
-      {description && <p className="mt-3 text-fg-muted">{description}</p>}
-      <div className="mt-8">{children}</div>
-      {footer && <div className="mt-8 border-t border-line pt-6 text-sm text-fg-muted">{footer}</div>}
+      <h1 className="mt-3 font-display text-4xl font-semibold leading-tight">{title}</h1>
+      {description && <p className="mt-2 text-sm text-fg-muted">{description}</p>}
+      <div className="mt-6">{children}</div>
+      {footer && <div className="mt-6 border-t border-line pt-5 text-sm text-fg-muted">{footer}</div>}
     </div>
   );
 }

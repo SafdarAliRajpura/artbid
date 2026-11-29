@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { validateLogin } from '@/lib/validation';
 import { Alert, Button, Input } from '@/components/ui';
 import { AuthShell } from './AuthShell';
-import { useAuthCard } from '@/features/auth/AuthLayout';
+import { useAuthPaint } from '@/features/auth/AuthLayout';
 
 const DEMO_ACCOUNTS = [
   { label: 'Artist · Meera', email: 'meera@artbid.test' },
@@ -16,16 +15,12 @@ const DEMO_PASSWORD = 'Password@123';
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const location = useLocation();
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  // the member card shows the email as it's typed
-  const showOnCard = useAuthCard();
-  useEffect(() => showOnCard({ email: form.email.trim(), strength: 0 }), [showOnCard, form.email]);
+  const paint = useAuthPaint(); // mistakes splash vermilion across the painting
 
   const update = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -39,6 +34,7 @@ export default function LoginPage() {
     const clientErrors = validateLogin(form);
     if (Object.keys(clientErrors).length) {
       setErrors(clientErrors);
+      paint.error();
       return;
     }
 
@@ -51,6 +47,7 @@ export default function LoginPage() {
       setErrors(fieldErrors);
       if (!Object.keys(fieldErrors).length) setFormError(err.message);
       setSubmitting(false);
+      paint.error();
     }
   }
 
@@ -59,14 +56,6 @@ export default function LoginPage() {
       eyebrow="Welcome back"
       title="Sign in to ArtBid"
       description="Pick up where you left off: your bids, your studio, your wins."
-      footer={
-        <>
-          New to ArtBid?{' '}
-          <Link to={paths.register} state={location.state} className="text-accent underline-offset-4 hover:underline">
-            Create an account
-          </Link>
-        </>
-      }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {formError && <Alert>{formError}</Alert>}

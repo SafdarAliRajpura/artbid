@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
 import { ROLES } from '@/lib/roles';
@@ -7,8 +7,7 @@ import { toFieldErrors } from '@/lib/errors';
 import { validateRegister } from '@/lib/validation';
 import { Alert, Button, Input } from '@/components/ui';
 import { AuthShell } from './AuthShell';
-import { useAuthCard } from '@/features/auth/AuthLayout';
-import { passwordStrength } from '@/features/auth/card';
+import { useAuthPaint } from '@/features/auth/AuthLayout';
 
 const ROLE_OPTIONS = [
   {
@@ -25,7 +24,6 @@ const ROLE_OPTIONS = [
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  const location = useLocation();
   const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState({
@@ -39,18 +37,7 @@ export default function RegisterPage() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // the new membership card "prints" as you type; its gold edge glows with password strength
-  const showOnCard = useAuthCard();
-  useEffect(
-    () =>
-      showOnCard({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        role: form.role === ROLES.ARTIST ? 'artist' : 'bidder',
-        strength: passwordStrength(form.password),
-      }),
-    [showOnCard, form.name, form.email, form.role, form.password]
-  );
+  const paint = useAuthPaint(); // mistakes splash vermilion across the painting
 
   const update = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -64,6 +51,7 @@ export default function RegisterPage() {
     const clientErrors = validateRegister(form);
     if (Object.keys(clientErrors).length) {
       setErrors(clientErrors);
+      paint.error();
       return;
     }
 
@@ -80,6 +68,7 @@ export default function RegisterPage() {
       setErrors(fieldErrors);
       if (!Object.keys(fieldErrors).length) setFormError(err.message);
       setSubmitting(false);
+      paint.error();
     }
   }
 
@@ -88,14 +77,6 @@ export default function RegisterPage() {
       eyebrow="Join ArtBid"
       title="Create your account"
       description="One account, whether you're here to collect or to create."
-      footer={
-        <>
-          Already have an account?{' '}
-          <Link to={paths.login} state={location.state} className="text-accent underline-offset-4 hover:underline">
-            Sign in
-          </Link>
-        </>
-      }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {formError && <Alert>{formError}</Alert>}

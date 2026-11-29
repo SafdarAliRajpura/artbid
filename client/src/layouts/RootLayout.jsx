@@ -44,7 +44,7 @@ const FOOTER_COLUMNS = [
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface-sunken/40">
+    <footer className="relative z-10 border-t border-line bg-[color-mix(in_oklab,var(--surface-sunken)_40%,var(--canvas))]">
       <div className="page-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
           <Link to={paths.home} aria-label="ArtBid home" className="group inline-flex">
