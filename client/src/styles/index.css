@@ -425,6 +425,12 @@
   .frame-trace { stroke-dasharray: none; animation: none !important; opacity: 0.8; }
 }
 
+/* Sign-in painting: a slow Ken Burns drift, like a camera breathing */
+@keyframes auth-drift {
+  from { transform: scale(1.04) translate3d(-1%, -0.5%, 0); }
+  to   { transform: scale(1.14) translate3d(1.5%, 1%, 0); }
+}
+
 /* Winner reveal: the prize swings up out of the dark, light rays turn slowly behind it */
 @keyframes win-reveal {
   0%   { opacity: 0; transform: perspective(1200px) translate3d(0, 80px, -500px) rotateX(65deg); }

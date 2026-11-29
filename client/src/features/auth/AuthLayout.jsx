@@ -1,212 +1,112 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { requestDoors } from '@/features/transitions/doors';
-import { LogoMark } from '@/components/brand/Logo';
-import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
-import { sideFor } from './card';
+import { PLATES, plateFor, sideFor } from './card';
+import { SceneCanvas } from './SceneCanvas';
 
-const PaintContext = createContext(null);
-const noop = () => {};
-
-/** Pages call `useAuthPaint().error()` when something goes wrong: the paint splashes vermilion. */
-export function useAuthPaint() {
-  return useContext(PaintContext) ?? { error: noop };
-}
-
-/** A painted gradient for devices without WebGL (same palette, no motion). */
-function PaintedFallback() {
-  return (
-    <div
-      aria-hidden="true"
-      className="absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(40% 50% at 18% 28%, rgb(201 162 77 / 0.55), transparent 70%),' +
-          'radial-gradient(35% 45% at 82% 70%, rgb(180 67 46 / 0.45), transparent 70%),' +
-          'radial-gradient(30% 35% at 70% 18%, rgb(243 238 227 / 0.25), transparent 70%),' +
-          'radial-gradient(45% 40% at 30% 85%, rgb(140 107 46 / 0.4), transparent 70%), #0b0b0d',
-      }}
-    />
-  );
-}
-
-/** The living painting behind the whole page. */
-function PaintBackdrop({ api }) {
-  const { pathname } = useLocation();
-  const reducedMotion = usePrefersReducedMotion();
-  const ref = useRef(null);
-  const [mode, setMode] = useState('loading'); // loading | ready | fallback
-
-  useEffect(() => {
-    let cancelled = false;
-    import('./PaintScene')
-      .then(({ PaintScene, webglAvailable }) => {
-        if (cancelled || !ref.current) return;
-        if (!webglAvailable()) {
-          setMode('fallback');
-          return;
-        }
-        api.attach(
-          new PaintScene(ref.current, {
-            side: sideFor(window.location.pathname),
-            reducedMotion,
-            onReady: () => !cancelled && setMode('ready'),
-          })
-        );
-      })
-      .catch(() => !cancelled && setMode('fallback'));
-    return () => {
-      cancelled = true;
-      api.detach()?.dispose();
-    };
-    // built once; the side is pushed below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reducedMotion]);
-
-  // switching between sign in and sign up swirls the paint into the other palette
-  useEffect(() => api.setSide(sideFor(pathname)), [api, pathname]);
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-canvas">
-      {mode === 'fallback' ? (
-        <PaintedFallback />
-      ) : (
-        <div
-          ref={ref}
-          className={cn('absolute inset-0 transition-opacity duration-1000', mode === 'ready' ? 'opacity-100' : 'opacity-0')}
-        />
-      )}
-    </div>
-  );
-}
-
-/** Sign in | Create account, as one control at the top of the panel. */
-function AuthSwitch() {
+/** "← Back": wherever you came from, or the homepage if you landed here directly. */
+function BackLink() {
+  const navigate = useNavigate();
   const location = useLocation();
-  const side = sideFor(location.pathname);
-  const tabs = [
-    { side: 'front', to: paths.login, label: 'Sign in' },
-    { side: 'back', to: paths.register, label: 'Create account' },
-  ];
   return (
-    <nav aria-label="Account" className="grid grid-cols-2 gap-1 rounded-full border border-line-strong bg-canvas/60 p-1 text-sm">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.side}
-          to={tab.to}
-          state={location.state}
-          replace
-          aria-current={side === tab.side ? 'page' : undefined}
-          className={cn(
-            'rounded-full px-4 py-2 text-center transition-colors duration-300',
-            side === tab.side ? 'bg-accent font-medium text-accent-fg' : 'text-fg-muted hover:text-fg'
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
-    </nav>
+    <button
+      type="button"
+      onClick={() => (location.key !== 'default' ? navigate(-1) : navigate('/'))}
+      className="inline-flex items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+    >
+      <span aria-hidden="true">←</span> Back
+    </button>
   );
 }
 
 /**
- * Shared layout for /login and /register: a living oil painting fills the screen and the form
- * floats on a gilded panel in the middle. The cursor stirs the paint, keystrokes add strokes,
- * mistakes splash vermilion, and a successful sign in / sign up spirals the paint into the logo
- * before the gallery doors open.
+ * Shared layout for /login and /register: art on the left and the form on a quiet panel on the
+ * right. Sign in shows a still painting (generative oil marbling, rendered in code, drifting slowly);
+ * sign up shows a scene animated in code: a collector studying a painting, or an artist painting
+ * one, crossfading as you switch roles. A successful sign in / sign up walks in through the gallery doors.
  */
 export function AuthLayout({ onSuccessTarget }) {
-  const sceneRef = useRef(null);
-  const side = useRef(null);
-  // while the logo forms in the paint, the panel steps aside so it can be seen
-  const celebrating = Boolean(onSuccessTarget);
+  const { pathname } = useLocation();
+  const side = sideFor(pathname);
+  const [role, setRole] = useState(null); // reported by the register form
+  const current = plateFor(side, role);
 
-  const api = useMemo(
-    () => ({
-      attach(scene) {
-        sceneRef.current = scene;
-        if (side.current) scene.setSide(side.current);
-      },
-      detach() {
-        const scene = sceneRef.current;
-        sceneRef.current = null;
-        return scene;
-      },
-      setSide(s) {
-        side.current = s;
-        sceneRef.current?.setSide(s);
-      },
-      stroke(kind) {
-        sceneRef.current?.stroke(kind);
-      },
-      error() {
-        sceneRef.current?.stroke('error');
-      },
-      celebrate() {
-        const scene = sceneRef.current;
-        if (!scene) return Promise.resolve();
-        // never hold anyone back for long, whatever happens to the animation
-        return Promise.race([scene.celebrate(), new Promise((r) => setTimeout(r, 2500))]);
-      },
-    }),
-    []
-  );
+  // keep each painting mounted once it's been shown, so switching crossfades instead of popping
+  const [mounted, setMounted] = useState([current]);
+  if (!mounted.includes(current)) setMounted([...mounted, current]);
 
-  // every keystroke in the form adds a stroke to the painting (passwords in dark ink)
-  const onInput = useCallback(
-    (event) => {
-      const t = event.target;
-      if (t?.tagName !== 'INPUT' || t.type === 'radio' || t.type === 'checkbox') return;
-      api.stroke(t.getAttribute('autocomplete')?.includes('password') || t.type === 'password' ? 'secret' : 'text');
-    },
-    [api]
-  );
-
-  return (
-    <PaintContext.Provider value={api}>
-      <PaintBackdrop api={api} />
-      <div className="relative z-10 grid min-h-[calc(100dvh-9rem)] place-items-center py-6 sm:py-10">
-        <div
-          className={cn(
-            'w-full max-w-[29rem] transition-[opacity,transform,filter] duration-700 ease-gallery',
-            celebrating && 'pointer-events-none translate-y-6 scale-95 opacity-0 blur-sm'
-          )}
-        >
-          <div
-            onInput={onInput}
-            className="relative rounded-[28px] border border-accent/40 bg-canvas/75 p-6 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.75)] backdrop-blur-xl sm:p-8"
-          >
-            {/* an inner hairline, like the fillet of a gilded frame */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-[6px] rounded-[22px] border border-accent/15" />
-            <div className="relative space-y-6">
-              <div className="flex items-center justify-between gap-4">
-                <LogoMark className="w-9 text-fg" />
-                <div className="w-64 max-w-[75%]">
-                  <AuthSwitch />
-                </div>
-              </div>
-              <Outlet />
-            </div>
-          </div>
-          <p className="mt-5 hidden text-center text-xs text-fg-muted pointer-fine:block">
-            Move your cursor to stir the paint · every keystroke adds a stroke
-          </p>
-        </div>
-      </div>
-      {onSuccessTarget && <SuccessMoment api={api} target={onSuccessTarget} />}
-    </PaintContext.Provider>
-  );
-}
-
-/** Plays the success moment once (paint spirals into the logo), then walks in through the doors. */
-function SuccessMoment({ api, target }) {
+  // walk in through the doors once signed in
   const started = useRef(false);
   useEffect(() => {
-    if (started.current) return;
+    if (!onSuccessTarget || started.current) return;
     started.current = true;
-    api.celebrate().then(() => requestDoors(target));
-  }, [api, target]);
-  return null;
+    requestDoors(onSuccessTarget);
+  }, [onSuccessTarget]);
+
+  const plate = PLATES[current];
+
+  return (
+    <div className="grid min-h-[calc(100dvh-9rem)] place-items-center py-4 sm:py-8">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-line shadow-[0_40px_100px_-40px_rgb(0_0_0/0.8)] md:grid-cols-[1.05fr_1fr]">
+        {/* the painting */}
+        <div
+          data-theme="night"
+          className="relative isolate h-56 overflow-hidden bg-[#0b0b0d] text-fg sm:h-72 md:h-auto md:min-h-[40rem]"
+        >
+          {mounted.map((key) =>
+            PLATES[key].scene ? (
+              <SceneCanvas
+                key={key}
+                scene={PLATES[key].scene}
+                src={PLATES[key].src}
+                active={key === current}
+                className={cn(
+                  'absolute inset-0 -z-10 size-full transition-opacity duration-[1400ms] ease-out',
+                  key === current ? 'opacity-100' : 'opacity-0!'
+                )}
+              />
+            ) : (
+              <img
+                key={key}
+                src={PLATES[key].src}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                fetchPriority={key === current ? 'high' : 'low'}
+                className={cn(
+                  'absolute inset-0 -z-10 size-full object-cover transition-opacity duration-[1400ms] ease-out',
+                  'motion-safe:animate-[auth-drift_32s_ease-in-out_infinite_alternate]',
+                  key === current ? 'opacity-100' : 'opacity-0'
+                )}
+              />
+            )
+          )}
+          {/* a soft shade at the foot so the label stays legible on the bright passages */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_45%,rgb(11_11_13/0.55)_75%,rgb(11_11_13/0.9))]"
+          />
+
+          <div className="flex h-full flex-col justify-end p-6 sm:p-8">
+            {/* a museum label for the painting */}
+            <figure key={current} className="max-w-xs [text-shadow:0_1px_12px_rgb(0_0_0/0.6)] motion-safe:animate-fade-up">
+              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.22em] text-accent">{plate.number}</p>
+              <p className="mt-1.5 font-display text-2xl font-semibold italic leading-tight sm:text-3xl">{plate.title}</p>
+              <p className="mt-1 hidden text-xs text-fg-muted sm:block">{plate.medium}</p>
+            </figure>
+          </div>
+        </div>
+
+        {/* the form */}
+        <div className="flex flex-col bg-surface px-6 py-7 text-fg sm:px-10 sm:py-9">
+          <BackLink />
+          <div className="flex flex-1 flex-col justify-center py-6">
+            <Outlet context={{ setRole }} />
+          </div>
+          <p className="text-xs text-fg-subtle">Live auctions for original digital art.</p>
+        </div>
+      </div>
+    </div>
+  );
 }
