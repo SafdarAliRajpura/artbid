@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
@@ -7,6 +7,8 @@ import { toFieldErrors } from '@/lib/errors';
 import { validateRegister } from '@/lib/validation';
 import { Alert, Button, Input } from '@/components/ui';
 import { AuthShell } from './AuthShell';
+import { useAuthCard } from '@/features/auth/AuthLayout';
+import { passwordStrength } from '@/features/auth/card';
 
 const ROLE_OPTIONS = [
   {
@@ -36,6 +38,19 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // the new membership card "prints" as you type; its gold edge glows with password strength
+  const showOnCard = useAuthCard();
+  useEffect(
+    () =>
+      showOnCard({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        role: form.role === ROLES.ARTIST ? 'artist' : 'bidder',
+        strength: passwordStrength(form.password),
+      }),
+    [showOnCard, form.name, form.email, form.role, form.password]
+  );
 
   const update = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));

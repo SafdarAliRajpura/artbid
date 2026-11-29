@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
@@ -6,6 +6,7 @@ import { toFieldErrors } from '@/lib/errors';
 import { validateLogin } from '@/lib/validation';
 import { Alert, Button, Input } from '@/components/ui';
 import { AuthShell } from './AuthShell';
+import { useAuthCard } from '@/features/auth/AuthLayout';
 
 const DEMO_ACCOUNTS = [
   { label: 'Artist · Meera', email: 'meera@artbid.test' },
@@ -21,6 +22,10 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  // the member card shows the email as it's typed
+  const showOnCard = useAuthCard();
+  useEffect(() => showOnCard({ email: form.email.trim(), strength: 0 }), [showOnCard, form.email]);
 
   const update = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
