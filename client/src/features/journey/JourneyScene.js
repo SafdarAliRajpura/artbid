@@ -248,7 +248,7 @@ export class JourneyScene {
       ctx.fillStyle = '#d9473a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 132px Inter, system-ui, sans-serif';
+      ctx.font = '800 132px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText('SOLD', 256, 118);
     });
     this.stampMat = this.#track(
@@ -285,13 +285,13 @@ export class JourneyScene {
     ctx.textAlign = 'left';
     if (sold) {
       ctx.fillStyle = '#c9a24d';
-      ctx.font = '600 40px Inter, system-ui, sans-serif';
+      ctx.font = '600 40px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText('HAMMER PRICE', 56, 110);
       ctx.fillStyle = '#f3eee3';
-      ctx.font = '700 150px Inter, system-ui, sans-serif';
+      ctx.font = '700 150px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText(formatINR(price), 52, 270);
       ctx.fillStyle = '#c9a24d';
-      ctx.font = 'italic 600 64px "Cormorant Garamond", Georgia, serif';
+      ctx.font = 'italic 600 64px "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif';
       ctx.fillText('Sold — to you', 56, 360);
       this.tag.texture.needsUpdate = true;
       return;
@@ -300,17 +300,17 @@ export class JourneyScene {
     ctx.beginPath();
     ctx.arc(70, 96, 14, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = '700 40px Inter, system-ui, sans-serif';
+    ctx.font = '700 40px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText('LIVE', 98, 110);
     ctx.fillStyle = 'rgba(243,238,227,0.6)';
     ctx.textAlign = 'right';
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
+    ctx.font = '600 40px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText(`ENDS IN ${formatMinSec(clockMs)}`, W - 56, 110);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(243,238,227,0.6)';
     ctx.fillText('CURRENT BID', 56, 190);
     ctx.fillStyle = '#e3c27a';
-    ctx.font = '700 150px Inter, system-ui, sans-serif';
+    ctx.font = '700 150px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText(formatINR(price), 52, 340);
     this.tag.texture.needsUpdate = true;
   }
@@ -336,7 +336,7 @@ export class JourneyScene {
         ctx.fillStyle = '#121115';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `800 ${label.length > 2 ? 80 : 104}px Inter, system-ui, sans-serif`;
+        ctx.font = `800 ${label.length > 2 ? 80 : 104}px "Inter Variable", Inter, system-ui, sans-serif`;
         ctx.fillText(label, 128, 136);
       });
       const group = new THREE.Group();

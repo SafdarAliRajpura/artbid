@@ -4,20 +4,22 @@ import { ToastProvider } from '@/context/ToastContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { TitleManager, RouteAnnouncer } from '@/components/layout/RouteEffects';
 import { OfflineBanner } from '@/components/layout/OfflineBanner';
-import { useAuth } from '@/hooks/useAuth';
 import { hideBootLoader, markBootStage } from '@/lib/bootLoader';
+import { prefetchCommonPages } from '@/lib/idlePrefetch';
 import RootLayout from './RootLayout';
 
+/**
+ * The loader leaves as soon as the shell has painted. The session check doesn't hold the whole
+ * page back: the header shows a skeleton and protected pages show their own loader meanwhile.
+ */
 function BootLoaderDismiss() {
-  const { status } = useAuth();
-
-  useEffect(() => markBootStage('shell'), []);
-
   useEffect(() => {
-    if (status !== 'loading') {
-      hideBootLoader();
-    }
-  }, [status]);
+    markBootStage('shell');
+    // after the first paint of the shell, so the swap from loader to page is seamless
+    const frame = requestAnimationFrame(() => hideBootLoader());
+    prefetchCommonPages(); // after the page has loaded and the browser is idle
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return null;
 }

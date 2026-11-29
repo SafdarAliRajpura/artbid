@@ -14,11 +14,12 @@ export const serverNow = () => Date.now() + offsetMs;
  * corrected). The error of each estimate is up to ±RTT/2, so we keep the lowest-RTT sample
  * and ignore slow ones (e.g. a 30 s cold-start response would skew countdowns by ~15 s).
  */
-export function syncServerClock(serverTime, requestStartedAt) {
+export function syncServerClock(serverTime, requestStartedAt, requestEndedAt = Date.now()) {
   if (!serverTime) return;
   const now = Date.now();
-  const rtt = now - requestStartedAt;
-  const estimate = new Date(serverTime).getTime() + rtt / 2 - now;
+  // requestEndedAt is earlier than now for a response that was fetched ahead of time
+  const rtt = requestEndedAt - requestStartedAt;
+  const estimate = new Date(serverTime).getTime() + rtt / 2 - requestEndedAt;
   if (!Number.isFinite(estimate) || rtt < 0) return;
 
   const stale = !best || now - best.at > SAMPLE_MAX_AGE_MS;

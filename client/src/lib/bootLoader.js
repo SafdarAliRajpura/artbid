@@ -1,9 +1,10 @@
 const SESSION_KEY = 'artbid_boot_seen';
-const FIRST_VISIT_MIN_MS = 1100;
-const REPEAT_VISIT_MIN_MS = 350;
+// Just long enough that a fast load doesn't flash the loader; never a deliberate wait.
+const FIRST_VISIT_MIN_MS = 300;
+const REPEAT_VISIT_MIN_MS = 0;
 const SLOW_STATUS_MS = 3000;
 const SAFETY_CAP_MS = 8000;
-const REMOVE_FALLBACK_MS = 1200;
+const REMOVE_FALLBACK_MS = 700;
 
 let startedAt = Date.now();
 let slowTimer = null;

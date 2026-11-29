@@ -5,7 +5,8 @@ import { syncServerClock } from '@/lib/clock';
 async function timed(makeRequest) {
   const startedAt = Date.now();
   const response = await makeRequest();
-  syncServerClock(response.data.meta?.serverTime, startedAt);
+  const timing = response.prefetchTiming; // set when the response was fetched early by the boot loader
+  syncServerClock(response.data.meta?.serverTime, timing?.startedAt ?? startedAt, timing?.endedAt);
   return response;
 }
 

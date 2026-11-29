@@ -12,8 +12,8 @@ import { GallerySpotlight } from '@/features/gallery/GallerySpotlight';
 import { GalleryToolbar } from '@/features/gallery/GalleryToolbar';
 import { SalonPiece } from '@/features/gallery/SalonPiece';
 import { QuickView } from '@/features/gallery/QuickView';
+import { SPOTLIGHT_QUERIES, galleryListQuery } from '@/features/gallery/queries';
 
-const PAGE_SIZE = 12;
 
 /** A failed side request shouldn't break the page; aborted ones must still reject so useAsync ignores them. */
 const orNull = (request) =>
@@ -24,10 +24,10 @@ const orNull = (request) =>
 
 function loadSpotlight(signal) {
   return Promise.all([
-    orNull(auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: 1 }, signal)),
-    orNull(auctionsApi.list({ status: 'scheduled', sort: 'starting_soon', limit: 1 }, signal)),
-    orNull(artworksApi.list({ limit: 1 }, signal)),
-    orNull(artistsApi.list({ limit: 1 }, signal)),
+    orNull(auctionsApi.list(SPOTLIGHT_QUERIES.live, signal)),
+    orNull(auctionsApi.list(SPOTLIGHT_QUERIES.scheduled, signal)),
+    orNull(artworksApi.list(SPOTLIGHT_QUERIES.works, signal)),
+    orNull(artistsApi.list(SPOTLIGHT_QUERIES.artists, signal)),
   ]).then(([live, upcoming, works, artists]) => ({
     auction: live?.items[0] ?? upcoming?.items[0] ?? null,
     stats: {
@@ -70,17 +70,7 @@ export default function GalleryPage() {
 
   const list = usePagedList(
     (page, signal) =>
-      artworksApi.list(
-        {
-          page,
-          limit: PAGE_SIZE,
-          sort: values.sort,
-          q: values.q.trim() || undefined,
-          medium: values.medium || undefined,
-          status: values.status || undefined,
-        },
-        signal
-      ),
+      artworksApi.list(galleryListQuery({ page, sort: values.sort, q: values.q, medium: values.medium, status: values.status }), signal),
     [values.q, values.medium, values.status, values.sort],
     { cacheKey: 'gallery' }
   );

@@ -5,7 +5,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const API_TARGET = 'http://localhost:5000';
+// Local API by default; set API_PROXY_TARGET to proxy elsewhere (e.g. to compare builds against real data)
+const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:5000';
+const proxy = (extra = {}) => ({ target: API_TARGET, changeOrigin: true, secure: true, ...extra });
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -15,9 +17,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': API_TARGET,
-      '/uploads': API_TARGET,
-      '/socket.io': { target: API_TARGET, ws: true },
+      '/api': proxy(),
+      '/uploads': proxy(),
+      '/socket.io': proxy({ ws: true }),
     },
   },
   build: {

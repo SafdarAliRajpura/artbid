@@ -44,12 +44,12 @@ describe('bootLoader', () => {
     const loader = document.getElementById('boot-loader');
     const root = document.getElementById('root');
 
-    // Before 1100 ms first-visit minimum, loader stays visible
-    vi.advanceTimersByTime(1099);
+    // Before the 300 ms first-visit minimum, loader stays visible
+    vi.advanceTimersByTime(299);
     expect(loader.classList.contains('boot-done')).toBe(false);
     expect(root.hasAttribute('aria-busy')).toBe(true);
 
-    // At 1100 ms, exit begins
+    // At 300 ms, exit begins
     vi.advanceTimersByTime(1);
     expect(loader.classList.contains('boot-done')).toBe(true);
     expect(root.hasAttribute('aria-busy')).toBe(false);
@@ -57,12 +57,12 @@ describe('bootLoader', () => {
     // Calling again while dismissing does not re-trigger or throw
     expect(() => hideBootLoader()).not.toThrow();
 
-    // Removed from DOM after fallback timer (1200 ms)
-    vi.advanceTimersByTime(1200);
+    // Removed from DOM after fallback timer (700 ms)
+    vi.advanceTimersByTime(700);
     expect(document.getElementById('boot-loader')).toBeNull();
   });
 
-  it('uses shorter 350 ms minimum on subsequent visits in the same session', async () => {
+  it('leaves immediately on later visits in the same session', async () => {
     window.sessionStorage.setItem('artbid_boot_seen', '1');
     setupBootDom();
     const { startBootLoaderTimers, hideBootLoader } = await import('@/lib/bootLoader');
@@ -71,10 +71,6 @@ describe('bootLoader', () => {
     hideBootLoader();
 
     const loader = document.getElementById('boot-loader');
-    vi.advanceTimersByTime(349);
-    expect(loader.classList.contains('boot-done')).toBe(false);
-
-    vi.advanceTimersByTime(1);
     expect(loader.classList.contains('boot-done')).toBe(true);
     expect(document.getElementById('root').hasAttribute('aria-busy')).toBe(false);
   });
@@ -102,7 +98,7 @@ describe('bootLoader', () => {
     expect(loader.classList.contains('boot-done')).toBe(true);
     expect(root.hasAttribute('aria-busy')).toBe(false);
 
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(700);
     expect(document.getElementById('boot-loader')).toBeNull();
   });
 
@@ -118,7 +114,7 @@ describe('bootLoader', () => {
     expect(mark).toHaveBeenLastCalledWith('shell');
 
     hideBootLoader();
-    vi.advanceTimersByTime(1100);
+    vi.advanceTimersByTime(300);
     expect(mark).toHaveBeenLastCalledWith('done');
     delete window.__artbidBoot;
   });

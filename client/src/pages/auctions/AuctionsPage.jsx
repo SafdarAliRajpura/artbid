@@ -13,6 +13,7 @@ import { Countdown, CompactCountdown } from '@/features/auctions/Countdown';
 import { AuctionFuse } from '@/features/auctions/AuctionFuse';
 import { RollingPrice } from '@/features/auctions/RollingPrice';
 import { groupByOpeningDay, isClosingSoon, pushBid } from '@/features/auctions/floor';
+import { TAB_SORTS, auctionCountQuery, auctionListQuery } from '@/features/auctions/queries';
 import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 import { formatPrice } from '@/lib/format';
 import { artLinkProps } from '@/lib/viewTransition';
@@ -20,9 +21,9 @@ import { cn } from '@/lib/cn';
 import { paths } from '@/routes/paths';
 
 const TABS = [
-  { id: 'live', label: 'Live now', sort: 'ending_soon', empty: ['No live auctions right now', 'Check the Upcoming tab. New auctions open regularly.'] },
-  { id: 'scheduled', label: 'Upcoming', sort: 'starting_soon', empty: ['Nothing scheduled yet', 'Artists schedule new auctions all the time. Check back soon.'] },
-  { id: 'ended', label: 'Results', sort: 'recently_ended', empty: ['No finished auctions yet', 'Results will appear here once auctions close.'] },
+  { id: 'live', label: 'Live now', sort: TAB_SORTS.live, empty: ['No live auctions right now', 'Check the Upcoming tab. New auctions open regularly.'] },
+  { id: 'scheduled', label: 'Upcoming', sort: TAB_SORTS.scheduled, empty: ['Nothing scheduled yet', 'Artists schedule new auctions all the time. Check back soon.'] },
+  { id: 'ended', label: 'Results', sort: TAB_SORTS.ended, empty: ['No finished auctions yet', 'Results will appear here once auctions close.'] },
 ];
 
 /** Live / upcoming / ended totals for the stats strip and tab badges. */
@@ -30,7 +31,7 @@ function loadCounts(signal) {
   return Promise.all(
     TABS.map((t) =>
       auctionsApi
-        .list({ status: t.id, limit: 1, sort: t.sort }, signal)
+        .list(auctionCountQuery(t), signal)
         .then((res) => [t.id, { total: res.meta?.total ?? 0, first: res.items[0] ?? null }])
         .catch(() => [t.id, { total: 0, first: null }])
     )
@@ -186,7 +187,7 @@ export default function AuctionsPage() {
   const [bids, setBids] = useState([]);
 
   const list = usePagedList(
-    (page, signal) => auctionsApi.list({ status: tab.id, sort: tab.sort, page, limit: 12 }, signal),
+    (page, signal) => auctionsApi.list(auctionListQuery(tab, page), signal),
     [tab.id],
     { cacheKey: 'auctions' }
   );

@@ -1,9 +1,19 @@
 import axios from 'axios';
+import { prefetchAdapter, takePrefetched } from './prefetch';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
   timeout: 15_000,
+});
+
+// A GET that public/boot-loader.js already started is answered from that early response
+api.interceptors.request.use((config) => {
+  if ((config.method ?? 'get') === 'get' && !config.__retryCount) {
+    const early = takePrefetched(api.getUri(config));
+    if (early) config.adapter = prefetchAdapter(early, axios.getAdapter(api.defaults.adapter));
+  }
+  return config;
 });
 
 let unauthorizedHandler = null;
@@ -48,7 +58,7 @@ api.interceptors.response.use(
     const retryable = transient && (config.method ?? 'get') === 'get' && config.retry !== false;
     if (retryable && attempt < GET_RETRY_DELAYS_MS.length && !config.signal?.aborted) {
       await sleep(GET_RETRY_DELAYS_MS[attempt], config.signal);
-      return api({ ...config, __retryCount: attempt + 1 });
+      return api({ ...config, adapter: api.defaults.adapter, __retryCount: attempt + 1 });
     }
 
     if (status === 401 && unauthorizedHandler && !AUTH_ENDPOINTS.some((p) => url.startsWith(p))) {

@@ -26,11 +26,11 @@ function plaqueTexture(title, artist) {
   ctx.strokeRect(6, 6, 500, 132);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f3eee3';
-  ctx.font = '600 44px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '600 44px "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif';
   const shortTitle = title.length > 26 ? `${title.slice(0, 25)}…` : title;
   ctx.fillText(shortTitle, 256, 66);
   ctx.fillStyle = '#c9a24d';
-  ctx.font = '500 26px Inter, system-ui, sans-serif';
+  ctx.font = '500 26px "Inter Variable", Inter, system-ui, sans-serif';
   ctx.fillText(artist ?? '', 256, 108);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

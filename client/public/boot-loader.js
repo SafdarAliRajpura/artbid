@@ -1,3 +1,53 @@
+/* Early data: start each page's first API requests right now, about a second before the app code
+   has downloaded. src/lib/prefetch.js hands these responses to the app; a test keeps the URLs
+   identical to the ones the pages build (each feature’s queries.js). Anything that doesn't match is
+   simply ignored and requested normally. */
+(function () {
+  if (!window.fetch) return;
+  var API = '/api';
+  var ROUTES = {
+    '/': [
+      '/auctions?status=live&sort=ending_soon&limit=4',
+      '/auctions?status=scheduled&sort=starting_soon&limit=4',
+      '/auctions?status=ended&sort=recently_ended&limit=3',
+      '/artworks?sort=newest&limit=24',
+      '/artists?limit=12',
+    ],
+    '/artworks': [
+      '/auctions?status=live&sort=ending_soon&limit=1',
+      '/auctions?status=scheduled&sort=starting_soon&limit=1',
+      '/artworks?limit=1',
+      '/artists?limit=1',
+      '/artworks?page=1&limit=12&sort=newest',
+    ],
+    '/auctions': [
+      '/auctions?status=live&limit=1&sort=ending_soon',
+      '/auctions?status=scheduled&limit=1&sort=starting_soon',
+      '/auctions?status=ended&limit=1&sort=recently_ended',
+      '/auctions?status=live&sort=ending_soon&page=1&limit=12',
+    ],
+  };
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  // filters in the URL change the page's requests, so only the session check is worth starting then
+  var urls = ['/auth/me'].concat(location.search ? [] : ROUTES[path] || []);
+  var store = (window.__artbidPrefetch = {});
+  urls.forEach(function (u) {
+    var startedAt = Date.now();
+    store[API + u] = {
+      at: startedAt,
+      promise: fetch(API + u, { credentials: 'include', headers: { Accept: 'application/json' } })
+        .then(function (r) {
+          return r.json().then(function (body) {
+            return { status: r.status, body: body, startedAt: startedAt, endedAt: Date.now() };
+          });
+        })
+        .catch(function () {
+          return null;
+        }),
+    };
+  });
+})();
+
 /* Boot loader motion + honest progress. Progress moves on real milestones (html → fonts → app →
    shell → done) with a slow trickle in between that never passes the next milestone. */
 (function () {
@@ -46,7 +96,7 @@
     // Time-based easing, so slow or throttled devices still finish the line before the fade
     var dt = prev ? Math.min(now - prev, 250) : 16; prev = now;
     if (!finished && target < ceil) target += (ceil - target) * (1 - Math.exp(-dt / 4000)); // slow trickle
-    shown = reduce ? target : shown + (target - shown) * (1 - Math.exp(-dt / (finished ? 70 : 160)));
+    shown = reduce ? target : shown + (target - shown) * (1 - Math.exp(-dt / (finished ? 40 : 160)));
     if (finished && 1 - shown < 0.003) shown = 1;
     line.style.strokeDashoffset = (1 - shown).toFixed(4);
     L.style.setProperty('--bl-mat', shown > 0.3 ? 1 : 0);

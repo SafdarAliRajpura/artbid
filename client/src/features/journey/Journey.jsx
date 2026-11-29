@@ -95,9 +95,20 @@ export function Journey() {
       },
       { rootMargin: '600px 0px' }
     );
-    observer.observe(section);
+    // Wait until the page itself has loaded and the browser is idle, so the 3D library never
+    // competes with the page's own text, images and data.
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 300));
+    const cancelIdle = window.cancelIdleCallback ?? clearTimeout;
+    let idleId = 0;
+    const start = () => {
+      idleId = idle(() => !cancelled && observer.observe(section), { timeout: 2500 });
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
     return () => {
       cancelled = true;
+      window.removeEventListener('load', start);
+      cancelIdle(idleId);
       observer.disconnect();
       sceneRef.current?.dispose();
       sceneRef.current = null;

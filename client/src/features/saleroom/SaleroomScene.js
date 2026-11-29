@@ -346,7 +346,7 @@ export class SaleroomScene {
       ctx.fillRect(0, 0, 512, 160);
       ctx.fillStyle = '#1a140c';
       ctx.textAlign = 'center';
-      ctx.font = '600 76px "Cormorant Garamond", Georgia, serif';
+      ctx.font = '600 76px "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif';
       ctx.fillText('ArtBid', 256, 104);
     });
     const plaque = new THREE.Mesh(
@@ -458,14 +458,14 @@ export class SaleroomScene {
     // left: the lot
     ctx.textAlign = 'left';
     ctx.fillStyle = gold;
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
+    ctx.font = '600 40px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText('NOW ON THE BLOCK', 90, 150);
     ctx.fillStyle = ivory;
     const title = (s.title ?? '').length > 24 ? `${s.title.slice(0, 23)}…` : (s.title ?? '');
-    fitFont(ctx, title, W * 0.34, 96, (px) => `600 ${px}px "Cormorant Garamond", Georgia, serif`);
+    fitFont(ctx, title, W * 0.34, 96, (px) => `600 ${px}px "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif`);
     ctx.fillText(title, 86, 262);
     ctx.fillStyle = muted;
-    ctx.font = '400 44px Inter, system-ui, sans-serif';
+    ctx.font = '400 44px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText(s.artist ? `by ${s.artist}` : '', 90, 334);
     ctx.fillText(
       `${s.bidCount ?? 0} ${s.bidCount === 1 ? 'bid' : 'bids'}${s.leaderName && s.status !== 'ended' ? ` · ${s.leaderName} leads` : ''}`,
@@ -476,7 +476,7 @@ export class SaleroomScene {
     // centre: the price
     ctx.textAlign = 'center';
     ctx.fillStyle = muted;
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
+    ctx.font = '600 40px "Inter Variable", Inter, system-ui, sans-serif';
     const priceLabel =
       s.status === 'ended'
         ? s.bidCount > 0
@@ -487,24 +487,24 @@ export class SaleroomScene {
           : 'STARTING AT';
     ctx.fillText(priceLabel, W * 0.575, 170);
     ctx.fillStyle = flashing ? '#fff3d6' : gold;
-    fitFont(ctx, formatINR(price), W * 0.3, 170, (px) => `600 ${px}px Inter, system-ui, sans-serif`);
+    fitFont(ctx, formatINR(price), W * 0.3, 170, (px) => `600 ${px}px "Inter Variable", Inter, system-ui, sans-serif`);
     ctx.fillText(formatINR(price), W * 0.575, 340);
 
     // right: the clock / result
     ctx.textAlign = 'right';
     ctx.fillStyle = view.urgent ? '#f06a6e' : muted;
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
+    ctx.font = '600 40px "Inter Variable", Inter, system-ui, sans-serif';
     ctx.fillText(view.label, W - 90, 170);
     if (view.clock) {
       ctx.fillStyle = view.urgent ? '#f06a6e' : ivory;
-      fitFont(ctx, view.clock, W * 0.2, 120, (px) => `600 ${px}px Inter, system-ui, sans-serif`);
+      fitFont(ctx, view.clock, W * 0.2, 120, (px) => `600 ${px}px "Inter Variable", Inter, system-ui, sans-serif`);
       ctx.fillText(view.clock, W - 90, 320);
     } else if (s.status === 'ended' && s.bidCount > 0) {
       ctx.fillStyle = gold;
-      ctx.font = 'italic 600 110px "Cormorant Garamond", Georgia, serif';
+      ctx.font = 'italic 600 110px "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif';
       ctx.fillText('Sold', W - 90, 320);
       ctx.fillStyle = muted;
-      ctx.font = '400 40px Inter, system-ui, sans-serif';
+      ctx.font = '400 40px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText(s.winnerName ? `to ${s.winnerName}` : '', W - 90, 390);
     }
     this.screen.texture.needsUpdate = true;
@@ -641,7 +641,7 @@ export class SaleroomScene {
       ctx.fillStyle = '#121115';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${number.length > 3 ? 74 : 96}px Inter, system-ui, sans-serif`;
+      ctx.font = `700 ${number.length > 3 ? 74 : 96}px "Inter Variable", Inter, system-ui, sans-serif`;
       ctx.fillText(number, 128, 136);
     });
     const tag = canvasTexture(512, 128, (ctx) => {
@@ -655,7 +655,7 @@ export class SaleroomScene {
       ctx.fillStyle = mine ? '#fff3d6' : '#e3c27a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 64px Inter, system-ui, sans-serif';
+      ctx.font = '700 64px "Inter Variable", Inter, system-ui, sans-serif';
       ctx.fillText(mine ? `You · ${formatINR(amount)}` : formatINR(amount), 256, 68);
     });
 

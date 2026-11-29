@@ -15,7 +15,7 @@ import { GalleryWall } from '@/features/home/GalleryWall';
 import { HowItWorks } from '@/features/home/HowItWorks';
 import { Button, Card, EmptyState, Skeleton, Spinner } from '@/components/ui';
 
-const SHOWCASE_SIZE = 3;
+import { HOME_QUERIES, SHOWCASE_SIZE } from '@/features/home/queries';
 const FRESH_SIZE = 8;
 const WALL_SIZE = 12;
 
@@ -33,9 +33,9 @@ const itemsOrNull = (request) =>
 
 function loadAuctions(signal) {
   return Promise.all([
-    itemsOrNull(auctionsApi.list({ status: 'live', sort: 'ending_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
-    itemsOrNull(auctionsApi.list({ status: 'scheduled', sort: 'starting_soon', limit: SHOWCASE_SIZE + 1 }, signal)),
-    itemsOrNull(auctionsApi.list({ status: 'ended', sort: 'recently_ended', limit: SHOWCASE_SIZE }, signal)),
+    itemsOrNull(auctionsApi.list(HOME_QUERIES.live, signal)),
+    itemsOrNull(auctionsApi.list(HOME_QUERIES.scheduled, signal)),
+    itemsOrNull(auctionsApi.list(HOME_QUERIES.ended, signal)),
   ]).then(([live, upcoming, ended]) => ({
     live: live ?? [],
     upcoming: upcoming ?? [],
@@ -115,8 +115,8 @@ function SystemStatus() {
 export default function HomePage() {
   const auctions = useAsync(loadAuctions, []);
   // One artworks request feeds both "Fresh in the gallery" and the artist card thumbnails.
-  const artworks = useAsync((signal) => itemsOrNull(artworksApi.list({ sort: 'newest', limit: 24 }, signal)), []);
-  const artists = useAsync((signal) => itemsOrNull(artistsApi.list({ limit: 12 }, signal)), []);
+  const artworks = useAsync((signal) => itemsOrNull(artworksApi.list(HOME_QUERIES.artworks, signal)), []);
+  const artists = useAsync((signal) => itemsOrNull(artistsApi.list(HOME_QUERIES.artists, signal)), []);
 
   const { live = [], upcoming = [], ended = [] } = auctions.data ?? {};
   const allArtworks = artworks.data ?? [];
