@@ -373,6 +373,57 @@
   object-fit: contain;
 }
 
+/* Theme switch, "gallery lights" (lib/themeSwitch.js): to day, warm light blooms out of the
+   toggle, edged with a rim of gold; to night, the lit room shrinks back into it. */
+@property --switch-reveal {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes lights-on {
+  from { --switch-reveal: 0px; }
+  to   { --switch-reveal: var(--switch-r); }
+}
+@keyframes lights-off {
+  from { --switch-reveal: var(--switch-r); }
+  to   { --switch-reveal: 0px; }
+}
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+/* the thin gap between the lit room and the dark room glows gold */
+html[data-theme-switch]::view-transition-image-pair(root) {
+  background: #e0bd72;
+}
+/* the lit room: inside the circle of light */
+html[data-theme-switch='to-day']::view-transition-new(root),
+html[data-theme-switch='to-night']::view-transition-old(root) {
+  z-index: 2;
+  -webkit-mask-image: radial-gradient(circle at var(--switch-x) var(--switch-y), #000 calc(var(--switch-reveal) - 85px), transparent calc(var(--switch-reveal) - 30px));
+  mask-image: radial-gradient(circle at var(--switch-x) var(--switch-y), #000 calc(var(--switch-reveal) - 85px), transparent calc(var(--switch-reveal) - 30px));
+}
+/* the dark room: outside it */
+html[data-theme-switch='to-day']::view-transition-old(root),
+html[data-theme-switch='to-night']::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(circle at var(--switch-x) var(--switch-y), transparent calc(var(--switch-reveal) - 42px), #000 calc(var(--switch-reveal) + 10px));
+  mask-image: radial-gradient(circle at var(--switch-x) var(--switch-y), transparent calc(var(--switch-reveal) - 42px), #000 calc(var(--switch-reveal) + 10px));
+}
+html[data-theme-switch='to-day']::view-transition-old(root),
+html[data-theme-switch='to-day']::view-transition-new(root) {
+  animation: lights-on var(--switch-ms) cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+html[data-theme-switch='to-night']::view-transition-old(root),
+html[data-theme-switch='to-night']::view-transition-new(root) {
+  animation: lights-off var(--switch-ms) cubic-bezier(0.6, 0, 0.35, 1) both;
+}
+
+/* The sun / moon turns in as the theme changes */
+@keyframes icon-turn {
+  from { opacity: 0; transform: rotate(-110deg) scale(0.4); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* ==========================================================================
    6c. SCROLL CHOREOGRAPHY — sections rise into view as you scroll.
    Pure CSS scroll-driven animation; browsers without it just show the content.
