@@ -169,7 +169,7 @@ function Summary({ rows }) {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_100%_0%,rgb(201_162_77/0.14),transparent_70%)]"
       />
-      <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+      <dl data-reveal-stagger className="grid grid-cols-2 gap-6 sm:grid-cols-4">
         {[
           ['Leading', leading.length, 'text-success'],
           ['Outbid', outbid, outbid ? 'text-live' : 'text-fg'],
@@ -280,7 +280,7 @@ export default function MyBidsPage() {
         />
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul data-reveal-stagger className="space-y-3">
             {list.items.map((row) => (
               <BidRow key={row.id} row={row} />
             ))}

@@ -8,10 +8,12 @@ import { Avatar, Button, Skeleton } from '@/components/ui';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { RouteProgress } from '@/components/layout/RouteProgress';
 import { GalleryCursor } from '@/components/layout/GalleryCursor';
 import { Logo } from '@/components/brand/Logo';
 import { GalleryDoors } from '@/features/transitions/GalleryDoors';
 import { cn } from '@/lib/cn';
+import { startReveal } from '@/lib/reveal';
 
 const FOOTER_COLUMNS = [
   {
@@ -45,7 +47,7 @@ const FOOTER_COLUMNS = [
 function SiteFooter() {
   return (
     <footer className="relative z-10 border-t border-line bg-[color-mix(in_oklab,var(--surface-sunken)_40%,var(--canvas))]">
-      <div className="page-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div data-reveal-stagger className="page-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-xs">
           <Link to={paths.home} aria-label="ArtBid home" className="group inline-flex">
             <Logo markClassName="w-9" textClassName="text-[1.75rem]" />
@@ -90,13 +92,16 @@ function HeaderLogo() {
   );
 }
 
+// a gold underline sweeps in under the link you point at, and stays under the current page
 const desktopLink = ({ isActive }) =>
   cn(
     'relative py-1 text-sm tracking-wide transition-colors duration-200',
-    isActive
-      ? 'text-fg after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-accent'
-      : 'text-fg-muted hover:text-fg'
+    'after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300 after:ease-gallery',
+    isActive ? 'text-fg after:scale-x-100' : 'text-fg-muted after:scale-x-0 hover:text-fg hover:after:scale-x-100'
   );
+
+/** Pages that share a layout (sign in / sign up) count as one page, so switching keeps its state. */
+const pageKey = (pathname) => (pathname === '/login' || pathname === '/register' ? 'auth' : pathname);
 
 const mobileLink = ({ isActive }) =>
   cn(
@@ -116,6 +121,9 @@ export default function RootLayout() {
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
+
+  // entrances: sections and cards rise in as they reach the screen, images fade in as they load
+  useEffect(() => startReveal(), []);
 
   // …and so does Escape
   useEffect(() => {
@@ -192,20 +200,53 @@ export default function RootLayout() {
               onClick={() => setMenuOpen((open) => !open)}
             >
               <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+              {/* three lines that fold into an ✕ */}
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                {menuOpen ? (
-                  <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-                ) : (
-                  <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h10" />
-                )}
+                <path
+                  strokeLinecap="round"
+                  d="M4 7h16"
+                  className={cn(
+                    'origin-center transition-transform duration-300 ease-gallery [transform-box:fill-box]',
+                    menuOpen && 'translate-y-[5px] rotate-45'
+                  )}
+                />
+                <path
+                  strokeLinecap="round"
+                  d="M4 12h16"
+                  className={cn(
+                    'origin-center transition-[opacity,scale] duration-200 [transform-box:fill-box]',
+                    menuOpen && 'scale-x-0 opacity-0'
+                  )}
+                />
+                <path
+                  strokeLinecap="round"
+                  d="M4 17h16"
+                  className={cn(
+                    'origin-center transition-[translate,rotate,stroke-dasharray] duration-300 ease-gallery [transform-box:fill-box]',
+                    menuOpen ? '-translate-y-[5px] -rotate-45 [stroke-dasharray:16_16]' : '[stroke-dasharray:10_16]'
+                  )}
+                />
               </svg>
             </button>
           </div>
         </nav>
 
-        {menuOpen && (
-          <div id="mobile-menu" className="border-t border-line md:hidden motion-safe:animate-fade-in">
-            <div className="page-shell flex flex-col gap-1 py-4">
+        {/* the mobile menu slides open and closed (it stays in the page, inert while closed) */}
+        <div
+          id="mobile-menu"
+          inert={!menuOpen}
+          className={cn(
+            'grid border-line transition-[grid-template-rows,border-color] duration-300 ease-gallery md:hidden',
+            menuOpen ? 'grid-rows-[1fr] border-t' : 'grid-rows-[0fr] border-t border-transparent'
+          )}
+        >
+          <div className="overflow-hidden">
+            <div
+              className={cn(
+                'page-shell flex flex-col gap-1 py-4 transition-[opacity,translate] duration-300 ease-gallery',
+                menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
+              )}
+            >
               {navItems.map((item) => (
                 <NavLink key={item.to} to={item.to} className={mobileLink} onClick={closeMenu}>
                   {item.label}
@@ -254,14 +295,18 @@ export default function RootLayout() {
               )}
             </div>
           </div>
-        )}
+        </div>
       </header>
 
       <main id="main" className="page-shell flex-1 py-10 sm:py-14">
-        <Outlet />
+        {/* each new page settles into place */}
+        <div key={pageKey(location.pathname)} className="motion-safe:animate-page-in">
+          <Outlet />
+        </div>
       </main>
 
       <SiteFooter />
+      <RouteProgress />
       <GalleryCursor />
       <GalleryDoors />
     </div>

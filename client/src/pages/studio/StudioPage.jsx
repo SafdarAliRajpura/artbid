@@ -115,7 +115,7 @@ export default function StudioPage() {
             ? `You have ${insights.live.length} ${insights.live.length === 1 ? 'piece' : 'pieces'} under the hammer right now.`
             : 'Upload new work, keep your profile fresh and put pieces under the hammer.'}
         </p>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal-stagger className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               to: paths.studioNewArtwork,
@@ -171,7 +171,7 @@ export default function StudioPage() {
       </header>
 
       {/* key numbers */}
-      <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <dl data-reveal-stagger className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {[
           ['Artworks', stats?.artworks],
           ['Sold', stats?.sold],
@@ -190,7 +190,7 @@ export default function StudioPage() {
       </dl>
 
       {/* sales chart */}
-      <section className="space-y-4">
+      <section data-reveal className="space-y-4">
         <SectionHeading
           eyebrow="Performance"
           title="Recent sales"
@@ -201,7 +201,7 @@ export default function StudioPage() {
         </Card>
       </section>
 
-      <section className="space-y-6">
+      <section data-reveal className="space-y-6">
         <SectionHeading title="Your auctions" />
         {auctions.status === 'loading' ? (
           <Skeleton className="h-40 w-full rounded-xl" />
@@ -230,7 +230,7 @@ export default function StudioPage() {
         )}
       </section>
 
-      <section className="space-y-8">
+      <section data-reveal className="space-y-8">
         <SectionHeading
           title="Your artworks"
           action={

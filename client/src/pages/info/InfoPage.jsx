@@ -32,7 +32,7 @@ export function InfoPage({ eyebrow, title, metaTitle, intro, description, update
 
 export function Section({ title, children }) {
   return (
-    <section className="mt-10 first:mt-0">
+    <section data-reveal className="mt-10 first:mt-0">
       <h2 className="text-display-sm">{title}</h2>
       <div className="mt-3 space-y-4 text-fg-muted [&_a]:text-accent [&_a]:underline-offset-4 hover:[&_a]:underline [&_li]:mt-2 [&_strong]:text-fg [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
         {children}

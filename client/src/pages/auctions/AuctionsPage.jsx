@@ -160,7 +160,7 @@ function FeaturedLot({ auction }) {
 
 function LotGrid({ auctions, now }) {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div data-reveal-stagger className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {auctions.map((auction) => {
         const soon = isClosingSoon(auction, now);
         return (

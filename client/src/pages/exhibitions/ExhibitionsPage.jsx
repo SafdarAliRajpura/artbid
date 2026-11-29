@@ -82,7 +82,7 @@ export default function ExhibitionsPage() {
         title="Exhibitions"
         description="Curated rooms that gather work across artists around a single idea. Wander in, then bid on what stays with you."
       />
-      <div className="grid gap-6 md:grid-cols-2">
+      <div data-reveal-stagger className="grid gap-6 md:grid-cols-2">
         {EXHIBITIONS.map((exhibition, index) =>
           posters.status === 'loading' ? (
             <Skeleton key={exhibition.slug} className="aspect-[16/10] w-full rounded-2xl" />
