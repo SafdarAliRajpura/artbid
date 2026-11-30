@@ -152,8 +152,8 @@ function PaymentPanel({ data, onPaid }) {
             Secured by Razorpay · UPI, cards, netbanking and wallets
           </p>
           <p className="text-center text-xs text-fg-subtle [&_a]:text-fg-muted [&_a]:underline-offset-4 hover:[&_a]:text-accent hover:[&_a]:underline">
-            By paying you agree to our <Link to={paths.terms}>terms</Link>,{' '}
-            <Link to={paths.refunds}>refund policy</Link> and <Link to={paths.delivery}>delivery policy</Link>.
+            By paying you agree to our <Link to={paths.terms}>terms</Link>, <Link to={paths.refunds}>refund policy</Link> and{' '}
+            <Link to={paths.delivery}>delivery policy</Link>.
           </p>
         </div>
       ) : (
@@ -171,12 +171,6 @@ function PaymentPanel({ data, onPaid }) {
           Need help with this payment?
         </Link>
       </p>
-
-      {data.testMode && data.canPay && (
-        <p className="rounded-md border border-dashed border-warning/40 px-3 py-2 text-xs text-warning">
-          Test mode: no real money is taken. Pay with a Razorpay test card or the UPI id success@razorpay.
-        </p>
-      )}
     </div>
   );
 }

@@ -29,13 +29,6 @@ export function readContact(env = import.meta.env) {
 export const contact = Object.freeze(readContact());
 export const hasContact = Boolean(contact.email || contact.phone);
 
-/** ArtBid is a portfolio project: payments run in Razorpay test mode and never move real money. */
-export const PROJECT = Object.freeze({
-  creator: 'SafdarAliRajpura',
-  github: 'https://github.com/SafdarAliRajpura',
-  programme: 'Brainy Beam',
-});
-
 /** The promises the policies make, in one place so every page says the same thing. */
 export const POLICY = Object.freeze({
   payWithinHours: 48, // matches the server's PAYMENT_WINDOW_HOURS default

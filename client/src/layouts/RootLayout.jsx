@@ -79,13 +79,15 @@ function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="page-shell flex flex-col gap-2 py-6 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} ArtBid · A Brainy Beam internship project</p>
-          <p>
-            <Link to={paths.contact} className="transition-colors hover:text-accent">
-              Demo project · test payments only
-            </Link>{' '}
-            · No tracking cookies
-          </p>
+          <p>© {new Date().getFullYear()} ArtBid. All rights reserved.</p>
+          <ul className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            {['Original art', 'Transparent live bidding', 'Secure payments'].map((item, i) => (
+              <li key={item} className="flex items-center gap-2.5">
+                {i > 0 && <span aria-hidden="true" className="size-1 rounded-full bg-accent/70" />}
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

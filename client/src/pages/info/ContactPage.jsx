@@ -4,7 +4,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
 import { Alert, Button, Input, Textarea } from '@/components/ui';
-import { POLICY, PROJECT, contact, hasContact, telHref } from '@/lib/business';
+import { POLICY, contact, hasContact, telHref } from '@/lib/business';
 import { toFieldErrors } from '@/lib/errors';
 import { contactApi } from '@/features/contact/api';
 import { MESSAGE_MAX, TOPICS, prefillFromQuery, validateContact } from '@/features/contact/contactForm';
@@ -231,13 +231,6 @@ export default function ContactPage() {
           <p>
             Quick answers: <Link to={paths.howItWorks}>how bidding works</Link>, <Link to={paths.refunds}>refunds</Link> and{' '}
             <Link to={paths.delivery}>delivery</Link>.
-          </p>
-          <p className="mt-3 text-xs text-fg-subtle">
-            ArtBid is a {PROJECT.programme} portfolio project: payments run in Razorpay test mode, so no real money changes hands.{' '}
-            <a href={PROJECT.github} target="_blank" rel="noopener noreferrer">
-              The creator on GitHub
-            </a>
-            .
           </p>
         </div>
       </div>

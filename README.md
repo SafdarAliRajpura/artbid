@@ -6,11 +6,11 @@
 
 **Original art, won in real time.**
 
-A live auction house for digital art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live and win with a single click.
+A live auction house for digital art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live, win with a single click and pay through Razorpay (test mode).
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Tests](https://img.shields.io/badge/tests-187_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-test_mode-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-257_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -51,8 +51,8 @@ A live auction house for digital art. Artists hang their work and run timed auct
   </tr>
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
-    <td valign="top"><b>Built for both sides</b><br/>An artist studio with a sales chart, a collector "My bids" board, notifications and a 3D winner reveal.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, fast loads on slow networks, accessible UI and 187 automated tests.</td>
+    <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 257 automated tests.</td>
   </tr>
 </table>
 
@@ -70,6 +70,10 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td><img src="docs/screenshots/saleroom.jpg" alt="3D saleroom: rows of red seats facing a stage with the lot on an easel, the auctioneer's podium and a big screen showing the price and clock, with the bid panel beside it" /><p align="center"><sub><b>3D saleroom</b>: take a seat and bid as paddles rise around you</sub></p></td>
     <td><img src="docs/screenshots/how-it-works.jpg" alt="How it works: a framed painting under a spotlight in a 3D corridor, with a live price card, a raised paddle and the step 'Raise your paddle'" /><p align="center"><sub><b>How it works</b>: scroll through an auction in 3D</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/payment.jpg" alt="Payment page: the won artwork Paper Cities in a gold frame beside its winning bid of ₹16,000, an Awaiting payment badge and a Pay ₹16,000 button secured by Razorpay" /><p align="center"><sub><b>Payment</b>: the winner pays through Razorpay (test mode)</sub></p></td>
+    <td><img src="docs/screenshots/contact.jpg" alt="Contact page: three steps on the left and a form on the right with name, email, topic chips, reference and message" /><p align="center"><sub><b>Contact</b>: a form that lands in the inbox, Reply-To the sender</sub></p></td>
   </tr>
 </table>
 
@@ -109,15 +113,17 @@ A live auction house for digital art. Artists hang their work and run timed auct
 - **Auction floor:** live, upcoming and results tabs, a featured lot, live stats ("next hammer in…"), a stream of incoming bids, and "closing soon" markers.
 - **Auction rooms:** a draggable 3D frame, an odometer-style rolling price, a countdown fuse, quick bids, haptics on outbid and opt-in sound.
 - **3D saleroom** (`?view=3d` on any auction, shareable): the lot on an easel, the auctioneer's podium and a big screen with the price and clock. Every live bid raises a numbered paddle from a seat (yours in gold), and the hammer dims the house when the lot sells. The bid panel floats beside the room, or sits in a sheet on phones.
-- **My bids:** where you stand (leading, outbid, won, committed), colour-coded cards and a one-tap "Bid again".
+- **Paying for a win** (`/me/payments/:auctionId`): the winner has 48 hours to pay the winning bid through **Razorpay Checkout** (UPI, cards, netbanking, wallets). The page shows the time left, then a receipt with the payment reference. Checkout's script loads only when someone clicks Pay.
+- **My bids:** where you stand (leading, outbid, won, committed), colour-coded cards, a one-tap "Bid again", and **Pay now** or **Receipt** on won lots.
 - **Bidders by name:** bids, leaders and winners show the bidder's display name and avatar. Emails and account ids never leave the server.
-- **Notifications:** a timeline grouped by day, live toasts, and a 3D winner reveal with light rays and confetti.
+- **Notifications:** a timeline grouped by day, live toasts, and a 3D winner reveal with light rays, confetti and a **Pay now** button. Win and payment emails link straight to the payment page.
 
 ### For artists
 
 - **Studio dashboard:** a greeting with quick actions, key numbers (sold, live, bids received, total raised) and an accessible sales chart.
 - **Profile and portfolio:** avatar, cover, statement and links. The public studio page shows live auctions and a salon-style portfolio.
 - **Uploads and auctions:** artworks are auto-optimised to WebP. Auctions can start now or be scheduled, and can be cancelled before they start.
+- **Paid sales:** a notification and an email the moment the collector pays, and the same payment page as a sale receipt.
 
 ### Exploring the art
 
@@ -140,6 +146,13 @@ A live auction house for digital art. Artists hang their work and run timed auct
   - the mobile menu slides open and closed
 - **Accessible:** all motion respects reduced-motion (content is never left hidden), and pages are AA-contrast and keyboard-accessible.
 
+### Help and contact
+
+- **Contact form** (`/contact`): name, email, a topic (bidding, payment, delivery, account, bug…), an optional reference and the message. Signed-in users are filled in automatically, and the payment page links here with the topic and payment ID already set.
+- **Straight to the inbox:** every message is saved, then emailed with **Reply-To set to the sender**, so answering is one click. The sender gets a "we received your message" copy. The page answers at once and the emails follow, so a slow mail server never keeps anyone waiting.
+- **Spam-proof:** a hidden honeypot field, a too-fast-to-be-human check, 5 messages an hour per network, and escaped emails (no HTML or header injection).
+- **Policy pages:** Refunds & cancellations, Delivery, Terms and Privacy (drafts), with the numbers they promise (48 hours to pay, 7 days to deliver…) kept in one place so every page agrees.
+
 ### Under the hood
 
 - **Real-time:** Socket.IO for bids, extensions, results and viewer counts, a server-synced clock and a polling fallback.
@@ -149,6 +162,13 @@ A live auction house for digital art. Artists hang their work and run timed auct
   - per-account login limits
   - hardened sockets and upload format checks
   - zod validation, CSP and security headers
+- **Payments (Razorpay, test mode):**
+  - the amount always comes from the winning bid in the database, in paise; the browser never sends it
+  - Checkout's HMAC signature is checked in constant time, then the payment is looked up with Razorpay (order, amount and method must match)
+  - signed webhooks (`payment.captured`, `order.paid`, `payment.failed`, refunds) are checked against the raw body and recorded, so repeats are ignored
+  - one open order per lot, so double clicks reuse it; a second payment for an already paid lot is refunded automatically
+  - payment status stays out of public auction data
+- **Email:** Nodemailer over SMTP (Brevo in production, on port 2525 because Render's free plan blocks the usual ports). In development, an Ethereal preview link is logged for every email.
 - **Reliability:** cold starts never sign users out, idempotent requests retry, and stale chunks reload after a deploy.
 - **Honest loading:** the boot loader's progress follows real milestones (page, fonts, app code, layout, session check) and creeps slowly in between, never past the next one. It weighs about 9.5 KB with no libraries, runs before the app bundle arrives, and falls back to a simple fade for reduced motion or low-end devices.
 - **Fast on slow connections:**
@@ -159,8 +179,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 - **Performance and SEO:**
   - lazy routes (three.js loads only on the 3D pages) and responsive images
   - dynamic titles and Open Graph previews
-  - `robots.txt`, a live `sitemap.xml` and real 404s
-- **Trust pages:** About, How bidding works, Terms and Privacy (drafts).
+  - `robots.txt`, a live `sitemap.xml` and real 404s (a test keeps `vercel.json` serving every page)
 
 ## Architecture
 
@@ -181,11 +200,13 @@ flowchart LR
 
     db[("MongoDB Atlas")]
     cdn[("Cloudinary<br/>images")]
-    mail["Email<br/>Nodemailer"]
+    mail["Email<br/>Nodemailer → Brevo SMTP"]
+    rzp["Razorpay<br/>Orders · Checkout · webhooks"]
 
     user -- "pages" --> spa
     user -- "/api (proxied, first-party cookies)" --> api
     user <-- "WebSocket" --> io
+    user -- "Checkout (popup)" --> rzp
     spa -.-> edge
     api --> engine
     io --> engine
@@ -193,6 +214,9 @@ flowchart LR
     api --> db
     api --> cdn
     engine --> mail
+    api -- "orders · payment lookups" --> rzp
+    rzp -- "signed webhooks" --> api
+    api -- "contact form · receipts" --> mail
 ```
 
 ## How bidding stays correct
@@ -224,14 +248,42 @@ sequenceDiagram
 3. A losing concurrent bid is removed and the bidder gets `409` with the new minimum.
 4. Closing flips the status atomically; the highest bidder at that instant is the winner, exactly once.
 
+## How payments stay correct
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Winner (browser)
+    participant API as ArtBid API
+    participant RZ as Razorpay
+    participant DB as MongoDB
+
+    W->>API: POST /payments/orders { auctionId }
+    API->>DB: Winner of an ended lot? Not paid yet?
+    API->>RZ: Create order (winning bid in paise)
+    API-->>W: order id, amount, public key id
+    W->>RZ: Checkout: UPI, card, netbanking…
+    RZ-->>W: payment id + signature
+    W->>API: POST /payments/verify
+    API->>API: HMAC check (constant time)
+    API->>RZ: Look up the payment (order and amount must match)
+    API->>DB: Mark paid, once (conditional update)
+    API-->>W: Receipt
+    RZ-)API: Signed webhook: payment.captured / order.paid
+    API->>DB: Same idempotent update; event id recorded
+```
+
+- Both paths share one idempotent "mark paid", so the webhook still completes the sale if the buyer closes the tab, and a repeated webhook changes nothing.
+- Razorpay runs in **test mode**: no real money moves. Pay with netbanking and choose "Success" on the test bank page.
+
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
 | Client | React 19, Vite 6, React Router 7, Tailwind CSS 4, three.js, Axios, Socket.IO client |
-| Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer |
-| Data | MongoDB (local or Atlas), Cloudinary (optional image storage) |
-| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 54, client 133) |
+| Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer, Razorpay SDK |
+| Data and services | MongoDB (local or Atlas), Cloudinary (optional image storage), Razorpay (test mode), Brevo SMTP (email) |
+| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 84, client 173) |
 
 ## Getting started
 
@@ -242,6 +294,15 @@ cp client/.env.example client/.env
 npm run seed                            # demo artists, artworks, auctions, bids
 npm run dev                             # API :5000 · client :5173
 ```
+
+**Optional services** (everything else works without them):
+
+| In `server/.env` | Enables |
+|---|---|
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` (test keys, `rzp_test_…`) | Paying for won lots. Without them, Pay answers "Payments are not set up yet". |
+| `RAZORPAY_WEBHOOK_SECRET` | Webhook confirmations (needs a public URL, so mainly for deployments) |
+| `SMTP_URL`, `MAIL_FROM` | Sending email. Without them, emails are printed to the console as previews. |
+| `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
 
 **Demo accounts** (password `Password@123`)
 
@@ -264,14 +325,17 @@ npm run dev                             # API :5000 · client :5173
 
 ```
 server/src    config · models · validators · middleware · controllers · routes
-              services (auction engine, lifecycle, notifications, storage, email) · sockets · scripts
+              services (auction engine, lifecycle, notifications, payments, contact, storage, email) · sockets · scripts
 server/tests  auth · session · bidding · lifecycle · sockets · privacy · rate limits · hardening · image processing
+              payments · contact
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: artworks · auctions · artists · auth (sign-in scenes drawn in code) · exhibitions
-                        gallery · home · journey (how it works, 3D walk) · notifications · saleroom (3D hall)
+                        contact · gallery · home · journey (how it works, 3D walk) · notifications · payments
+                        saleroom (3D hall)
                         studio · users · virtual-gallery (three.js scene) · transitions (gallery doors)
-              pages: home · gallery · artworks · auctions · artists · exhibitions · studio · bids
-                     notifications · auth · info (about, how it works, terms, privacy) · virtual-gallery
+              pages: home · gallery · artworks · auctions · artists · exhibitions · studio · bids · payments
+                     notifications · auth · virtual-gallery
+                     info (about, how it works, contact, refunds, delivery, terms, privacy)
 client/public boot-loader.js (the loading screen's motion, progress and early API requests; runs before the app)
               auth/ (the sign-in picture and the paintings used by the sign-up scenes)
 client/api    serverless helpers on Vercel (share previews, sitemap)
@@ -280,7 +344,11 @@ docs          README screenshots and demo
 
 ## Deployment
 
-Client on **Vercel** (it proxies `/api` to the API, so cookies stay first-party), API with Socket.IO on **Render**, database on **MongoDB Atlas**, images on **Cloudinary**. See `render.yaml` and `client/vercel.json`.
+Client on **Vercel** (it proxies `/api` to the API, so cookies stay first-party), API with Socket.IO on **Render**, database on **MongoDB Atlas**, images on **Cloudinary**, payments on **Razorpay** (test mode) and email through **Brevo** SMTP. See `render.yaml` and `client/vercel.json`.
+
+- **Payments:** set the Razorpay variables on Render and point a Razorpay webhook at `https://<api>/api/payments/webhook`. `vercel.json` allows Razorpay's Checkout through the security headers (`Cross-Origin-Opener-Policy: same-origin-allow-popups`, so the bank popup can report back).
+- **Email:** Render's free plan blocks the usual SMTP ports, so use a provider that accepts port 2525, for example `SMTP_URL=smtp://LOGIN:KEY@smtp-relay.brevo.com:2525`.
+- **New pages** must be listed in `client/vercel.json` (everything else is a real 404); a client test fails if one is missing.
 
 ## Credits
 
