@@ -6,11 +6,11 @@
 
 **Original art, won in real time.**
 
-A live auction house for digital art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live, win with a single click and pay through Razorpay (test mode).
+A live auction house for digital art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live, win with a single click and pay through Razorpay.
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-test_mode-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-261_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-261_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -72,7 +72,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
     <td><img src="docs/screenshots/how-it-works.jpg" alt="How it works: a framed painting under a spotlight in a 3D corridor, with a live price card, a raised paddle and the step 'Raise your paddle'" /><p align="center"><sub><b>How it works</b>: scroll through an auction in 3D</sub></p></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/payment.jpg" alt="Payment page: the won artwork Paper Cities in a gold frame beside its winning bid of ₹16,000, an Awaiting payment badge and a Pay ₹16,000 button secured by Razorpay" /><p align="center"><sub><b>Payment</b>: the winner pays through Razorpay (test mode)</sub></p></td>
+    <td><img src="docs/screenshots/payment.jpg" alt="Payment page: the won artwork Paper Cities in a gold frame beside its winning bid of ₹16,000, an Awaiting payment badge and a Pay ₹16,000 button secured by Razorpay" /><p align="center"><sub><b>Payment</b>: the winner pays through Razorpay</sub></p></td>
     <td><img src="docs/screenshots/contact.jpg" alt="Contact page: three steps on the left and a form on the right with name, email, topic chips, reference and message" /><p align="center"><sub><b>Contact</b>: a form that lands in the inbox, Reply-To the sender</sub></p></td>
   </tr>
   <tr>
@@ -166,7 +166,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
   - per-account login limits
   - hardened sockets and upload format checks
   - zod validation, CSP and security headers
-- **Payments (Razorpay, test mode):**
+- **Payments (Razorpay):**
   - the amount always comes from the winning bid in the database, in paise; the browser never sends it
   - Checkout's HMAC signature is checked in constant time, then the payment is looked up with Razorpay (order, amount and method must match)
   - signed webhooks (`payment.captured`, `order.paid`, `payment.failed`, refunds) are checked against the raw body and recorded, so repeats are ignored
