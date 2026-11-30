@@ -10,7 +10,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-test_mode-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-257_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-test_mode-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-261_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,7 +52,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 257 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 261 automated tests.</td>
   </tr>
 </table>
 
@@ -74,6 +74,9 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td><img src="docs/screenshots/payment.jpg" alt="Payment page: the won artwork Paper Cities in a gold frame beside its winning bid of ₹16,000, an Awaiting payment badge and a Pay ₹16,000 button secured by Razorpay" /><p align="center"><sub><b>Payment</b>: the winner pays through Razorpay (test mode)</sub></p></td>
     <td><img src="docs/screenshots/contact.jpg" alt="Contact page: three steps on the left and a form on the right with name, email, topic chips, reference and message" /><p align="center"><sub><b>Contact</b>: a form that lands in the inbox, Reply-To the sender</sub></p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/about.jpg" alt="About page: the first of five framed works on a gallery wall, in a gold frame beside the caption 01, Why we built it: Art deserves a moment, with chapter marks along the top and a velvet rope on the floor" /><p align="center"><sub><b>About</b>: scroll down to walk sideways along a gallery wall, one framed work per chapter</sub></p></td>
   </tr>
 </table>
 
@@ -131,6 +134,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 - **The Night Gallery homepage:** a salon hang lit by a spotlight that follows the cursor, a walkable gallery wall, the artist of the week and a live ticker.
 - **Gallery page:** mediums as "rooms", a salon wall with depth parallax, quick view, and a full-screen viewer with deep zoom and "view in a room".
 - **How it works** (`/how-it-works`): a scroll-driven 3D walk down a gallery corridor through four stations: discover, follow, bid and win. The frame lifts off the wall to a SOLD stamp and confetti. A progress rail jumps between stations, and the full rules sit below.
+- **About** (`/about`), a gallery walk: scrolling down glides you sideways along a wall of five framed works from the collection, each beside a large numbered chapter (why ArtBid exists, collectors, artists, fair play, what powers it), ending on "Your turn". The wall, the works and the velvet ropes move at different speeds for depth, and chapter marks along the top jump to any stop. Movement uses GPU transforms only (about 129 fps measured while scrolling). Phones get the same walk; with reduced motion the panels simply stack.
 - **Curated exhibitions**, shared-element transitions where the artwork glides into its page, and **gallery doors** for the big entrances.
 - **Loading screen, "The Hanging":** a single gold line draws a picture frame as the app loads. The frame hangs from a nail and swings toward your cursor, a spotlight follows the pointer, and dust drifts through the light. Page loads inside the app use the same motif.
 - **Sign in and sign up as art:** a minimal split card with a scene animated on a canvas beside the form.
@@ -283,7 +287,7 @@ sequenceDiagram
 | Client | React 19, Vite 6, React Router 7, Tailwind CSS 4, three.js, Axios, Socket.IO client |
 | Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer, Razorpay SDK |
 | Data and services | MongoDB (local or Atlas), Cloudinary (optional image storage), Razorpay (test mode), Brevo SMTP (email) |
-| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 84, client 173) |
+| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 84, client 177) |
 
 ## Getting started
 
@@ -331,7 +335,7 @@ server/tests  auth · session · bidding · lifecycle · sockets · privacy · r
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: artworks · auctions · artists · auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments
-                        saleroom (3D hall)
+                        about (gallery walk) · saleroom (3D hall)
                         studio · users · virtual-gallery (three.js scene) · transitions (gallery doors)
               pages: home · gallery · artworks · auctions · artists · exhibitions · studio · bids · payments
                      notifications · auth · virtual-gallery
