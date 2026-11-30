@@ -111,7 +111,12 @@ export function WinnerModal({ notification, onClose }) {
 
                 <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
                   {auctionId && (
-                    <Button as={Link} to={paths.auction(auctionId)} onClick={onClose} size="lg">
+                    <Button as={Link} to={paths.payment(auctionId)} onClick={onClose} size="lg">
+                      Pay now
+                    </Button>
+                  )}
+                  {auctionId && (
+                    <Button as={Link} to={paths.auction(auctionId)} onClick={onClose} variant="secondary" size="lg">
                       View auction
                     </Button>
                   )}
@@ -119,7 +124,7 @@ export function WinnerModal({ notification, onClose }) {
                     Close
                   </Button>
                 </div>
-                <p className="text-xs text-fg-subtle">We've also let the artist know.</p>
+                <p className="text-xs text-fg-subtle">Complete your payment within 48 hours to make it yours. We've let the artist know.</p>
               </div>
             </div>
           </>

@@ -61,3 +61,16 @@ export const bidLimiter = rateLimit({
     error: { message: "You're bidding very fast. Please wait a moment and try again." },
   },
 });
+
+/** 20 payment requests (create order / verify) per minute per signed-in user. Must run after authenticate. */
+export const paymentLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => `pay:${req.user._id}`,
+  message: {
+    success: false,
+    error: { message: 'Too many payment attempts. Please wait a moment and try again.' },
+  },
+});

@@ -9,6 +9,7 @@ import artistRoutes from './artist.routes.js';
 import artworkRoutes from './artwork.routes.js';
 import auctionRoutes from './auction.routes.js';
 import notificationRoutes from './notification.routes.js';
+import paymentRoutes from './payment.routes.js';
 
 const router = Router();
 
@@ -19,6 +20,7 @@ router.use('/artists', artistRoutes);
 router.use('/artworks', artworkRoutes);
 router.use('/auctions', auctionRoutes);
 router.use('/notifications', notificationRoutes);
+router.use('/payments', paymentRoutes);
 
 // Dev-only endpoints to verify role guards
 if (!env.isProd) {

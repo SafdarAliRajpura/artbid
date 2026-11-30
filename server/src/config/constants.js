@@ -35,7 +35,26 @@ export const NOTIFICATION_TYPES = Object.freeze({
   AUCTION_LOST: 'auction_lost',
   AUCTION_SOLD: 'auction_sold',     // to the artist
   AUCTION_UNSOLD: 'auction_unsold', // to the artist
+  PAYMENT_RECEIVED: 'payment_received', // to the buyer
+  SALE_PAID: 'sale_paid',               // to the artist
   SYSTEM: 'system',
+});
+
+/** Where the winner's payment for an ended auction stands (kept on the auction). */
+export const AUCTION_PAYMENT = Object.freeze({
+  NONE: 'none',         // no winner, or ended before payments existed
+  AWAITING: 'awaiting', // won, not paid yet
+  PAID: 'paid',
+  REFUNDED: 'refunded',
+});
+
+/** One Razorpay order and what happened to it. */
+export const PAYMENT_STATUS = Object.freeze({
+  CREATED: 'created',   // order created, checkout not completed
+  FAILED: 'failed',     // last attempt failed; the same order can be retried
+  PAID: 'paid',
+  PARTIALLY_REFUNDED: 'partially_refunded',
+  REFUNDED: 'refunded',
 });
 
 export const LIMITS = Object.freeze({

@@ -72,6 +72,8 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: 'notifications', handle: { title: 'Notifications' }, lazy: lazyPage(() => import('@/pages/notifications/NotificationsPage')) },
+          // the winner pays here; the artist can see the same page as a receipt
+          { path: 'me/payments/:auctionId', handle: { title: 'Payment' }, lazy: lazyPage(() => import('@/pages/payments/PaymentPage')) },
         ],
       },
 

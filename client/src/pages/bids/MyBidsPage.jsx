@@ -9,6 +9,7 @@ import { formatDateTime, formatPrice } from '@/lib/format';
 import { useAsync } from '@/hooks/useAsync';
 import { artLinkProps } from '@/lib/viewTransition';
 import { cn } from '@/lib/cn';
+import { dueText, paymentLabel } from '@/features/payments/paymentView';
 import { responsiveImage } from '@/lib/images';
 
 const FILTERS = [
@@ -69,7 +70,10 @@ function standing(state, row) {
   if (state === 'won')
     return {
       tone: 'text-accent',
-      text: `Won for ${formatPrice(auction.currentPrice)}`,
+      text:
+        row.payment?.status === 'awaiting'
+          ? `Won for ${formatPrice(auction.currentPrice)} · ${dueText(row.payment.dueAt) || 'Payment due'}`
+          : `Won for ${formatPrice(auction.currentPrice)}`,
     };
   if (state === 'cancelled')
     return {
@@ -107,6 +111,7 @@ function BidRow({ row }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={badge.tone}>{badge.label}</Badge>
+              {row.payment && <Badge tone={paymentLabel(row.payment.status).tone}>{paymentLabel(row.payment.status).label}</Badge>}
               {auction.status === 'live' && (
                 <span className="text-xs text-fg-muted">
                   Ends in <CompactCountdown target={auction.endTime} className="font-medium text-fg" />
@@ -145,9 +150,20 @@ function BidRow({ row }) {
               </dd>
             </div>
           </dl>
-          <Button as={Link} to={paths.auction(auction.id)} size="sm" variant={state === 'outbid' ? 'primary' : 'secondary'}>
-            {state === 'outbid' ? 'Bid again' : 'View'}
-          </Button>
+          {row.payment ? (
+            <Button
+              as={Link}
+              to={paths.payment(auction.id)}
+              size="sm"
+              variant={row.payment.status === 'awaiting' ? 'primary' : 'secondary'}
+            >
+              {row.payment.status === 'awaiting' ? 'Pay now' : 'Receipt'}
+            </Button>
+          ) : (
+            <Button as={Link} to={paths.auction(auction.id)} size="sm" variant={state === 'outbid' ? 'primary' : 'secondary'}>
+              {state === 'outbid' ? 'Bid again' : 'View'}
+            </Button>
+          )}
         </div>
       </div>
     </li>

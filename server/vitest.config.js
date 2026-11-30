@@ -14,6 +14,10 @@ export default defineConfig({
       ANTI_SNIPE_SECONDS: '60',
       STORAGE_DRIVER: 'local',
       SMTP_URL: '',
+      // fake keys: tests use a stand-in Razorpay client and never reach Razorpay
+      RAZORPAY_KEY_ID: 'rzp_test_unit',
+      RAZORPAY_KEY_SECRET: 'unit-key-secret',
+      RAZORPAY_WEBHOOK_SECRET: 'unit-webhook-secret',
     },
   },
 });

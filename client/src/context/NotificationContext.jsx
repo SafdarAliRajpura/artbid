@@ -15,6 +15,8 @@ const TOAST_TONES = {
   auction_unsold: 'info',
   auction_lost: 'info',
   auction_started: 'info',
+  payment_received: 'success',
+  sale_paid: 'success',
   system: 'info',
 };
 

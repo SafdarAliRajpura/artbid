@@ -41,6 +41,12 @@ describe('input and business-rule hardening', () => {
     expect((await Artwork.findById(artwork._id)).title).toBe('Typo fixed');
   });
 
+  it('accepts any localhost port outside production (Vite may pick 5174)', async () => {
+    const res = await request(app).get('/api/health').set('Origin', 'http://localhost:5174').expect(200);
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5174');
+    await request(app).get('/api/health').set('Origin', 'http://localhost.evil.example:5174').expect(403);
+  });
+
   it('answers disallowed CORS origins with 403, not 500', async () => {
     const res = await request(app).get('/api/health').set('Origin', 'https://evil.example');
     expect(res.status).toBe(403);

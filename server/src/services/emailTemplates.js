@@ -17,13 +17,37 @@ function layout({ heading, body, cta, url }) {
   </td></tr></table></body></html>`;
 }
 
-export function winnerEmail({ name, title, amount, url, artistName }) {
+export function winnerEmail({ name, title, amount, url, artistName, payWithinHours = 48 }) {
   const subject = `You won "${title}" on ArtBid`;
-  const text = `Congratulations ${name}! You won "${title}"${artistName ? ` by ${artistName}` : ''} with a bid of ${formatRupees(amount)}.\nView the auction: ${url}`;
+  const text = `Congratulations ${name}! You won "${title}"${artistName ? ` by ${artistName}` : ''} with a bid of ${formatRupees(amount)}.\nPlease complete your payment within ${payWithinHours} hours: ${url}`;
   const html = layout({
     heading: `Congratulations, ${escapeHtml(name)}.`,
-    body: `You won <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong>${artistName ? ` by ${escapeHtml(artistName)}` : ''} with a winning bid of <strong style="color:#c9a24d">${formatRupees(amount)}</strong>. The artist has been notified.`,
-    cta: 'View your win',
+    body: `You won <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong>${artistName ? ` by ${escapeHtml(artistName)}` : ''} with a winning bid of <strong style="color:#c9a24d">${formatRupees(amount)}</strong>. Please complete your payment within ${payWithinHours} hours to make it yours.`,
+    cta: 'Pay now',
+    url,
+  });
+  return { subject, text, html };
+}
+
+export function paymentReceiptEmail({ name, title, amount, url, paymentId }) {
+  const subject = `Payment received for "${title}"`;
+  const text = `Thank you ${name}. Your payment of ${formatRupees(amount)} for "${title}" is complete.${paymentId ? `\nReference: ${paymentId}` : ''}\nYour receipt: ${url}`;
+  const html = layout({
+    heading: "Payment received. It's yours.",
+    body: `Your payment of <strong style="color:#c9a24d">${formatRupees(amount)}</strong> for <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong> is complete.${paymentId ? ` Reference: ${escapeHtml(paymentId)}.` : ''} The artist has been told and will be in touch about delivering the original file.`,
+    cta: 'View your receipt',
+    url,
+  });
+  return { subject, text, html };
+}
+
+export function salePaidEmail({ name, title, amount, url, buyerName, buyerEmail }) {
+  const subject = `"${title}" is paid: ${formatRupees(amount)}`;
+  const text = `Good news ${name}! ${buyerName} (${buyerEmail}) paid ${formatRupees(amount)} for "${title}".\nView the auction: ${url}`;
+  const html = layout({
+    heading: 'Your sale is paid.',
+    body: `${escapeHtml(buyerName)} (${escapeHtml(buyerEmail)}) paid <strong style="color:#c9a24d">${formatRupees(amount)}</strong> for <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong>. Please reach out to deliver the original file.`,
+    cta: 'View the auction',
     url,
   });
   return { subject, text, html };

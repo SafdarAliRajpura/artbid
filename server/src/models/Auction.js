@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { AUCTION_STATUS, LIMITS } from '../config/constants.js';
+import { AUCTION_PAYMENT, AUCTION_STATUS, LIMITS } from '../config/constants.js';
 import { toJSONPlugin } from './plugins/toJSON.js';
 
 const { Schema } = mongoose;
@@ -39,6 +39,11 @@ const auctionSchema = new Schema(
     winner: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     winningBid: { type: Schema.Types.ObjectId, ref: 'Bid', default: null },
     endedAt: { type: Date, default: null },
+
+    // The winner's payment (private: never part of public auction payloads)
+    paymentStatus: { type: String, enum: Object.values(AUCTION_PAYMENT), default: AUCTION_PAYMENT.NONE },
+    paymentDueAt: { type: Date, default: null },
+    paidAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

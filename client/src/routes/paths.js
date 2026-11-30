@@ -13,6 +13,7 @@ export const paths = {
   studioEditArtwork: (id = ':artworkId') => `/studio/artworks/${id}/edit`,
   studioNewAuction: '/studio/auctions/new',
   myBids: '/me/bids',
+  payment: (auctionId = ':auctionId') => `/me/payments/${auctionId}`,
   notifications: '/notifications',
   styleguide: '/styleguide',
   virtualGallery: '/virtual-gallery',

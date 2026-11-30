@@ -71,5 +71,12 @@ export const env = Object.freeze({
   antiSnipeSeconds: Math.max(0, Number(process.env.ANTI_SNIPE_SECONDS ?? 60) || 0),
   auctionTickMs: Math.max(1000, Number(process.env.AUCTION_TICK_MS) || 5000),
   smtpUrl: process.env.SMTP_URL || '',
+  // Razorpay (payments for won auctions). Without keys the payment endpoints answer 503.
+  razorpay: Object.freeze({
+    keyId: process.env.RAZORPAY_KEY_ID || '',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+  }),
+  paymentWindowHours: Math.max(1, Number(process.env.PAYMENT_WINDOW_HOURS) || 48),
   mailFrom: process.env.MAIL_FROM || 'ArtBid <no-reply@artbid.test>',
 });

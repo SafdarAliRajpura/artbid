@@ -1,5 +1,5 @@
 import { Artwork, Auction } from '../models/index.js';
-import { ARTWORK_STATUS, AUCTION_STATUS } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_PAYMENT, AUCTION_STATUS } from '../config/constants.js';
 import { env } from '../config/env.js';
 import { AUCTION_EVENTS, emitAuctionEvent } from './auctionEvents.js';
 
@@ -32,8 +32,17 @@ export async function closeAuction(auctionId) {
   auction.winner = auction.highestBidder ?? null;
   auction.winningBid = auction.highestBid ?? null;
 
+  // a winner has PAYMENT_WINDOW_HOURS (default 48) to pay
+  const payment = auction.winner
+    ? { paymentStatus: AUCTION_PAYMENT.AWAITING, paymentDueAt: new Date(Date.now() + env.paymentWindowHours * 3_600_000) }
+    : {};
+  Object.assign(auction, payment);
+
   await Promise.all([
-    Auction.updateOne({ _id: auction._id }, { $set: { winner: auction.winner, winningBid: auction.winningBid } }),
+    Auction.updateOne(
+      { _id: auction._id },
+      { $set: { winner: auction.winner, winningBid: auction.winningBid, ...payment } }
+    ),
     Artwork.updateOne(
       { _id: auction.artwork },
       { $set: { status: auction.winner ? ARTWORK_STATUS.SOLD : ARTWORK_STATUS.AVAILABLE } }

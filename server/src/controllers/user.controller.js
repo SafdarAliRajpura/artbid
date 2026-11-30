@@ -1,5 +1,5 @@
 import { Auction, Bid } from '../models/index.js';
-import { AUCTION_STATUS } from '../config/constants.js';
+import { AUCTION_PAYMENT, AUCTION_STATUS } from '../config/constants.js';
 import { ok, paginate } from '../utils/respond.js';
 import { buildSession } from '../services/auth.service.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
@@ -78,6 +78,14 @@ export async function listMyBids(req, res) {
         myBidCount: row.myBidCount,
         lastBidAt: row.lastBidAt,
         state: stateFor(auction, userId),
+        // only the winner's own row says where their payment stands
+        payment:
+          stateFor(auction, userId) === 'won'
+            ? {
+                status: auction.paymentStatus === AUCTION_PAYMENT.NONE ? AUCTION_PAYMENT.AWAITING : auction.paymentStatus,
+                dueAt: auction.paymentDueAt,
+              }
+            : null,
       };
     })
     .filter(Boolean);

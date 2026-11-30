@@ -46,7 +46,10 @@ export function isSameUser(ref, userId) {
  * `viewer` lets a signed-in collector recognise themselves ("You are leading").
  */
 export function publicAuction(auction, viewer = null) {
-  const json = typeof auction.toJSON === 'function' ? auction.toJSON() : { ...auction };
+  const raw = typeof auction.toJSON === 'function' ? auction.toJSON() : { ...auction };
+  // the winner's payment is private: only the payment endpoints and the winner's own lists show it
+  // eslint-disable-next-line no-unused-vars
+  const { paymentStatus, paymentDueAt, paidAt, ...json } = raw;
   const auctionId = json.id ?? idOf(auction);
   return {
     ...json,

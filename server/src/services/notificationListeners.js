@@ -91,7 +91,14 @@ async function sendResultEmails(auction, art) {
   if (winner) {
     await sendEmail({
       to: winner.email,
-      ...winnerEmail({ name: winner.name, title: art.title, amount: auction.currentPrice, url, artistName: artist?.name }),
+      ...winnerEmail({
+        name: winner.name,
+        title: art.title,
+        amount: auction.currentPrice,
+        url: `${env.appUrl}/me/payments/${auction._id}`,
+        artistName: artist?.name,
+        payWithinHours: env.paymentWindowHours,
+      }),
     });
   }
   if (artist && winner) {
@@ -135,8 +142,8 @@ async function onEnded({ auction }) {
       user: auction.winner,
       type: NOTIFICATION_TYPES.AUCTION_WON,
       title: 'You won the auction!',
-      message: `"${art.title}" is yours for ${formatRupees(auction.currentPrice)}.`,
-      link,
+      message: `"${art.title}" is yours for ${formatRupees(auction.currentPrice)}. Complete your payment within ${env.paymentWindowHours} hours.`,
+      link: `/me/payments/${auction._id}`,
       data,
     }),
     notify({
