@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { paths } from '@/routes/paths';
-import { FrameJourney } from '@/features/about/FrameJourney';
+import { GalleryWalk } from '@/features/about/GalleryWalk';
 
-/** /about — the story of ArtBid, told by zooming through one framed room into the next. */
+/** /about — the story of ArtBid, told as a walk along a gallery wall. */
 export default function AboutPage() {
   usePageMeta({
     title: 'About',
@@ -18,11 +18,11 @@ export default function AboutPage() {
         <h1 className="mt-4 text-display-lg text-balance">A live gallery for original digital art</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-fg-muted">
           Independent artists run their own timed auctions. Collectors follow them as they unfold, bid in real time and win the
-          moment the clock stops. Step through the frames to see how it all fits together.
+          moment the clock stops. Take a walk along the wall to see how it all fits together.
         </p>
       </header>
 
-      <FrameJourney />
+      <GalleryWalk />
 
       <footer className="mx-auto mt-14 max-w-3xl border-t border-line pt-8 text-center text-sm text-fg-muted [&_a]:text-accent [&_a]:underline-offset-4 hover:[&_a]:underline">
         Want the details? Read <Link to={paths.howItWorks}>how bidding works</Link>, our <Link to={paths.refunds}>refund</Link>{' '}

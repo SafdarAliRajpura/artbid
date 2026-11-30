@@ -477,6 +477,12 @@ img[data-fade='in'] {
   transition: opacity 0.6s ease-out, transform 0.7s var(--ease-gallery), filter 0.6s ease-out;
 }
 
+/* A small nudge for "scroll to walk" arrows */
+@keyframes float-x {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(4px); }
+}
+
 /* Route loading: a thin gold bar along the top while the next page's code and data arrive */
 @keyframes route-progress {
   0%   { transform: scaleX(0); }
