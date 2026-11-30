@@ -40,10 +40,10 @@ export default function AboutPage() {
         </ul>
       </Section>
 
-      <Section title="Who's behind it">
+      <Section title="What powers it">
         <p>
-          ArtBid was designed and built as an internship project at Brainy Beam: a full MERN application with live
-          bidding over WebSockets, a race-safe auction engine and an exhibition-style gallery.
+          ArtBid is a full MERN application: live bidding over WebSockets, a race-safe auction engine, secure payments
+          through Razorpay and an exhibition-style gallery, including walkable 3D rooms.
         </p>
       </Section>
     </InfoPage>
