@@ -352,6 +352,6 @@ Client on **Vercel** (it proxies `/api` to the API, so cookies stay first-party)
 
 ## Credits
 
-Built by [SafdarAliRajpura](https://github.com/SafdarAliRajpura) as an internship project at **Brainy Beam**.
+Designed and built by [SafdarAliRajpura](https://github.com/SafdarAliRajpura).
 
 Seed artwork images come from [Lorem Picsum](https://picsum.photos) (Unsplash photographers) and are used for demonstration only.
