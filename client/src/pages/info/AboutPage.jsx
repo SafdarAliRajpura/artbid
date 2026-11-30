@@ -1,51 +1,33 @@
 import { Link } from 'react-router';
+import { usePageMeta } from '@/hooks/usePageMeta';
 import { paths } from '@/routes/paths';
-import { InfoPage, Section } from './InfoPage';
+import { FrameJourney } from '@/features/about/FrameJourney';
 
+/** /about — the story of ArtBid, told by zooming through one framed room into the next. */
 export default function AboutPage() {
+  usePageMeta({
+    title: 'About',
+    description:
+      'ArtBid is a live auction house for original digital art: independent artists run timed auctions, and collectors bid in real time.',
+  });
+
   return (
-    <InfoPage
-      eyebrow="About ArtBid"
-      title="A live gallery for original digital art"
-      metaTitle="About"
-      intro="ArtBid lets independent artists run their own timed auctions, and lets collectors follow them as they unfold, bid in real time and win the moment the clock stops."
-    >
-      <Section title="Why we built it">
-        <p>
-          Digital artists usually sell through fixed-price shops or slow marketplaces. Auctions bring back what makes
-          buying art exciting: the anticipation, the competition and the sense that a piece found the person who wanted
-          it most.
+    <div>
+      <header className="mx-auto max-w-3xl pb-12 text-center motion-safe:animate-fade-up">
+        <p className="eyebrow text-accent">About ArtBid</p>
+        <h1 className="mt-4 text-display-lg text-balance">A live gallery for original digital art</h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg text-fg-muted">
+          Independent artists run their own timed auctions. Collectors follow them as they unfold, bid in real time and win the
+          moment the clock stops. Step through the frames to see how it all fits together.
         </p>
-      </Section>
+      </header>
 
-      <Section title="For collectors">
-        <ul>
-          <li>Every piece is original work, uploaded by the artist who made it.</li>
-          <li>Prices, bids and countdowns update live. No refreshing.</li>
-          <li>Transparent bidding: every bid shows who placed it, how much and when.</li>
-          <li>
-            You'll be alerted the moment you're outbid. See <Link to={paths.howItWorks}>how bidding works</Link>.
-          </li>
-        </ul>
-      </Section>
+      <FrameJourney />
 
-      <Section title="For artists">
-        <ul>
-          <li>Build a profile, upload work (images are optimised automatically) and schedule auctions in minutes.</li>
-          <li>Set your own starting price, minimum raise and auction length.</li>
-          <li>Late bids extend the clock, so every piece gets a fair finish.</li>
-          <li>
-            <Link to={`${paths.register}?role=artist`}>Create an artist account</Link> to get started.
-          </li>
-        </ul>
-      </Section>
-
-      <Section title="What powers it">
-        <p>
-          ArtBid is a full MERN application: live bidding over WebSockets, a race-safe auction engine, secure payments
-          through Razorpay and an exhibition-style gallery, including walkable 3D rooms.
-        </p>
-      </Section>
-    </InfoPage>
+      <footer className="mx-auto mt-14 max-w-3xl border-t border-line pt-8 text-center text-sm text-fg-muted [&_a]:text-accent [&_a]:underline-offset-4 hover:[&_a]:underline">
+        Want the details? Read <Link to={paths.howItWorks}>how bidding works</Link>, our <Link to={paths.refunds}>refund</Link>{' '}
+        and <Link to={paths.delivery}>delivery</Link> policies, or <Link to={paths.contact}>get in touch</Link>.
+      </footer>
+    </div>
   );
 }
