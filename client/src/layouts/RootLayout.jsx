@@ -38,6 +38,9 @@ const FOOTER_COLUMNS = [
     title: 'ArtBid',
     links: [
       { to: paths.about, label: 'About' },
+      { to: paths.contact, label: 'Contact us' },
+      { to: paths.refunds, label: 'Refunds & cancellations' },
+      { to: paths.delivery, label: 'Delivery' },
       { to: paths.terms, label: 'Terms of use' },
       { to: paths.privacy, label: 'Privacy' },
     ],

@@ -15,6 +15,9 @@ const STATIC_PATHS = [
   '/how-it-works',
   '/terms',
   '/privacy',
+  '/refunds',
+  '/delivery',
+  '/contact',
 ];
 
 async function list(path) {

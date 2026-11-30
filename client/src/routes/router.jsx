@@ -39,6 +39,9 @@ export const router = createBrowserRouter([
       { path: 'how-it-works', handle: { title: 'How bidding works' }, lazy: lazyPage(() => import('@/pages/info/HowItWorksPage')) },
       { path: 'terms', handle: { title: 'Terms of use' }, lazy: lazyPage(() => import('@/pages/info/TermsPage')) },
       { path: 'privacy', handle: { title: 'Privacy' }, lazy: lazyPage(() => import('@/pages/info/PrivacyPage')) },
+      { path: 'refunds', handle: { title: 'Refunds & cancellations' }, lazy: lazyPage(() => import('@/pages/info/RefundPage')) },
+      { path: 'delivery', handle: { title: 'Delivery' }, lazy: lazyPage(() => import('@/pages/info/DeliveryPage')) },
+      { path: 'contact', handle: { title: 'Contact us' }, lazy: lazyPage(() => import('@/pages/info/ContactPage')) },
 
       // Guests only
       {

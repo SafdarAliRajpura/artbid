@@ -23,4 +23,7 @@ export const paths = {
   howItWorks: '/how-it-works',
   terms: '/terms',
   privacy: '/privacy',
+  refunds: '/refunds',
+  delivery: '/delivery',
+  contact: '/contact',
 };

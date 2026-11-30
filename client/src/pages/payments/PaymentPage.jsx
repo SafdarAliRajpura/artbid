@@ -151,6 +151,10 @@ function PaymentPanel({ data, onPaid }) {
             </svg>
             Secured by Razorpay · UPI, cards, netbanking and wallets
           </p>
+          <p className="text-center text-xs text-fg-subtle [&_a]:text-fg-muted [&_a]:underline-offset-4 hover:[&_a]:text-accent hover:[&_a]:underline">
+            By paying you agree to our <Link to={paths.terms}>terms</Link>,{' '}
+            <Link to={paths.refunds}>refund policy</Link> and <Link to={paths.delivery}>delivery policy</Link>.
+          </p>
         </div>
       ) : (
         <p className="text-sm text-fg-muted">

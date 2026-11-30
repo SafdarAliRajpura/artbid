@@ -8,7 +8,7 @@ export default function TermsPage() {
       eyebrow="Legal"
       title="Terms of use"
       intro="The ground rules for using ArtBid, in plain language."
-      updated="27 November 2026"
+      updated="30 November 2026"
     >
       <DraftNotice />
 
@@ -40,10 +40,19 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Payments and delivery">
-        <p>
-          ArtBid does not process payments at this stage. After an auction ends, the artist receives the winner's
-          contact details to arrange payment and delivery directly.
-        </p>
+        <ul>
+          <li>
+            If you win, pay your winning bid within 48 hours on the payment page. Payments are processed by Razorpay;
+            ArtBid never sees your card or bank details.
+          </li>
+          <li>
+            The artist delivers the original file digitally after payment, as described in our{' '}
+            <Link to={paths.delivery}>delivery policy</Link>.
+          </li>
+          <li>
+            Cancellations and refunds follow our <Link to={paths.refunds}>refunds & cancellations policy</Link>.
+          </li>
+        </ul>
       </Section>
 
       <Section title="Content and conduct">

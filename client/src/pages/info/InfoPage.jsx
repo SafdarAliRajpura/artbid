@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { paths } from '@/routes/paths';
 
-/** Shared layout for the editorial / trust pages (About, How it works, Terms, Privacy). */
+/** Shared layout for the editorial / trust pages (About, How it works, Terms, Privacy, policies, Contact). */
 export function InfoPage({ eyebrow, title, metaTitle, intro, description, updated, children }) {
   usePageMeta({ title: metaTitle ?? title, description: description ?? intro });
 
