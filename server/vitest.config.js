@@ -18,6 +18,7 @@ export default defineConfig({
       RAZORPAY_KEY_ID: 'rzp_test_unit',
       RAZORPAY_KEY_SECRET: 'unit-key-secret',
       RAZORPAY_WEBHOOK_SECRET: 'unit-webhook-secret',
+      CONTACT_INBOX: 'inbox@artbid.test',
     },
   },
 });

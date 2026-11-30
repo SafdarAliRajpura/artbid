@@ -6,4 +6,5 @@ export { Bid } from './Bid.js';
 export { Notification } from './Notification.js';
 export { Payment } from './Payment.js';
 export { PaymentEvent } from './PaymentEvent.js';
+export { ContactMessage } from './ContactMessage.js';
 export { RevokedToken, revokeToken, isRevoked } from './RevokedToken.js';

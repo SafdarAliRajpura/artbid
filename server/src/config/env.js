@@ -79,4 +79,6 @@ export const env = Object.freeze({
   }),
   paymentWindowHours: Math.max(1, Number(process.env.PAYMENT_WINDOW_HOURS) || 48),
   mailFrom: process.env.MAIL_FROM || 'ArtBid <no-reply@artbid.test>',
+  // Where contact-form messages are delivered (your own inbox). Without it they're only saved.
+  contactInbox: (process.env.CONTACT_INBOX || '').trim(),
 });

@@ -62,6 +62,19 @@ export const bidLimiter = rateLimit({
   },
 });
 
+/** 5 contact-form messages per hour per network: plenty for people, a wall for spam scripts. */
+export const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  skipFailedRequests: true, // a form sent back for a typo doesn't use up an attempt
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: { message: "You've sent several messages already. Please wait a while before sending another." },
+  },
+});
+
 /** 20 payment requests (create order / verify) per minute per signed-in user. Must run after authenticate. */
 export const paymentLimiter = rateLimit({
   windowMs: 60 * 1000,

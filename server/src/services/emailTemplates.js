@@ -3,7 +3,7 @@ import { formatRupees } from '../utils/money.js';
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-function layout({ heading, body, cta, url }) {
+function layout({ heading, body, cta, url, footer = "You're receiving this because you take part in auctions on ArtBid." }) {
   return `<!doctype html>
 <html><body style="margin:0;background:#0b0b0d;font-family:Inter,Arial,sans-serif;color:#f3eee3">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0d;padding:32px 16px"><tr><td align="center">
@@ -13,7 +13,7 @@ function layout({ heading, body, cta, url }) {
       <tr><td style="padding-top:12px;font-size:15px;line-height:1.6;color:#a89f8e">${body}</td></tr>
       <tr><td style="padding-top:28px"><a href="${url}" style="display:inline-block;background:#c9a24d;color:#0b0b0d;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:6px">${cta}</a></td></tr>
     </table>
-    <p style="margin-top:16px;font-size:12px;color:#6b6457">You're receiving this because you take part in auctions on ArtBid.</p>
+    <p style="margin-top:16px;font-size:12px;color:#6b6457">${footer}</p>
   </td></tr></table></body></html>`;
 }
 
@@ -61,6 +61,46 @@ export function soldEmail({ name, title, amount, url, buyerName, buyerEmail }) {
     body: `<strong style="color:#f3eee3">"${escapeHtml(title)}"</strong> sold for <strong style="color:#c9a24d">${formatRupees(amount)}</strong> to ${escapeHtml(buyerName)} (${escapeHtml(buyerEmail)}). Reach out to arrange delivery of the original file.`,
     cta: 'View the auction',
     url,
+  });
+  return { subject, text, html };
+}
+
+const paragraphs = (text) => escapeHtml(text).replace(/\r?\n/g, '<br>');
+
+/** A contact-form message, delivered to the ArtBid inbox. Reply-To is the sender. */
+export function contactInboxEmail({ name, email, topic, reference, message, receivedAt, signedIn }) {
+  const subject = `[ArtBid contact] ${topic}: ${name}`;
+  const lines = [
+    `From: ${name} <${email}>${signedIn ? ' (signed in)' : ''}`,
+    `Topic: ${topic}`,
+    reference ? `Reference: ${reference}` : null,
+    `Received: ${receivedAt}`,
+    '',
+    message,
+  ].filter((line) => line !== null);
+  const row = (label, value) =>
+    `<tr><td style="padding:4px 12px 4px 0;color:#6b6457;white-space:nowrap">${label}</td><td style="padding:4px 0;color:#f3eee3">${value}</td></tr>`;
+  const html = layout({
+    heading: escapeHtml(topic),
+    body: `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px">${row('From', `${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;${signedIn ? ' · signed in' : ''}`)}${reference ? row('Reference', escapeHtml(reference)) : ''}${row('Received', escapeHtml(receivedAt))}</table>
+      <div style="margin-top:18px;padding:16px;border-left:3px solid #c9a24d;background:#0b0b0d;color:#f3eee3;font-size:15px;line-height:1.6">${paragraphs(message)}</div>`,
+    cta: `Reply to ${escapeHtml(name)}`,
+    footer: 'Sent from the contact form on ArtBid. Replying goes straight to the sender.',
+    url: `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: ${topic}`)}`,
+  });
+  return { subject, text: lines.join('\n'), html };
+}
+
+/** "We've got your message": sent back to the person who wrote in. */
+export function contactAckEmail({ name, topic, message, url, replyWithinDays = 2 }) {
+  const subject = 'We received your message: ArtBid';
+  const text = `Hi ${name},\n\nThanks for getting in touch about "${topic}". We usually reply within ${replyWithinDays} working days.\n\nYour message:\n${message}\n\nArtBid`;
+  const html = layout({
+    heading: `Thanks, ${escapeHtml(name)}.`,
+    body: `We received your message about <strong style="color:#f3eee3">${escapeHtml(topic)}</strong> and usually reply within ${replyWithinDays} working days.<div style="margin-top:16px;padding:14px;border-left:3px solid #2a2a32;color:#a89f8e;font-size:14px;line-height:1.6">${paragraphs(message)}</div>`,
+    cta: 'Back to ArtBid',
+    url,
+    footer: "You're receiving this because you sent a message through ArtBid's contact form."
   });
   return { subject, text, html };
 }

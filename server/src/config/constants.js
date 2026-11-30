@@ -40,6 +40,16 @@ export const NOTIFICATION_TYPES = Object.freeze({
   SYSTEM: 'system',
 });
 
+/** What a contact-form message is about (value → label shown in emails). */
+export const CONTACT_TOPICS = Object.freeze({
+  general: 'General question',
+  auction: 'Bidding or an auction',
+  payment: 'Payment',
+  delivery: 'Delivery',
+  account: 'My account',
+  bug: 'Report a bug',
+});
+
 /** Where the winner's payment for an ended auction stands (kept on the auction). */
 export const AUCTION_PAYMENT = Object.freeze({
   NONE: 'none',         // no winner, or ended before payments existed

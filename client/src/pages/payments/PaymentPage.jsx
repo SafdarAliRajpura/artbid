@@ -163,6 +163,15 @@ function PaymentPanel({ data, onPaid }) {
         </p>
       )}
 
+      <p className="text-center text-xs text-fg-subtle">
+        <Link
+          to={`${paths.contact}?topic=payment${data.payment?.reference ? `&ref=${encodeURIComponent(data.payment.reference)}` : ''}`}
+          className="underline-offset-4 hover:text-accent hover:underline"
+        >
+          Need help with this payment?
+        </Link>
+      </p>
+
       {data.testMode && data.canPay && (
         <p className="rounded-md border border-dashed border-warning/40 px-3 py-2 text-xs text-warning">
           Test mode: no real money is taken. Pay with a Razorpay test card or the UPI id success@razorpay.
