@@ -105,7 +105,7 @@ function HeaderLogo() {
 // a gold underline sweeps in under the link you point at, and stays under the current page
 const desktopLink = ({ isActive }) =>
   cn(
-    'relative py-1 text-sm tracking-wide transition-colors duration-200',
+    'relative whitespace-nowrap py-1 text-sm tracking-wide transition-colors duration-200',
     'after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300 after:ease-gallery',
     isActive ? 'text-fg after:scale-x-100' : 'text-fg-muted after:scale-x-0 hover:text-fg hover:after:scale-x-100'
   );
@@ -151,6 +151,14 @@ export default function RootLayout() {
     ...(isBidder ? [{ to: paths.myBids, label: 'My bids' }] : []),
   ];
 
+  // the pages people look for first when they want to know who we are or reach us
+  const infoItems = [
+    // on narrower laptops the top bar only has room for About and Contact; this one waits for xl
+    { to: paths.howItWorks, label: 'How it works', wideOnly: true },
+    { to: paths.about, label: 'About us' },
+    { to: paths.contact, label: 'Contact us' },
+  ];
+
   async function handleMobileLogout() {
     closeMenu();
     await logout();
@@ -167,12 +175,16 @@ export default function RootLayout() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 md:bg-canvas/80 md:backdrop-blur-md">
-        <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between">
+        <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between gap-6">
           <HeaderLogo />
 
-          <div className="hidden items-center gap-8 md:flex">
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className={desktopLink}>
+          <div className="hidden items-center gap-5 lg:flex xl:gap-8">
+            {[...navItems, ...infoItems].map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={(state) => cn(desktopLink(state), item.wideOnly && 'hidden xl:inline')}
+              >
                 {item.label}
               </NavLink>
             ))}
@@ -199,7 +211,7 @@ export default function RootLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 lg:hidden">
             <ThemeToggle />
             {isAuthenticated && <NotificationBell />}
             <button
@@ -246,7 +258,7 @@ export default function RootLayout() {
           id="mobile-menu"
           inert={!menuOpen}
           className={cn(
-            'grid border-line transition-[grid-template-rows,border-color] duration-300 ease-gallery md:hidden',
+            'grid border-line transition-[grid-template-rows,border-color] duration-300 ease-gallery lg:hidden',
             menuOpen ? 'grid-rows-[1fr] border-t' : 'grid-rows-[0fr] border-t border-transparent'
           )}
         >
@@ -262,6 +274,14 @@ export default function RootLayout() {
                   {item.label}
                 </NavLink>
               ))}
+
+              <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3">
+                {infoItems.map((item) => (
+                  <NavLink key={item.to} to={item.to} className={mobileLink} onClick={closeMenu}>
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
 
               {isAuthenticated && (
                 <div className="mt-3 border-t border-line pt-4">
