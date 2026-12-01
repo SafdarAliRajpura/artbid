@@ -146,15 +146,12 @@ export default function RootLayout() {
   const navItems = [
     { to: paths.auctions, label: 'Auctions' },
     { to: paths.gallery, label: 'Gallery' },
-    { to: paths.exhibitions, label: 'Exhibitions' },
     ...(isArtist ? [{ to: paths.studio, label: 'Studio' }] : []),
-    ...(isBidder ? [{ to: paths.myBids, label: 'My bids' }] : []),
   ];
 
   // the pages people look for first when they want to know who we are or reach us
   const infoItems = [
-    // on narrower laptops the top bar only has room for About and Contact; this one waits for xl
-    { to: paths.howItWorks, label: 'How it works', wideOnly: true },
+    { to: paths.howItWorks, label: 'How it works' },
     { to: paths.about, label: 'About us' },
     { to: paths.contact, label: 'Contact us' },
   ];
@@ -180,11 +177,7 @@ export default function RootLayout() {
 
           <div className="hidden items-center gap-5 lg:flex xl:gap-8">
             {[...navItems, ...infoItems].map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={(state) => cn(desktopLink(state), item.wideOnly && 'hidden xl:inline')}
-              >
+              <NavLink key={item.to} to={item.to} className={desktopLink}>
                 {item.label}
               </NavLink>
             ))}
@@ -296,6 +289,12 @@ export default function RootLayout() {
                     {isArtist && artistProfile && (
                       <NavLink to={paths.artist(artistProfile.slug)} className={mobileLink} onClick={closeMenu}>
                         Public profile
+                      </NavLink>
+                    )}
+                    {/* the account menu's link on desktop; phones have no account menu */}
+                    {isBidder && (
+                      <NavLink to={paths.myBids} className={mobileLink} onClick={closeMenu}>
+                        My bids
                       </NavLink>
                     )}
                     <NavLink to={paths.notifications} className={mobileLink} onClick={closeMenu}>
