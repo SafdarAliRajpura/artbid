@@ -115,6 +115,7 @@ export function AuthProvider({ children }) {
       isAuthenticated: session.status === 'authenticated',
       isArtist: session.user?.role === ROLES.ARTIST,
       isBidder: session.user?.role === ROLES.BIDDER,
+      isAdmin: session.user?.role === ROLES.ADMIN,
       login,
       register,
       logout,

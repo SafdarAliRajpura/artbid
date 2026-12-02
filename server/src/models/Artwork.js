@@ -52,6 +52,10 @@ const artworkSchema = new Schema(
       default: ARTWORK_STATUS.AVAILABLE,
       index: true,
     },
+    // Hidden by an admin: gone from every public page; the artist still sees it, with the reason
+    hidden: { type: Boolean, default: false, index: true },
+    hiddenReason: { type: String, trim: true, maxlength: 300, default: '' },
+    hiddenAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

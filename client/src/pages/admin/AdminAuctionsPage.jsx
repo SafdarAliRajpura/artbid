@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { paths } from '@/routes/paths';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { usePagedList } from '@/hooks/usePagedList';
+import { useToast } from '@/context/ToastContext';
+import { AuctionStatusBadge, Badge, Button } from '@/components/ui';
+import { formatDateTime, formatPrice } from '@/lib/format';
+import { adminApi } from '@/features/admin/api';
+import { ReasonDialog, SearchBox, Tabs, Thumb } from '@/features/admin/components';
+import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter } from '@/features/admin/listing';
+
+const STATUSES = [
+  { value: '', label: 'All' },
+  { value: 'live', label: 'Live' },
+  { value: 'scheduled', label: 'Upcoming' },
+  { value: 'ended', label: 'Ended' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+const COLUMNS = [
+  { key: 'lot', label: 'Lot' },
+  { key: 'status', label: 'Status' },
+  { key: 'price', label: 'Price', className: 'text-right' },
+  { key: 'bids', label: 'Bids', className: 'text-right' },
+  { key: 'leader', label: 'Leader / winner' },
+  { key: 'when', label: 'Ends' },
+  { key: 'payment', label: 'Payment' },
+  { key: 'actions', label: '', className: 'text-right' },
+];
+
+/** /admin/auctions — every auction, with a way to stop one that shouldn't run. */
+export default function AdminAuctionsPage() {
+  usePageMeta({ title: 'Auctions' });
+  const toast = useToast();
+  const [status, setStatus] = useQueryFilter('status');
+  const [q, setQ] = useQueryFilter('q');
+  const [cancelling, setCancelling] = useState(null);
+  const list = usePagedList((page, signal) => adminApi.auctions({ status, q, page, limit: 20 }, signal), [status, q]);
+  const counts = list.meta?.counts ?? {};
+  const all = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Manage"
+        title="Auctions"
+        description="Every auction on ArtBid. Cancel one that breaks the rules: its artist and bidders are told straight away, and nobody pays."
+      />
+      <Toolbar>
+        <Tabs
+          label="Filter by status"
+          value={status}
+          onChange={setStatus}
+          options={STATUSES.map((s) => ({ ...s, count: s.value ? (counts[s.value] ?? 0) : all || undefined }))}
+        />
+        <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
+      </Toolbar>
+
+      <DataTable
+        list={list}
+        columns={COLUMNS}
+        empty="No auctions match."
+        row={(a) => [
+          <Link key="lot" to={paths.auction(a.id)} className="group flex items-center gap-3">
+            <Thumb image={a.image} />
+            <span className="min-w-0">
+              <span className="block max-w-56 truncate text-fg group-hover:text-accent">{a.title}</span>
+              <span className="block text-xs text-fg-subtle">
+                {a.artist}
+                {a.artworkHidden && (
+                  <Badge tone="warning" className="ml-2">
+                    Hidden
+                  </Badge>
+                )}
+              </span>
+            </span>
+          </Link>,
+          <span key="s">
+            <AuctionStatusBadge status={a.status} />
+            {a.status === 'cancelled' && a.cancelledBy === 'admin' && (
+              <span className="mt-1 block max-w-40 truncate text-xs text-fg-subtle" title={a.cancelReason}>
+                By an admin: {a.cancelReason}
+              </span>
+            )}
+          </span>,
+          <span key="p" className="tabular-nums text-fg">
+            {formatPrice(a.currentPrice)}
+          </span>,
+          <span key="b" className="tabular-nums">
+            {a.bidCount}
+          </span>,
+          <span key="l" className="text-fg-muted">
+            {a.leader ?? '—'}
+          </span>,
+          <span key="w" className="whitespace-nowrap text-xs text-fg-muted">
+            {formatDateTime(a.status === 'scheduled' ? a.startTime : a.endTime)}
+            {a.status === 'scheduled' && <span className="block text-fg-subtle">opens</span>}
+          </span>,
+          <PaymentBadge key="pay" status={a.status === 'ended' ? a.paymentStatus : null} />,
+          ['scheduled', 'live'].includes(a.status) ? (
+            <Button key="x" size="sm" variant="ghost" className="text-danger hover:text-danger" onClick={() => setCancelling(a)}>
+              Cancel
+            </Button>
+          ) : null,
+        ]}
+      />
+
+      <ReasonDialog
+        open={Boolean(cancelling)}
+        onClose={() => setCancelling(null)}
+        title={cancelling?.status === 'live' ? 'Stop this live auction?' : 'Cancel this auction?'}
+        description={
+          cancelling
+            ? `"${cancelling.title}" by ${cancelling.artist}.${cancelling.bidCount ? ` Its ${cancelling.bidCount} bid${cancelling.bidCount === 1 ? '' : 's'} won't count and no one wins it.` : ''} The artist and every bidder are told why.`
+            : ''
+        }
+        reasonHint="Sent to the artist and kept in the action log."
+        confirmLabel="Cancel auction"
+        onConfirm={async ({ reason }) => {
+          const result = await adminApi.cancelAuction(cancelling.id, reason);
+          list.updateItem(cancelling.id, (item) => ({ ...item, ...result }));
+          toast.show({ tone: 'success', title: 'Auction cancelled', message: 'The artist and bidders have been told.' });
+        }}
+      />
+    </div>
+  );
+}

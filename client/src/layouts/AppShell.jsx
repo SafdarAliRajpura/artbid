@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { ToastProvider } from '@/context/ToastContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { TitleManager, RouteAnnouncer } from '@/components/layout/RouteEffects';
@@ -24,7 +24,11 @@ function BootLoaderDismiss() {
   return null;
 }
 
+/** The admin dashboard brings its own full-screen layout (no public header or footer). */
+const inDashboard = (pathname) => pathname === '/admin' || pathname.startsWith('/admin/');
+
 export default function AppShell() {
+  const { pathname } = useLocation();
   return (
     <ToastProvider>
       <NotificationProvider>
@@ -33,7 +37,7 @@ export default function AppShell() {
         <TitleManager />
         <RouteAnnouncer />
         <OfflineBanner />
-        <RootLayout />
+        {inDashboard(pathname) ? <Outlet /> : <RootLayout />}
       </NotificationProvider>
     </ToastProvider>
   );

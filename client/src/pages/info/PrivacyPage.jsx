@@ -34,6 +34,10 @@ export default function PrivacyPage() {
             to other people.
           </li>
           <li>When you win, the artist receives your name and email so they can deliver the artwork, and is told once you've paid.</li>
+          <li>
+            ArtBid's staff can see account details, bids, payments and contact messages in order to run auctions, handle
+            support and keep the site safe. Every change they make to an account, auction, artwork or payment is logged.
+          </li>
         </ul>
       </Section>
 

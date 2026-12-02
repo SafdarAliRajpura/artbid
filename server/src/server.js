@@ -4,6 +4,7 @@ import { connectDB, disconnectDB, ensureIndexes } from './config/db.js';
 import { createApp } from './app.js';
 import { initSocket } from './sockets/index.js';
 import { registerNotificationListeners } from './services/notificationListeners.js';
+import { registerAdminFeed } from './services/adminFeed.js';
 import { startAuctionScheduler, stopAuctionScheduler } from './services/auctionLifecycle.js';
 
 async function start() {
@@ -16,6 +17,7 @@ async function start() {
   const server = http.createServer(app);
   const io = initSocket(server);
   registerNotificationListeners();
+  registerAdminFeed();
 
   server.listen(env.port, () => {
     console.log(`✔ ArtBid API running on http://localhost:${env.port} (${env.nodeEnv})`);

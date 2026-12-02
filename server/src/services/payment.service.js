@@ -9,6 +9,7 @@ import { verifyPaymentSignature, verifyWebhookSignature } from '../utils/razorpa
 import { notify } from './notification.service.js';
 import { sendEmail } from './email.service.js';
 import { paymentReceiptEmail, salePaidEmail } from './emailTemplates.js';
+import { publishActivity, ACTIVITY } from './adminFeed.js';
 
 /**
  * Payments for won auctions (Razorpay Orders + Standard Checkout).
@@ -138,6 +139,13 @@ async function announcePaid(payment) {
   ]);
   const title = auction?.artwork?.title ?? 'your artwork';
   const rupees = payment.amount / 100;
+  publishActivity({
+    type: ACTIVITY.PAYMENT,
+    title: `${buyer?.name ?? 'A collector'} paid ${formatRupees(rupees)}`,
+    detail: `for "${title}"`,
+    amount: rupees,
+    link: '/admin/payments',
+  });
   const data = { auctionId: String(payment.auction), artworkId: String(payment.artwork), title, amount: rupees };
 
   await Promise.all([
@@ -279,6 +287,7 @@ export async function applyRefund({ refundId, paymentId, amount, status }) {
       { $set: { paymentStatus: AUCTION_PAYMENT.REFUNDED } }
     );
     if (auction) {
+      publishActivity({ type: ACTIVITY.REFUND, title: `Refunded ${formatRupees(payment.amount / 100)}`, detail: 'The full payment went back to the buyer', amount: payment.amount / 100, link: '/admin/payments' });
       await notify({
         user: payment.buyer,
         type: NOTIFICATION_TYPES.SYSTEM,
@@ -289,6 +298,34 @@ export async function applyRefund({ refundId, paymentId, amount, status }) {
     }
   }
   return true;
+}
+
+/**
+ * An admin refunds a paid sale, in full or in part (`amount` in paise; default: what's left).
+ * Razorpay processes it; the result (and any later webhook) is recorded by applyRefund.
+ */
+export async function refundPayment(paymentId, { amount, reason = '' } = {}) {
+  const payment = await Payment.findById(paymentId);
+  if (!payment) throw ApiError.notFound('Payment not found');
+  if (![PAID, PARTIALLY_REFUNDED].includes(payment.status) || !payment.razorpayPaymentId) {
+    throw ApiError.conflict('Only paid payments can be refunded');
+  }
+
+  const pending = payment.refunds.filter((r) => r.status === 'pending').reduce((sum, r) => sum + r.amount, 0);
+  const remaining = payment.amount - payment.amountRefunded - pending;
+  if (remaining <= 0) throw ApiError.conflict('This payment has already been refunded in full');
+  const value = amount ?? remaining;
+  if (value > remaining) throw ApiError.badRequest(`You can refund at most ${formatRupees(remaining / 100)}`);
+
+  const refund = await callRazorpay('refund', () =>
+    razorpay().payments.refund(payment.razorpayPaymentId, {
+      amount: value,
+      speed: 'normal',
+      notes: { app: 'artbid', reason: reason.slice(0, 200) || 'refund by ArtBid' },
+    })
+  );
+  await applyRefund({ refundId: refund.id, paymentId: payment.razorpayPaymentId, amount: refund.amount, status: refund.status });
+  return { payment: await Payment.findById(payment._id), refund: { id: refund.id, amount: refund.amount, status: refund.status } };
 }
 
 /* ---------- Webhooks ---------- */

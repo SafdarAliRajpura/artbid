@@ -66,3 +66,4 @@ export const requireRole =
 
 export const requireArtist = requireRole(ROLES.ARTIST);
 export const requireBidder = requireRole(ROLES.BIDDER);
+export const requireAdmin = requireRole(ROLES.ADMIN);

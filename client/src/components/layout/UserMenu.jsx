@@ -13,7 +13,7 @@ const itemClass = ({ isActive }) =>
   );
 
 export function UserMenu() {
-  const { user, artistProfile, isArtist, logout } = useAuth();
+  const { user, artistProfile, isArtist, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
@@ -38,7 +38,12 @@ export function UserMenu() {
     };
   }, [open]);
 
-  const items = isArtist
+  const items = isAdmin
+    ? [
+        { to: paths.admin, label: 'Dashboard' },
+        { to: paths.notifications, label: 'Notifications' },
+      ]
+    : isArtist
     ? [
         { to: paths.studio, label: 'Studio' },
         ...(artistProfile ? [{ to: paths.artist(artistProfile.slug), label: 'Public profile' }] : []),

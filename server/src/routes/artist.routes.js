@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { authenticate, requireArtist } from '../middleware/auth.js';
+import { authenticate, optionalAuth, requireArtist } from '../middleware/auth.js';
 import { uploadSingleImage } from '../middleware/upload.js';
 import { slugParams } from '../validators/common.js';
 import { listArtistsQuery, updateProfileBody } from '../validators/artist.schemas.js';
@@ -25,6 +25,6 @@ router.put('/me/avatar', authenticate, requireArtist, uploadSingleImage, uploadP
 router.put('/me/cover', authenticate, requireArtist, uploadSingleImage, uploadProfileImage('cover'));
 
 router.get('/:slug', validate({ params: slugParams }), getArtist);
-router.get('/:slug/artworks', validate({ params: slugParams, query: listArtworksQuery }), listArtistArtworks);
+router.get('/:slug/artworks', optionalAuth, validate({ params: slugParams, query: listArtworksQuery }), listArtistArtworks);
 
 export default router;

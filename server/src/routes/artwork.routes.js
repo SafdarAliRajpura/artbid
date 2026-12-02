@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { authenticate, requireArtist } from '../middleware/auth.js';
+import { authenticate, optionalAuth, requireArtist } from '../middleware/auth.js';
 import { uploadArtworkImages } from '../middleware/upload.js';
 import { idParams } from '../validators/common.js';
 import { listArtworksQuery, createArtworkBody, updateArtworkBody } from '../validators/artwork.schemas.js';
@@ -14,7 +14,7 @@ import {
 
 const router = Router();
 
-router.get('/', validate({ query: listArtworksQuery }), listArtworks);
+router.get('/', optionalAuth, validate({ query: listArtworksQuery }), listArtworks);
 router.post(
   '/',
   authenticate,
@@ -23,7 +23,7 @@ router.post(
   validate({ body: createArtworkBody }),
   createArtwork
 );
-router.get('/:id', validate({ params: idParams }), getArtwork);
+router.get('/:id', optionalAuth, validate({ params: idParams }), getArtwork);
 router.patch('/:id', authenticate, requireArtist, validate({ params: idParams, body: updateArtworkBody }), updateArtwork);
 router.delete('/:id', authenticate, requireArtist, validate({ params: idParams }), deleteArtwork);
 

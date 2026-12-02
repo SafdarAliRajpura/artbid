@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { paths } from '@/routes/paths';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { useSocketEvent } from '@/hooks/useSocket';
+import { Alert, Button, Skeleton } from '@/components/ui';
+import { syncServerClock } from '@/lib/clock';
+import { formatDateTime, formatPrice } from '@/lib/format';
+import { adminApi } from '@/features/admin/api';
+import { applyAuctionUpdate } from '@/features/admin/adminMath';
+import { ActivityFeed, CountUp, Panel, Thumb } from '@/features/admin/components';
+import { LiveFloor } from '@/features/admin/LiveFloor';
+import { useActivityFeed } from '@/features/admin/useActivityFeed';
+
+const LEAVE_AFTER_MS = 6000; // an ended lot stays on the floor long enough to see its SOLD tag
+
+/** /admin/live — every live auction at once, in 3D, with bids pulsing in as they happen. */
+export default function AdminLivePage() {
+  usePageMeta({ title: 'Live floor' });
+  const [state, setState] = useState({ status: 'loading', live: [], next: [], error: null });
+  const [events, setEvents] = useState([]);
+
+  const load = useCallback(() => {
+    const controller = new AbortController();
+    const started = Date.now();
+    adminApi
+      .live(controller.signal)
+      .then((data) => {
+        syncServerClock(data.serverTime, started);
+        setState({ status: 'success', live: data.live, next: data.next, error: null });
+      })
+      .catch((error) => error?.name !== 'CanceledError' && setState((s) => ({ ...s, status: 'error', error })));
+    return () => controller.abort();
+  }, []);
+  useEffect(() => load(), [load]);
+
+  const feed = useActivityFeed();
+  const consumed = useCallback(() => setEvents([]), []);
+
+  // price, bids and clock changes for the lots on the floor
+  useSocketEvent('admin:auction', (update) => {
+    const lot = state.live.find((l) => l.auctionId === update.auctionId);
+    if (!lot) {
+      if (update.status === 'live') load(); // a new auction went live: fetch it with its artwork
+      return;
+    }
+    setState((s) => ({ ...s, live: applyAuctionUpdate(s.live, update) }));
+    const ended = update.status === 'ended' || update.status === 'cancelled';
+    // a pulse for a new bid only (an extension of the clock reports the same bid count)
+    if (ended || update.bidCount > lot.bidCount) {
+      setEvents((queue) => [
+        ...queue,
+        ended
+          ? { kind: 'end', auctionId: update.auctionId, status: update.status, bidCount: update.bidCount }
+          : { kind: 'bid', auctionId: update.auctionId, currentPrice: update.currentPrice, bidCount: update.bidCount },
+      ]);
+    }
+    if (ended) {
+      setTimeout(
+        () => setState((s) => ({ ...s, live: s.live.filter((lot) => lot.auctionId !== update.auctionId) })),
+        LEAVE_AFTER_MS
+      );
+    }
+  });
+
+  const totalBids = state.live.reduce((sum, lot) => sum + lot.bidCount, 0);
+  const totalValue = state.live.reduce((sum, lot) => sum + lot.currentPrice, 0);
+  const watching = state.live.reduce((sum, lot) => sum + (lot.viewers ?? 0), 0);
+  const bidsOnly = feed.items.filter((item) =>
+    ['bid', 'auction_started', 'auction_ended', 'auction_cancelled'].includes(item.type)
+  );
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow text-accent">Right now</p>
+          <h1 className="mt-2 text-display-md">The live floor</h1>
+          <p className="mt-2 max-w-xl text-fg-muted">
+            Every live auction on its own plinth. A ring of light runs up when someone bids, and the lots closest to their finish
+            glow warmest.
+          </p>
+        </div>
+        <dl className="flex gap-6 text-right">
+          {[
+            ['Live', state.live.length, (n) => Math.round(n)],
+            ['Bids', totalBids, (n) => Math.round(n).toLocaleString('en-IN')],
+            ['On the floor', totalValue, formatPrice],
+            ['Watching', watching, (n) => Math.round(n)],
+          ].map(([label, value, format]) => (
+            <div key={label}>
+              <dt className="text-xs text-fg-subtle">{label}</dt>
+              <dd className="font-display text-2xl text-fg">
+                <CountUp value={value} format={format} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+
+      {state.status === 'error' && (
+        <Alert>
+          Couldn't load the live floor.{' '}
+          <Button variant="ghost" size="sm" onClick={load}>
+            Try again
+          </Button>
+        </Alert>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+        <Panel className="p-2 sm:p-2">
+          {state.status === 'loading' ? (
+            <Skeleton className="h-[460px] rounded-xl sm:h-[520px]" />
+          ) : state.live.length ? (
+            <LiveFloor lots={state.live} events={events} onConsumed={consumed} />
+          ) : (
+            <div className="grid h-[420px] place-items-center rounded-xl bg-[radial-gradient(ellipse_at_top,var(--accent-soft),transparent_65%)] px-6 text-center">
+              <div>
+                <p className="font-display text-3xl text-fg">The floor is quiet</p>
+                <p className="mt-2 text-fg-muted">No auctions are live right now.</p>
+                {state.next.length > 0 && (
+                  <ul className="mx-auto mt-6 max-w-sm space-y-2 text-left">
+                    {state.next.map((lot) => (
+                      <li key={lot.auctionId}>
+                        <Link
+                          to={paths.auction(lot.auctionId)}
+                          className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2 hover:border-line-strong"
+                        >
+                          <Thumb image={lot.image} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm text-fg">{lot.title}</span>
+                            <span className="block text-xs text-fg-subtle">Opens {formatDateTime(lot.startTime)}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+        </Panel>
+
+        <Panel eyebrow="Bids and results" title="On the floor" className="flex flex-col xl:max-h-[560px]">
+          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto">
+            <ActivityFeed
+              items={bidsOnly.slice(0, 30)}
+              freshKeys={feed.fresh}
+              emptyText="Bids will appear here the moment they're placed."
+            />
+          </div>
+        </Panel>
+      </div>
+    </div>
+  );
+}

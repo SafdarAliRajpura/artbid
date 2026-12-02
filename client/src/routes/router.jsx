@@ -80,6 +80,27 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // Admins only: the dashboard (its own layout; see AppShell)
+      {
+        path: 'admin',
+        element: <RequireAuth roles={[ROLES.ADMIN]} />,
+        children: [
+          {
+            lazy: async () => ({ Component: (await import('@/features/admin/AdminLayout')).default }),
+            children: [
+              { index: true, handle: { title: 'Dashboard' }, lazy: lazyPage(() => import('@/pages/admin/AdminOverviewPage')) },
+              { path: 'live', handle: { title: 'Live floor' }, lazy: lazyPage(() => import('@/pages/admin/AdminLivePage')) },
+              { path: 'auctions', handle: { title: 'Auctions · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminAuctionsPage')) },
+              { path: 'users', handle: { title: 'Users · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminUsersPage')) },
+              { path: 'artworks', handle: { title: 'Artworks · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminArtworksPage')) },
+              { path: 'payments', handle: { title: 'Payments · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminPaymentsPage')) },
+              { path: 'messages', handle: { title: 'Messages · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminMessagesPage')) },
+              { path: 'log', handle: { title: 'Action log · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminLogPage')) },
+            ],
+          },
+        ],
+      },
+
       ...devRoutes,
 
       { path: '*', handle: { title: 'Not found' }, element: <NotFoundPage /> },

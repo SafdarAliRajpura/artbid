@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
-import { User, ArtistProfile, Artwork, Auction, Bid, Notification } from '../models/index.js';
+import { User, ArtistProfile, Artwork, Auction, Bid, Notification, Payment, PaymentEvent, ContactMessage, AdminAction } from '../models/index.js';
+import { seedHistory, ADMIN } from './seedHistory.js';
 import { ROLES, ARTWORK_STATUS, AUCTION_STATUS, NOTIFICATION_TYPES } from '../config/constants.js';
 import { slugify } from '../utils/strings.js';
 import { isLocalMongoUri, redactMongoUri } from '../utils/mongoUri.js';
@@ -131,7 +132,7 @@ function buildBids(auctionId, plan, startTime, endTime, bidders) {
 async function run() {
   await connectDB();
 
-  const models = [Notification, Bid, Auction, Artwork, ArtistProfile, User];
+  const models = [AdminAction, ContactMessage, PaymentEvent, Payment, Notification, Bid, Auction, Artwork, ArtistProfile, User];
   console.log('… clearing collections');
   for (const Model of models) await Model.deleteMany({});
   for (const Model of models) await Model.syncIndexes();
@@ -264,13 +265,17 @@ async function run() {
 
   if (notifications.length) await Notification.create(notifications);
 
+  const history = await seedHistory({ now: NOW, passwordHash, artistUsers, profiles, bidders });
+
   console.log('\n✔ Seed complete');
   console.log(
-    `  ${artworks.length} artworks · ${AUCTIONS.length} auctions · ${bidTotal} bids · ${notifications.length} notifications\n`
+    `  ${artworks.length} artworks · ${AUCTIONS.length} auctions · ${bidTotal} bids · ${notifications.length} notifications\n` +
+      `  history: ${history.auctions} past auctions · ${history.bids} bids · ${history.payments} payments · ${history.messages} messages\n`
   );
   console.table([
     ...ARTISTS.map((a) => ({ name: a.name, email: a.email, role: ROLES.ARTIST, password: PASSWORD })),
     ...BIDDERS.map((b) => ({ name: b.name, email: b.email, role: ROLES.BIDDER, password: PASSWORD })),
+    { name: ADMIN.name, email: ADMIN.email, role: ROLES.ADMIN, password: PASSWORD },
   ]);
 }
 

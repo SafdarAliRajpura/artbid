@@ -7,4 +7,5 @@ export { Notification } from './Notification.js';
 export { Payment } from './Payment.js';
 export { PaymentEvent } from './PaymentEvent.js';
 export { ContactMessage } from './ContactMessage.js';
+export { AdminAction } from './AdminAction.js';
 export { RevokedToken, revokeToken, isRevoked } from './RevokedToken.js';

@@ -5,6 +5,7 @@ import { verifyToken } from '../utils/jwt.js';
 import { ROLES } from '../config/constants.js';
 import { BIDDER_PUBLIC_FIELDS, bidderAlias, publicBidder } from '../utils/bidderAlias.js';
 import { auctionEvents, AUCTION_EVENTS } from '../services/auctionEvents.js';
+import { adminFeed } from '../services/adminFeed.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const LOBBY = 'lobby';
@@ -15,11 +16,23 @@ const JOINS_PER_WINDOW = 20;
 export const ACTIVITY_THROTTLE_MS = 3000;
 export const auctionRoom = (id) => `auction:${id}`;
 export const userRoom = (id) => `user:${id}`;
+/** Signed-in admins only: the dashboard's live feed. */
+export const ADMIN_ROOM = 'admin';
 
 let io = null;
 let broadcastsRegistered = false;
 
 export const getIO = () => io;
+
+/** Drops every open connection of one account (it was just deactivated). */
+export function disconnectUser(userId) {
+  io?.in(userRoom(userId)).disconnectSockets(true);
+}
+
+/** How many people are watching each auction right now (for the admin Live floor). */
+export function viewerCounts(auctionIds) {
+  return Object.fromEntries(auctionIds.map((id) => [String(id), io?.sockets.adapter.rooms.get(auctionRoom(id))?.size ?? 0]));
+}
 
 function readCookie(header = '', name) {
   for (const part of header.split(';')) {
@@ -135,6 +148,9 @@ function registerBroadcasts() {
     }
     toRoomAndLobby('auction:ended', { ...summarize(auction), winner: publicBidder(auction._id, winner) });
   });
+
+  adminFeed.on('activity', (item) => io.to(ADMIN_ROOM).emit('admin:activity', item));
+  adminFeed.on('auction', (summary) => io.to(ADMIN_ROOM).emit('admin:auction', summary));
 }
 
 export function initSocket(httpServer) {
@@ -152,6 +168,7 @@ export function initSocket(httpServer) {
   io.on('connection', (socket) => {
     const user = socket.data.user;
     if (user) socket.join(userRoom(user._id));
+    if (user?.role === ROLES.ADMIN) socket.join(ADMIN_ROOM);
 
     const allowJoin = joinThrottle();
 

@@ -26,4 +26,12 @@ export const paths = {
   refunds: '/refunds',
   delivery: '/delivery',
   contact: '/contact',
+  admin: '/admin',
+  adminLive: '/admin/live',
+  adminAuctions: '/admin/auctions',
+  adminUsers: '/admin/users',
+  adminArtworks: '/admin/artworks',
+  adminPayments: '/admin/payments',
+  adminMessages: '/admin/messages',
+  adminLog: '/admin/log',
 };

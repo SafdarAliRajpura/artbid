@@ -22,6 +22,7 @@
     { "source": "/:page(login|register|about|how-it-works|terms|privacy|refunds|delivery|contact|notifications|studio|virtual-gallery)", "destination": "/index.html" },
     { "source": "/studio/:path*", "destination": "/index.html" },
     { "source": "/me/bids", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
     {
       "source": "/me/payments/:auctionId",
       "destination": "/index.html"

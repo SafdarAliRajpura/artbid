@@ -15,6 +15,9 @@ const contactMessageSchema = new Schema(
     user: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     ip: { type: String, default: '' },
     status: { type: String, enum: ['new', 'emailed', 'email_failed', 'no_inbox'], default: 'new' },
+    // Dealt with by an admin (null = still open)
+    handledAt: { type: Date, default: null },
+    handledBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true }
 );

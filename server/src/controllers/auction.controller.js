@@ -1,5 +1,5 @@
 import { Auction } from '../models/index.js';
-import { AUCTION_STATUS } from '../config/constants.js';
+import { AUCTION_STATUS, ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, created, paginate } from '../utils/respond.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
@@ -22,6 +22,9 @@ export async function listAuctions(req, res) {
 
   const filter = { status: status ? { $in: status } : { $ne: AUCTION_STATUS.CANCELLED } };
   if (artist) filter.artist = artist;
+  // lots whose artwork an admin hid: only their artist (and admins) still see them
+  const own = req.user && (req.user.role === ROLES.ADMIN || (artist && String(req.user._id) === String(artist)));
+  if (!own) filter.artworkHidden = { $ne: true };
 
   const [items, total] = await Promise.all([
     Auction.find(filter)
@@ -50,6 +53,13 @@ export async function getAuction(req, res) {
     .populate('highestBidder winner', BIDDER_PUBLIC_FIELDS);
 
   if (!auction) throw ApiError.notFound('Auction not found');
+  if (auction.artworkHidden) {
+    const viewer = req.user;
+    const involved =
+      viewer &&
+      (viewer.role === ROLES.ADMIN || String(viewer._id) === String(auction.artist) || String(viewer._id) === String(auction.winner?._id ?? auction.winner));
+    if (!involved) throw ApiError.notFound('Auction not found');
+  }
 
   ok(res, publicAuction(auction, req.user?._id), { serverTime: new Date().toISOString() });
 }

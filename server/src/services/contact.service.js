@@ -3,6 +3,7 @@ import { CONTACT_TOPICS } from '../config/constants.js';
 import { env } from '../config/env.js';
 import { sendEmail } from './email.service.js';
 import { contactAckEmail, contactInboxEmail } from './emailTemplates.js';
+import { publishActivity, ACTIVITY } from './adminFeed.js';
 
 /** Real people take a few seconds to fill the form; scripts post instantly. */
 export const MIN_FILL_MS = 3000;
@@ -72,6 +73,8 @@ export async function submitContact({ body, user, ip }) {
     user: user?._id ?? null,
     ip: ip ?? '',
   });
+
+  publishActivity({ type: ACTIVITY.MESSAGE, title: `New message from ${doc.name}`, detail: CONTACT_TOPICS[doc.topic] ?? 'Contact form', link: '/admin/messages' });
 
   const delivery = deliver(doc, body, user).catch((err) => console.error('✖ Contact delivery failed:', err.message));
   return { result: { received: true }, delivery };

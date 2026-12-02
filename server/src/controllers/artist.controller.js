@@ -1,5 +1,5 @@
 import { ArtistProfile, Artwork, Auction } from '../models/index.js';
-import { ARTWORK_STATUS, AUCTION_STATUS } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_STATUS, ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, paginate } from '../utils/respond.js';
 import { escapeRegex } from '../utils/strings.js';
@@ -8,8 +8,8 @@ import { saveImage, deleteImage } from '../services/storage/index.js';
 
 async function withStats(profile) {
   const [artworks, sold, liveAuctions] = await Promise.all([
-    Artwork.countDocuments({ profile: profile._id }),
-    Artwork.countDocuments({ profile: profile._id, status: ARTWORK_STATUS.SOLD }),
+    Artwork.countDocuments({ profile: profile._id, hidden: { $ne: true } }),
+    Artwork.countDocuments({ profile: profile._id, status: ARTWORK_STATUS.SOLD, hidden: { $ne: true } }),
     Auction.countDocuments({ profile: profile._id, status: AUCTION_STATUS.LIVE }),
   ]);
   return { ...profile.toJSON(), stats: { artworks, sold, liveAuctions } };
@@ -38,7 +38,7 @@ export async function listArtists(req, res) {
   ]);
 
   const counts = await Artwork.aggregate([
-    { $match: { profile: { $in: profiles.map((p) => p._id) } } },
+    { $match: { profile: { $in: profiles.map((p) => p._id) }, hidden: { $ne: true } } },
     { $group: { _id: '$profile', count: { $sum: 1 } } },
   ]);
   const countByProfile = new Map(counts.map((c) => [String(c._id), c.count]));
@@ -61,11 +61,14 @@ export async function getArtist(req, res) {
 }
 
 export async function listArtistArtworks(req, res) {
-  const profile = await ArtistProfile.findOne({ slug: req.valid.params.slug }).select('_id');
+  const profile = await ArtistProfile.findOne({ slug: req.valid.params.slug }).select('_id user');
   if (!profile) throw ApiError.notFound('Artist not found');
 
   const { medium, status, sort, page, limit } = req.valid.query;
   const filter = { profile: profile._id };
+  // artworks an admin hid: only their artist (in the studio) and admins still see them
+  const own = req.user && (req.user.role === ROLES.ADMIN || String(req.user._id) === String(profile.user));
+  if (!own) filter.hidden = { $ne: true };
   if (medium) filter.medium = { $in: medium };
   if (status) filter.status = { $in: status };
 

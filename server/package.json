@@ -12,6 +12,7 @@
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
     "race-test": "node src/scripts/race-test.js",
+    "make-admin": "node src/scripts/make-admin.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },

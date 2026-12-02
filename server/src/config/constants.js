@@ -1,6 +1,19 @@
 export const ROLES = Object.freeze({
   ARTIST: 'artist',
   BIDDER: 'bidder',
+  ADMIN: 'admin', // never chosen at sign-up: granted with `npm run make-admin`
+});
+
+/** What an admin did (kept in the admin action log). */
+export const ADMIN_ACTIONS = Object.freeze({
+  USER_DEACTIVATED: 'user.deactivated',
+  USER_REACTIVATED: 'user.reactivated',
+  AUCTION_CANCELLED: 'auction.cancelled',
+  ARTWORK_HIDDEN: 'artwork.hidden',
+  ARTWORK_SHOWN: 'artwork.shown',
+  PAYMENT_REFUNDED: 'payment.refunded',
+  MESSAGE_HANDLED: 'message.handled',
+  MESSAGE_REOPENED: 'message.reopened',
 });
 
 export const MEDIUMS = Object.freeze([

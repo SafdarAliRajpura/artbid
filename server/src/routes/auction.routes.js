@@ -14,7 +14,7 @@ import { listBids, placeBidController } from '../controllers/bid.controller.js';
 
 const router = Router();
 
-router.get('/', validate({ query: listAuctionsQuery }), listAuctions);
+router.get('/', optionalAuth, validate({ query: listAuctionsQuery }), listAuctions);
 router.post('/', authenticate, requireArtist, validate({ body: createAuctionBody }), createAuctionController);
 
 // optionalAuth: signed-in viewers learn their own per-auction bidder id

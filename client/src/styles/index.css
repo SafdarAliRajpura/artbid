@@ -561,3 +561,17 @@ img[data-fade='in'] {
     animation: none !important;
   }
 }
+
+/* admin dashboard: a new live-feed row slides in */
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

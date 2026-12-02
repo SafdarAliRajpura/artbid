@@ -21,17 +21,20 @@ export async function createAuction(user, { artworkId, startingPrice, minIncreme
 
   // Atomically reserve the artwork so it can never be in two auctions at once
   const artwork = await Artwork.findOneAndUpdate(
-    { _id: artworkId, artist: user._id, status: ARTWORK_STATUS.AVAILABLE },
+    { _id: artworkId, artist: user._id, status: ARTWORK_STATUS.AVAILABLE, hidden: { $ne: true } },
     { $set: { status: ARTWORK_STATUS.IN_AUCTION } },
     { new: true }
   );
 
   if (!artwork) {
-    const existing = await Artwork.findById(artworkId).select('artist status');
+    const existing = await Artwork.findById(artworkId).select('artist status hidden');
     if (!existing) throw ApiError.notFound('Artwork not found');
     if (!existing.artist.equals(user._id)) throw ApiError.forbidden('You can only auction your own artworks');
-    const message =
-      existing.status === ARTWORK_STATUS.SOLD ? 'This artwork has already been sold' : 'This artwork is already in an auction';
+    const message = existing.hidden
+      ? 'ArtBid has hidden this artwork, so it cannot be auctioned. Contact us if you think this is a mistake.'
+      : existing.status === ARTWORK_STATUS.SOLD
+        ? 'This artwork has already been sold'
+        : 'This artwork is already in an auction';
     throw ApiError.conflict(message, [{ field: 'artworkId', in: 'body', message }]);
   }
 
@@ -71,7 +74,7 @@ export async function cancelAuction(user, auctionId) {
   const now = new Date();
   const auction = await Auction.findOneAndUpdate(
     { _id: auctionId, artist: user._id, status: SCHEDULED, startTime: { $gt: now } },
-    { $set: { status: CANCELLED, endedAt: now } },
+    { $set: { status: CANCELLED, endedAt: now, cancelledBy: 'artist' } },
     { new: true }
   );
 

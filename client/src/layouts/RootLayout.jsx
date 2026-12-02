@@ -120,7 +120,7 @@ const mobileLink = ({ isActive }) =>
   );
 
 export default function RootLayout() {
-  const { status, user, artistProfile, isAuthenticated, isArtist, isBidder, logout } = useAuth();
+  const { status, user, artistProfile, isAuthenticated, isArtist, isBidder, isAdmin, logout } = useAuth();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,6 +147,7 @@ export default function RootLayout() {
     { to: paths.auctions, label: 'Auctions' },
     { to: paths.gallery, label: 'Gallery' },
     ...(isArtist ? [{ to: paths.studio, label: 'Studio' }] : []),
+    ...(isAdmin ? [{ to: paths.admin, label: 'Dashboard' }] : []),
   ];
 
   // the pages people look for first when they want to know who we are or reach us

@@ -1,5 +1,5 @@
 import { Artwork, Auction, ArtistProfile } from '../models/index.js';
-import { ARTWORK_STATUS, AUCTION_STATUS } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_STATUS, ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
@@ -15,6 +15,9 @@ async function findOwnedArtwork(req) {
 
 /* ---------- public ---------- */
 
+/** Artworks an admin hid stay visible to their artist (and admins), and to no one else. */
+const seesHidden = (user, artistId) => Boolean(user && (user.role === ROLES.ADMIN || (artistId && String(user._id) === String(artistId))));
+
 export async function listArtworks(req, res) {
   const { q, medium, tag, tags, artist, status, sort, page, limit } = req.valid.query;
 
@@ -25,6 +28,7 @@ export async function listArtworks(req, res) {
   if (tags) filter.tags = tag ? { $all: [tag], $in: tags } : { $in: tags };
   if (artist) filter.artist = artist;
   if (status) filter.status = { $in: status };
+  if (!seesHidden(req.user, artist)) filter.hidden = { $ne: true };
 
   const { items, meta } = await findArtworksPage(filter, { sort, page, limit });
   ok(res, items, meta);
@@ -32,7 +36,7 @@ export async function listArtworks(req, res) {
 
 export async function getArtwork(req, res) {
   const artwork = await Artwork.findById(req.valid.params.id).populate('profile', PROFILE_PUBLIC_FIELDS);
-  if (!artwork) throw ApiError.notFound('Artwork not found');
+  if (!artwork || (artwork.hidden && !seesHidden(req.user, artwork.artist))) throw ApiError.notFound('Artwork not found');
 
   const latestAuction = await Auction.findOne({ artwork: artwork._id })
     .sort({ createdAt: -1 })

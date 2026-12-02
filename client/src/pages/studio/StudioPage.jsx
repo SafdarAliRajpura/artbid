@@ -247,12 +247,17 @@ export default function StudioPage() {
           maxColumns={3}
           renderActions={(artwork) => (
             <>
+              {artwork.hidden && (
+                <p className="w-full rounded-md bg-warning/10 px-2.5 py-1.5 text-xs text-warning">
+                  Hidden by ArtBid{artwork.hiddenReason ? `: ${artwork.hiddenReason}` : ''}. <Link to={paths.contact} className="underline underline-offset-2">Contact us</Link>
+                </p>
+              )}
               {artwork.status !== 'sold' && (
                 <Button as={Link} to={paths.studioEditArtwork(artwork.id)} size="sm" variant="secondary">
                   Edit
                 </Button>
               )}
-              {artwork.status === 'available' && (
+              {artwork.status === 'available' && !artwork.hidden && (
                 <Button as={Link} to={`${paths.studioNewAuction}?artwork=${artwork.id}`} size="sm" variant="outline">
                   Auction
                 </Button>

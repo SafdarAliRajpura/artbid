@@ -44,6 +44,10 @@ const auctionSchema = new Schema(
     paymentStatus: { type: String, enum: Object.values(AUCTION_PAYMENT), default: AUCTION_PAYMENT.NONE },
     paymentDueAt: { type: Date, default: null },
     paidAt: { type: Date, default: null },
+    // Copied from the artwork so public lists can skip lots whose artwork an admin hid
+    artworkHidden: { type: Boolean, default: false },
+    cancelledBy: { type: String, enum: ['', 'artist', 'admin'], default: '' },
+    cancelReason: { type: String, trim: true, maxlength: 300, default: '' },
   },
   { timestamps: true }
 );

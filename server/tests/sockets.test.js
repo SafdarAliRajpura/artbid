@@ -146,3 +146,34 @@ describe('bidding activity signal', () => {
     [guest, outsider, watcher].forEach((s) => s.close());
   });
 });
+
+describe('admin live feed', () => {
+  async function socketFor(role) {
+    const { user } = await createUser({ role, name: `Feed ${role}` });
+    const agent = await loginAgent(user);
+    const { body } = await agent.get('/api/auth/socket-token');
+    return new Promise((resolve, reject) => {
+      const socket = connect(url, { transports: ['websocket'], forceNew: true, auth: { token: body.data.token } });
+      socket.once('connect', () => resolve(socket));
+      socket.once('connect_error', reject);
+    });
+  }
+
+  it('reaches signed-in admins only', async () => {
+    const { publishActivity } = await import('../src/services/adminFeed.js');
+    const [adminSocket, collector, guest] = [await socketFor('admin'), await socketFor('bidder'), await client()];
+    const seen = { admin: [], collector: [], guest: [] };
+    adminSocket.on('admin:activity', (e) => seen.admin.push(e));
+    collector.on('admin:activity', (e) => seen.collector.push(e));
+    guest.on('admin:activity', (e) => seen.guest.push(e));
+    await wait(100);
+
+    publishActivity({ type: 'signup', title: 'Asha joined', detail: 'as a collector' });
+    await wait(200);
+
+    expect(seen.admin).toEqual([expect.objectContaining({ type: 'signup', title: 'Asha joined', at: expect.any(String) })]);
+    expect(seen.collector).toEqual([]);
+    expect(seen.guest).toEqual([]);
+    [adminSocket, collector, guest].forEach((s) => s.close());
+  });
+});

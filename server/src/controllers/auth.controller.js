@@ -6,6 +6,7 @@ import { ok, created } from '../utils/respond.js';
 import { signToken, tryVerifyToken } from '../utils/jwt.js';
 import { setAuthCookie, clearAuthCookie, readToken } from '../utils/authCookie.js';
 import { buildSession } from '../services/auth.service.js';
+import { publishActivity, ACTIVITY } from '../services/adminFeed.js';
 
 let dummyHashPromise;
 const getDummyHash = () => (dummyHashPromise ??= User.hashPassword('artbid-timing-equaliser'));
@@ -39,6 +40,12 @@ export async function register(req, res) {
   }
 
   setAuthCookie(res, signToken(user));
+  publishActivity({
+    type: ACTIVITY.SIGNUP,
+    title: `${name} joined`,
+    detail: role === ROLES.ARTIST ? 'as an artist' : 'as a collector',
+    role,
+  });
   created(res, await buildSession(user));
 }
 
