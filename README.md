@@ -10,7 +10,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-322_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-324_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,10 +52,10 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 322 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 324 automated tests.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales rise as gold bars, a landscape shows when people bid, collectors form a constellation of live bids, auctions wind round a timeline spiral, each sale rolls to its artist as a gold coin, and an engine room shows the system's health. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
+    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales rise as gold bars, a landscape shows when people bid, collectors form a constellation of live bids, auctions wind round a timeline spiral, each sale rolls to its artist as a gold coin, and a gallery wall of spotlit plaques shows the system's health. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
 </table>
 
@@ -117,7 +117,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 </details>
 
 <details>
-<summary><b>Admin dashboard</b>: the 3D views (vault door, bid landscape, podium, constellation, timeline, money flow, engine room, inspection), detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
+<summary><b>Admin dashboard</b>: the 3D views (vault door, bid landscape, podium, constellation, timeline, money flow, gallery lights, inspection), detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
 <br/>
 
 <table>
@@ -131,7 +131,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-moneyflow.jpg" alt="Money flow: totals for money paid, sales, refunds and the biggest sale above rows that each show a collector, a gold coin rolling to a framed artwork, and on to the artist" /><p align="center"><sub><b>Money flow</b>: each sale as a gold coin rolling to the artist</sub></p></td>
-    <td><img src="docs/screenshots/admin-engine.jpg" alt="The engine room: a machine with gold gears and green glowing pipes to tanks labelled Database, Live connections, Scheduler, Email and Razorpay" /><p align="center"><sub><b>Engine room</b>: the system's health as a machine</sub></p></td>
+    <td><img src="docs/screenshots/admin-lights.jpg" alt="The Health page: a green banner reading Everything is running smoothly above a gallery wall of five gold-framed plaques under spotlights: Database, Live updates, Auction clock, Email and Payments, each with a status tag" /><p align="center"><sub><b>Gallery lights</b>: the system's health as spotlit plaques</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-podium.jpg" alt="The top artists podium: three artists' portraits on gold, silver and bronze steps engraved with their sales" /><p align="center"><sub><b>Podium</b>: the period's top artists</sub></p></td>
@@ -146,7 +146,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
     <td><img src="docs/screenshots/admin-homepage.jpg" alt="Homepage curation: a featured lot chooser, an artist-of-the-week chooser and three works pinned to the gallery wall in order" /><p align="center"><sub><b>Homepage</b>: featured lot, artist of the week, pinned works</sub></p></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/admin-health.jpg" alt="System health: cards for the API, database, live connections, auction scheduler, email and payments with status lights, and the recent Razorpay webhook events" /><p align="center"><sub><b>Health</b>: everything at a glance, refreshed every 15 seconds</sub></p></td>
+    <td><img src="docs/screenshots/admin-health.jpg" alt="The Health page's technical details: cards for the API, database, live connections, auction scheduler, email and payments with status lights, and the recent Razorpay webhook events" /><p align="center"><sub><b>Health</b>: the technical details, refreshed every 15 seconds</sub></p></td>
     <td><img src="docs/screenshots/admin-banner.jpg" alt="The public homepage with a celebration banner across the top announcing an exhibition, with a link and a close button" /><p align="center"><sub><b>Announcement</b>: a banner across the site, closable by visitors</sub></p></td>
   </tr>
   <tr>
@@ -207,7 +207,7 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Payment reminders:** a winner who hasn't paid gets one automatic reminder (email and notification) a day after winning. Admins can remind one winner or every overdue one at once. Lots past their 48 hours are flagged.
 - **Offer to the runner-up:** an overdue lot can pass to the next-highest bidder at their own bid, with a fresh 48 hours. One atomic update decides it, and a late payment from the first winner can't settle the lot: it is refunded automatically.
 - **CSV export** of payments, users and auctions, with the page's filters, safe to open in Excel (formula injection is neutralised).
-- **System health** (`/admin/health`): API uptime and memory, database response time, live socket connections, the auction scheduler's last run, failed emails (kept for 30 days) and the latest Razorpay webhook events. It refreshes every 15 seconds.
+- **System health** (`/admin/health`): API uptime and memory, database response time, live socket connections, the auction scheduler's last run, failed emails (kept for 30 days) and the latest Razorpay webhook events. It refreshes every 15 seconds, with the plain-words gallery wall on top and these numbers in a fold underneath.
 - **Action log:** who did what, when and why. Every change made from the dashboard is recorded with its reason and can't be edited.
 - **The vault door:** the first visit of a session opens on a round gold vault door: the wheel spins, the bolts draw back and the door swings open onto the dashboard (about two seconds; click or Esc skips it, and it never plays with reduced motion).
 - **Bid landscape** (Overview): a 3D terrain of 7 days × 24 hours in Indian time, where the busiest hours rise into gold peaks. Hover for "Fridays, 8–9 pm: 23 bids"; the busiest hour is called out, and live bids lift their hour with a glint. On phones it is a 7×24 heatmap.
@@ -215,9 +215,9 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Bid constellation** (Live floor → Constellation): collectors are stars, lots are framed artworks, and lines join who bid on what; collectors who compete drift together. Live bids streak light from the star to the lot. A red ring marks patterns worth a look (only ever bidding on one artist, or a brand-new account bidding hard). Click a star or a frame to open it. On phones: a list of rivalries and flags.
 - **Auction timeline helix** (Auctions → Timeline): every auction from 60 days back to 30 ahead on a turning spiral, one turn per week, with live lots glowing at the gold "now" ring. Scroll to travel through time; the status tabs dim everything else.
 - **Money flow** (Payments): one row per sale that reads like a sentence: the collector, a spinning gold coin rolling into the artwork's frame, and on to the artist, with the amount on the way. Refunds roll back as red coins. Totals sit on top (paid, sales, refunded, biggest sale); click a row for the payment's details. On phones each row is compact, with the sentence underneath.
-- **Engine room** (Health): a small machine whose gears turn faster when the server is busy (event-loop delay), with a pipe to each service. Healthy pipes glow green and flow; amber needs attention; red stops and flashes.
+- **Gallery lights** (Health): the system as a gallery wall, with a gold-framed plaque under its own spotlight for the database, live updates, the auction clock, email and payments. A lit plaque is working, a flickering amber light needs attention, a dark plaque with a red tag is down, and a dim one isn't set up yet. Each says what it means in plain words ("3 emails failed to send this week"), and a headline on top sums it up: "Everything is running smoothly", or what to look at first. The numbers for developers sit in a "Technical details" fold underneath.
 - **Artwork inspection** (Artworks): click a card to see the work large in a 3D gold frame that turns with the cursor, or zoom right in (drag, scroll or pinch) to check details. Hide or show it from there; the arrow keys move through the list.
-- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Vault, landscape, podium, constellation, timeline and engine room alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
+- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Vault, landscape, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
 
 ### Exploring the art
 
@@ -437,7 +437,7 @@ server/tests  auth · session · bidding · lifecycle · sockets · privacy · r
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: admin (dashboard, panels, search, charts; 3D: Vault, Live floor, seal, vault door,
-                        bid landscape, podium, constellation, timeline helix, engine room)
+                        bid landscape, podium, constellation, timeline helix; gallery lights)
                         site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments

@@ -597,3 +597,31 @@ img[data-fade='in'] {
 @keyframes coin-spin {
   to { transform: rotateY(1turn); }
 }
+
+/* admin health: the spotlights breathe when all is well, and flicker when something needs attention */
+@keyframes light-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes light-flicker {
+  0%,
+  18%,
+  22%,
+  60%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  62% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 0.7;
+  }
+}
