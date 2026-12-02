@@ -19,7 +19,8 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppShell />,
     errorElement: <RouteError />,
-    hydrateFallbackElement: null,
+    // an empty fallback (not null: React Router treats null as "none" and warns on every load)
+    hydrateFallbackElement: <></>,
     children: [
       { index: true, element: <HomePage /> },
 

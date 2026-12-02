@@ -129,8 +129,7 @@ export default function AdminUsersPage() {
               )}
               <Button
                 size="sm"
-                variant="ghost"
-                className={u.isActive ? 'text-danger hover:text-danger' : 'text-success hover:text-success'}
+                variant={u.isActive ? 'ghost-danger' : 'ghost-success'}
                 onClick={() => setTarget({ kind: 'active', user: u })}
               >
                 {u.isActive ? 'Deactivate' : 'Reactivate'}

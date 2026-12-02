@@ -31,7 +31,7 @@ export function PageHeader({ eyebrow, title, description, children }) {
       <div>
         {eyebrow && <p className="eyebrow text-accent">{eyebrow}</p>}
         <h1 className="mt-2 text-display-md">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-fg-muted">{description}</p>}
+        {description && <p className="mt-2 max-w-2xl text-pretty text-fg-muted">{description}</p>}
       </div>
       {children}
     </header>
@@ -69,14 +69,57 @@ export function DataTable({ list, columns, row, empty, rowKey = (item) => item.i
   if (!list.items.length) {
     return <p className="rounded-xl border border-dashed border-line-strong px-6 py-14 text-center text-fg-muted">{empty}</p>;
   }
+  const click = (item) => (event) => {
+    // buttons and links in the row do their own thing
+    if (onRowClick && !event.target.closest('a, button, input')) onRowClick(item);
+  };
+
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-card">
+      {/* phones: one card per row, the first cell as its title and the rest as labelled lines */}
+      <ul className="space-y-3 sm:hidden" data-reveal-stagger>
+        {list.items.map((item) => {
+          const cells = row(item);
+          return (
+            <li
+              key={rowKey(item)}
+              onClick={click(item)}
+              className={cn(
+                'rounded-xl border border-line bg-surface p-4 shadow-card',
+                onRowClick && 'cursor-pointer active:bg-hover'
+              )}
+            >
+              {cells[0]}
+              <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+                {cells.slice(1).map((cell, i) => {
+                  const column = columns[i + 1];
+                  if (cell == null || cell === false || !column.label) return null;
+                  return (
+                    <div key={column.key} className="contents">
+                      <dt className="text-xs uppercase tracking-[0.12em] text-fg-subtle">{column.mobileLabel ?? column.label}</dt>
+                      <dd className="min-w-0 text-right">{cell}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              {columns.map((column, i) =>
+                !column.label && cells[i] ? (
+                  <div key={column.key} className="mt-3 flex justify-end border-t border-line pt-3">
+                    {cells[i]}
+                  </div>
+                ) : null
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface shadow-card sm:block">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-line bg-[color-mix(in_oklab,var(--surface)_60%,var(--canvas))] text-xs uppercase tracking-[0.12em] text-fg-subtle">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn('px-4 py-3 font-medium', c.className)}>
+                <th key={c.key} scope="col" className={cn('whitespace-nowrap px-4 py-3 font-medium', c.className)}>
                   {c.label}
                 </th>
               ))}
@@ -87,14 +130,7 @@ export function DataTable({ list, columns, row, empty, rowKey = (item) => item.i
               <tr
                 key={rowKey(item)}
                 className={cn('transition-colors hover:bg-hover', onRowClick && 'cursor-pointer')}
-                onClick={
-                  onRowClick
-                    ? (event) => {
-                        // buttons and links in the row do their own thing
-                        if (!event.target.closest('a, button, input')) onRowClick(item);
-                      }
-                    : undefined
-                }
+                onClick={onRowClick ? click(item) : undefined}
               >
                 {row(item).map((cell, i) => (
                   <td key={columns[i].key} className={cn('px-4 py-3 align-middle', columns[i].className)}>

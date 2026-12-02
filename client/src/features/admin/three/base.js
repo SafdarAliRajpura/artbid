@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FrameClock } from '@/lib/frameClock';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 /**
@@ -154,7 +155,7 @@ export class AdminScene {
     this.onVisibility = () => !document.hidden && this.#start();
     document.addEventListener('visibilitychange', this.onVisibility);
 
-    this.clock = new THREE.Clock();
+    this.clock = new FrameClock();
     this.elapsed = 0;
   }
 

@@ -95,23 +95,24 @@ function SideNav({ onNavigate }) {
         <div className="flex items-center gap-3 rounded-lg px-3 py-2">
           <Avatar name={user.name} src={user.avatarUrl} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-fg">{user.name}</p>
+            <p className="truncate text-sm text-fg" title={user.name}>
+              {user.name}
+            </p>
             <p className="text-xs text-fg-subtle">Admin</p>
           </div>
-          <ThemeToggle className="size-9" />
-          <button
-            type="button"
-            onClick={async () => {
-              await logout();
-              navigate(paths.home);
-            }}
-            className="inline-flex size-9 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-hover hover:text-fg"
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <Icon name="signout" className="size-[1.1rem]" />
-          </button>
+          <ThemeToggle className="size-9 shrink-0" />
         </div>
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            navigate(paths.home);
+          }}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+        >
+          <Icon name="signout" className="size-[1.15rem]" />
+          Sign out
+        </button>
       </div>
     </div>
   );

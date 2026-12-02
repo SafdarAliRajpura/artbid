@@ -579,3 +579,10 @@ img[data-fade='in'] {
   from { transform: translateX(100%); }
   to { transform: none; }
 }
+
+/* Tabular figures (for counting numbers) would otherwise switch Cormorant back to its old-style
+   figures, where "109" reads "1o9". Unlayered, so it wins over the tabular-nums utility. */
+.font-display.tabular-nums,
+.font-display .tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}

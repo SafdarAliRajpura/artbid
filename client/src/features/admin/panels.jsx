@@ -258,8 +258,7 @@ function UserPanel({ id }) {
               )}
               <Button
                 size="sm"
-                variant="ghost"
-                className={u.isActive ? 'text-danger hover:text-danger' : 'text-success hover:text-success'}
+                variant={u.isActive ? 'ghost-danger' : 'ghost-success'}
                 onClick={() =>
                   ask({
                     title: u.isActive ? `Deactivate ${u.name}?` : `Reactivate ${u.name}?`,
@@ -308,7 +307,11 @@ function UserPanel({ id }) {
                 <ul className="grid grid-cols-4 gap-2">
                   {u.artworks.map((w) => (
                     <li key={w.id} className="relative" title={`${w.title}${w.hidden ? ' (hidden)' : ''}`}>
-                      <Thumb image={w.image} className={cn('aspect-square size-full', w.hidden && 'opacity-40 grayscale')} />
+                      <Thumb
+                        image={w.image}
+                        px={128}
+                        className={cn('aspect-square size-full', w.hidden && 'opacity-40 grayscale')}
+                      />
                       {w.hidden && <Icon name="eyeOff" className="absolute right-1 top-1 size-4 text-warning" />}
                     </li>
                   ))}
@@ -333,7 +336,11 @@ function UserPanel({ id }) {
                           </PanelLink>
                           <span className="text-xs text-fg-subtle">{formatPrice(w.price)}</span>
                         </span>
-                        {w.overdue ? <Badge tone="danger">Overdue</Badge> : <PaymentBadge status={w.paymentStatus} />}
+                        {w.overdue ? (
+                          <Badge tone="danger">Overdue</Badge>
+                        ) : (
+                          <PaymentBadge status={w.paymentStatus === 'none' ? 'awaiting' : w.paymentStatus} />
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -345,19 +352,15 @@ function UserPanel({ id }) {
                 {u.bids.length ? (
                   <ol className="space-y-1.5">
                     {u.bids.map((b) => (
-                      <li key={b.id} className="flex items-center justify-between gap-3 text-sm">
-                        <PanelLink kind="auction" id={b.auctionId} className="min-w-0 truncate">
-                          {b.title}
-                        </PanelLink>
-                        <span className="shrink-0 tabular-nums text-fg">
-                          {formatPrice(b.amount)}
-                          {b.leading && (
-                            <Badge tone="live" className="ml-2">
-                              Leading
-                            </Badge>
-                          )}
+                      <li key={b.id} className="flex items-center gap-3 text-sm">
+                        <span className="flex min-w-0 flex-1 items-center gap-2">
+                          <PanelLink kind="auction" id={b.auctionId} className="min-w-0 truncate">
+                            {b.title}
+                          </PanelLink>
+                          {b.leading && <Badge tone="live">Leading</Badge>}
                         </span>
-                        <span className="w-20 shrink-0 text-right text-xs text-fg-subtle">{formatRelative(b.at)}</span>
+                        <span className="w-20 shrink-0 text-right tabular-nums text-fg">{formatPrice(b.amount)}</span>
+                        <span className="w-24 shrink-0 text-right text-xs text-fg-subtle">{formatRelative(b.at)}</span>
                       </li>
                     ))}
                   </ol>
@@ -484,7 +487,13 @@ function AuctionPanel({ id }) {
               <div className="mt-2 flex flex-wrap gap-2">
                 <AuctionStatusBadge status={a.status} />
                 {a.status === 'ended' &&
-                  (a.overdue ? <Badge tone="danger">Payment overdue</Badge> : <PaymentBadge status={a.paymentStatus} />)}
+                  (!a.winner ? (
+                    <Badge>No sale</Badge>
+                  ) : a.overdue ? (
+                    <Badge tone="danger">Payment overdue</Badge>
+                  ) : (
+                    <PaymentBadge status={a.paymentStatus === 'none' ? 'awaiting' : a.paymentStatus} />
+                  ))}
                 {a.artworkHidden && <Badge tone="warning">Hidden</Badge>}
               </div>
             </div>
@@ -566,8 +575,7 @@ function AuctionPanel({ id }) {
             {['scheduled', 'live'].includes(a.status) && (
               <Button
                 size="sm"
-                variant="ghost"
-                className="text-danger hover:text-danger"
+                variant="ghost-danger"
                 onClick={() =>
                   ask({
                     title: a.status === 'live' ? 'Stop this live auction?' : 'Cancel this auction?',
@@ -644,7 +652,7 @@ function PaymentPanel({ id }) {
       {(p) => (
         <>
           <div className="flex gap-4">
-            <Thumb image={p.image} className="size-20" />
+            <Thumb image={p.image} px={80} className="size-20" />
             <div className="min-w-0">
               <p className="font-display text-3xl tabular-nums text-fg">{formatPrice(p.amount)}</p>
               <PanelLink kind="auction" id={p.auctionId} className="block truncate text-sm">

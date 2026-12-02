@@ -142,7 +142,7 @@ export default function AdminLivePage() {
         </Panel>
 
         <Panel eyebrow="Bids and results" title="On the floor" className="flex flex-col xl:max-h-[560px]">
-          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto">
+          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
             <ActivityFeed
               items={bidsOnly.slice(0, 30)}
               freshKeys={feed.fresh}

@@ -11,6 +11,9 @@ const variants = {
   secondary: 'border border-line-strong bg-surface-raised text-fg hover:border-accent/50 hover:text-accent',
   outline: 'border border-accent/60 text-accent hover:bg-accent-soft',
   ghost: 'text-fg-muted hover:bg-hover hover:text-fg',
+  // quiet actions that still say what they do: destructive in red, restoring in green
+  'ghost-danger': 'text-danger hover:bg-danger/10',
+  'ghost-success': 'text-success hover:bg-success/10',
   danger: 'bg-danger-strong text-white hover:bg-danger-strong/90',
 };
 

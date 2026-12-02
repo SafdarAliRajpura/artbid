@@ -24,7 +24,7 @@ const COLUMNS = [
   { key: 'amount', label: 'Amount', className: 'text-right' },
   { key: 'method', label: 'Method' },
   { key: 'status', label: 'Status' },
-  { key: 'ref', label: 'Razorpay ID' },
+  { key: 'ref', label: 'Payment ID' },
   { key: 'when', label: 'Paid' },
   { key: 'actions', label: '', className: 'text-right' },
 ];

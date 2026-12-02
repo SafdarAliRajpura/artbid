@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FrameClock } from '@/lib/frameClock';
 import { imageUrl } from '@/lib/images';
 import { ROOM, SEATING, easeInOut, easeOutBack, paddleNumber, screenState, seatFor, seatPositions } from './layout';
 
@@ -62,7 +63,7 @@ export class SaleroomScene {
     this.#buildScreen();
     this.#bind();
     this.update(auction);
-    this.clock = new THREE.Clock();
+    this.clock = new FrameClock();
     this.frame = requestAnimationFrame(this.#loop);
   }
 

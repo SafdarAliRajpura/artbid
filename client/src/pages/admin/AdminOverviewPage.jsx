@@ -131,7 +131,7 @@ export default function AdminOverviewPage() {
       ) : data ? (
         <>
           {/* key numbers */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3" data-reveal-stagger>
             <KpiCard
               label="Sales"
               icon="coin"
@@ -199,7 +199,7 @@ export default function AdminOverviewPage() {
               <Vault series={data.series} />
             </Panel>
             <Panel eyebrow="As it happens" title="Live activity" className="flex flex-col xl:max-h-[470px]">
-              <div className="-mx-2 min-h-0 flex-1 overflow-y-auto">
+              <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
                 {feed.status === 'loading' ? (
                   <div className="space-y-2 px-2">
                     {Array.from({ length: 6 }, (_, i) => (

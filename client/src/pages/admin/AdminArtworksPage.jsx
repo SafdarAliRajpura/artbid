@@ -14,6 +14,8 @@ import { ReasonDialog, SearchBox, Tabs, TiltCard } from '@/features/admin/compon
 import { Icon } from '@/features/admin/icons';
 import { PageHeader, Toolbar, useQueryFilter } from '@/features/admin/listing';
 
+const STATUS_TONE = { available: 'success', in_auction: 'live', sold: 'accent' };
+
 const TABS = [
   { value: '', label: 'All' },
   { value: 'false', label: 'Visible' },
@@ -63,7 +65,7 @@ export default function AdminArtworksPage() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-reveal-stagger>
             {list.items.map((w) => (
               <li key={w.id}>
-                <TiltCard className="p-0">
+                <TiltCard padded={false}>
                   <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl bg-hover">
                     {w.image && (
                       <img
@@ -93,8 +95,10 @@ export default function AdminArtworksPage() {
                           {w.title}
                         </Link>
                       )}
-                      <p className="truncate text-xs text-fg-subtle">
-                        {w.artist} · {mediumLabel(w.medium)} · {ARTWORK_STATUS_LABELS[w.status] ?? w.status}
+                      <p className="truncate text-xs text-fg-subtle">{w.artist}</p>
+                      <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
+                        {mediumLabel(w.medium)}
+                        <Badge tone={STATUS_TONE[w.status] ?? 'neutral'}>{ARTWORK_STATUS_LABELS[w.status] ?? w.status}</Badge>
                       </p>
                     </div>
                     {w.hidden && w.hiddenReason && (
@@ -102,12 +106,7 @@ export default function AdminArtworksPage() {
                         {w.hiddenReason} · {formatRelative(w.hiddenAt)}
                       </p>
                     )}
-                    <Button
-                      size="sm"
-                      variant={w.hidden ? 'outline' : 'ghost'}
-                      className={w.hidden ? '' : 'text-danger hover:text-danger'}
-                      onClick={() => setTarget(w)}
-                    >
+                    <Button size="sm" variant={w.hidden ? 'outline' : 'ghost-danger'} onClick={() => setTarget(w)}>
                       <Icon name={w.hidden ? 'eye' : 'eyeOff'} className="size-4" />
                       {w.hidden ? 'Show again' : 'Hide'}
                     </Button>

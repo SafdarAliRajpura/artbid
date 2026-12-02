@@ -84,7 +84,7 @@ export default function AdminAuctionsPage() {
       <PageHeader
         eyebrow="Manage"
         title="Auctions"
-        description="Every auction on ArtBid. Click a row for its bid timeline and payment. Cancel one that breaks the rules; remind winners who haven't paid, or offer an overdue lot to the runner-up."
+        description="Every auction on ArtBid. Click a row for its bid timeline and payment. Cancel one that breaks the rules; remind winners who haven't paid, or offer an overdue lot to the runner‑up."
       >
         <div className="flex flex-wrap gap-2">
           {overdue && list.items.length > 0 && (
@@ -159,10 +159,17 @@ export default function AdminAuctionsPage() {
               Overdue
             </Badge>
           ) : (
-            <PaymentBadge key="pay" status={a.status === 'ended' ? a.paymentStatus : null} />
+            <span key="pay">
+              {a.status !== 'ended' ? null : a.leader ? (
+                // lots won before payments were tracked can still be paid: they're awaiting too
+                <PaymentBadge status={a.paymentStatus === 'none' ? 'awaiting' : a.paymentStatus} />
+              ) : (
+                <span className="text-xs text-fg-subtle">No sale</span>
+              )}
+            </span>
           ),
           ['scheduled', 'live'].includes(a.status) ? (
-            <Button key="x" size="sm" variant="ghost" className="text-danger hover:text-danger" onClick={() => setCancelling(a)}>
+            <Button key="x" size="sm" variant="ghost-danger" onClick={() => setCancelling(a)}>
               Cancel
             </Button>
           ) : null,

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FrameClock } from '@/lib/frameClock';
 import { imageUrl } from '@/lib/images';
 import { HALL, artSize, clampToHall, easeInOut, hallLength, placements, viewpoint } from './layout';
 
@@ -66,7 +67,7 @@ export class GalleryScene {
     this.#bind();
     this.camera.position.set(0, HALL.eye, 1.2);
     this.#applyLook();
-    this.clock = new THREE.Clock();
+    this.clock = new FrameClock();
     this.frame = requestAnimationFrame(this.#loop);
   }
 

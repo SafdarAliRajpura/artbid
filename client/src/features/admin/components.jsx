@@ -63,7 +63,7 @@ export function DeltaPill({ value, previous, days, invert = false }) {
  * A card that tilts toward the pointer with a soft light under it (CSS variables, no re-render).
  * Used for the key numbers.
  */
-export function TiltCard({ className, children, as: Comp = 'div', ...props }) {
+export function TiltCard({ className, children, as: Comp = 'div', padded = true, ...props }) {
   const ref = useRef(null);
   const onMove = (event) => {
     const el = ref.current;
@@ -88,7 +88,8 @@ export function TiltCard({ className, children, as: Comp = 'div', ...props }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       className={cn(
-        'group relative overflow-hidden rounded-xl border border-line bg-surface p-5 shadow-card',
+        'group relative overflow-hidden rounded-xl border border-line bg-surface shadow-card',
+        padded && 'p-4 sm:p-5',
         'transition-[transform,border-color,box-shadow] duration-300 ease-gallery [transform:perspective(900px)_rotateX(var(--rx,0))_rotateY(var(--ry,0))]',
         'hover:border-line-strong hover:shadow-frame',
         className
@@ -110,15 +111,15 @@ export function KpiCard({ label, icon, value, format, sub, children, style }) {
       <div className="flex items-start justify-between gap-3">
         <p className="eyebrow text-fg-subtle">{label}</p>
         {icon && (
-          <span className="inline-flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110">
+          <span className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110 sm:inline-flex">
             <Icon name={icon} className="size-[1.1rem]" />
           </span>
         )}
       </div>
-      <p className="mt-3 font-display text-4xl leading-none text-fg">
+      <p className="mt-3 font-display text-3xl leading-none text-fg sm:text-4xl">
         {value == null ? '—' : <CountUp value={value} format={format} />}
       </p>
-      {sub && <p className="mt-2 text-sm text-fg-muted">{sub}</p>}
+      {sub && <p className="mt-2 text-xs text-fg-muted sm:text-sm">{sub}</p>}
       {children && <div className="mt-2">{children}</div>}
     </TiltCard>
   );
@@ -148,7 +149,7 @@ export function Tabs({ value, onChange, options, label }) {
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1"
+      className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -160,7 +161,7 @@ export function Tabs({ value, onChange, options, label }) {
             aria-checked={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200',
+              'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200',
               active ? 'bg-accent text-accent-fg shadow-glow' : 'text-fg-muted hover:bg-hover hover:text-fg'
             )}
           >
@@ -225,12 +226,17 @@ export function ActivityFeed({ items, freshKeys, emptyText = 'Nothing has happen
               <Icon name={look.icon} className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 block text-sm text-fg">{item.title}</span>
-              {item.detail && <span className="block truncate text-xs text-fg-muted">{item.detail}</span>}
+              <span className="block truncate text-sm text-fg" title={item.title}>
+                {item.title}
+              </span>
+              <span className="block truncate text-xs text-fg-muted">
+                {item.detail}
+                {item.detail && ' · '}
+                <time dateTime={item.at} className="text-fg-subtle">
+                  {formatRelative(item.at)}
+                </time>
+              </span>
             </span>
-            <time dateTime={item.at} className="shrink-0 pt-0.5 text-xs text-fg-subtle">
-              {formatRelative(item.at)}
-            </time>
           </>
         );
         const rowClass = cn(
@@ -356,16 +362,21 @@ export function ReasonDialog({
 /** Small "status · when" table cell helpers. */
 export const money = (n) => formatPrice(n ?? 0);
 
-export function Thumb({ image, alt = '', className }) {
+/**
+ * A small artwork picture. `px` is the size it's shown at, so the CDN sends a sharp image;
+ * pass a `size-*` class to change its size (the default is 44px).
+ */
+export function Thumb({ image, alt = '', className, px = 44 }) {
+  const size = /size-/.test(className ?? '') ? '' : 'size-11';
   return image?.url ? (
     <img
-      {...responsiveImage(image, { width: 44 })}
+      {...responsiveImage(image, { width: px })}
       alt={alt}
       loading="lazy"
       decoding="async"
-      className={cn('size-11 shrink-0 rounded-md object-cover ring-1 ring-line', className)}
+      className={cn('shrink-0 rounded-md object-cover ring-1 ring-line', size, className)}
     />
   ) : (
-    <span className={cn('size-11 shrink-0 rounded-md bg-hover ring-1 ring-line', className)} />
+    <span className={cn('shrink-0 rounded-md bg-hover ring-1 ring-line', size, className)} />
   );
 }

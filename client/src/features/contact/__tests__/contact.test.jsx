@@ -57,7 +57,7 @@ describe('contact page', () => {
     expect(contactApi.send).toHaveBeenCalledWith(
       expect.objectContaining({ topic: 'payment', reference: 'pay_Abc123', website: '', openedAt: expect.any(Number) })
     );
-  });
+  }, 15_000); // the first test loads the page cold, which can pass 5 s while the whole suite runs at once
 
   it('does not send until the message is long enough', async () => {
     const { contactApi } = await import('../api');

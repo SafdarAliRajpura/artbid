@@ -93,7 +93,7 @@ function AnnouncementCard({ site, onSaved }) {
             </div>
             <p className="mt-1 truncate text-sm text-fg">{current.text}</p>
           </div>
-          <Button size="sm" variant="ghost" className="text-danger hover:text-danger" loading={busy} onClick={remove}>
+          <Button size="sm" variant="ghost-danger" loading={busy} onClick={remove}>
             Remove
           </Button>
         </div>
@@ -258,7 +258,7 @@ function CurationCard({ site, onSaved }) {
       }
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <h3 className="mb-2 font-display text-xl text-fg">Featured lot</h3>
           <p className="mb-3 text-sm text-fg-muted">
             Shown big in the hero. When it ends, the homepage goes back to the live auction closing soonest.
@@ -284,7 +284,7 @@ function CurationCard({ site, onSaved }) {
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="mb-2 font-display text-xl text-fg">Artist of the week</h3>
           <p className="mb-3 text-sm text-fg-muted">The spotlight section. Automatic rotates through artists every week.</p>
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
@@ -325,7 +325,7 @@ function CurationCard({ site, onSaved }) {
               return (
                 <li key={id} className="w-28 shrink-0">
                   <div className="relative">
-                    <Thumb image={w?.image} className="aspect-square size-full" />
+                    <Thumb image={w?.image} px={112} className="aspect-square size-full" />
                     <span className="absolute left-1 top-1 inline-flex size-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg">
                       {index + 1}
                     </span>
@@ -388,7 +388,8 @@ function CurationCard({ site, onSaved }) {
                   >
                     <Thumb
                       image={w.image}
-                      className="aspect-square size-full rounded-none ring-0 transition-transform duration-300 group-hover:scale-105"
+                      px={160}
+                      className="aspect-square size-full !rounded-none !ring-0 transition-transform duration-300 group-hover:scale-105"
                     />
                     {on && (
                       <span className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full bg-accent text-[0.625rem] font-semibold text-accent-fg">

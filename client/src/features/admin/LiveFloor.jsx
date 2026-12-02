@@ -13,7 +13,7 @@ import { useAdminScene, useWants3D } from './hooks';
 function FloorCards({ lots, flashes }) {
   const now = useNow(1000);
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
+    <ul className="grid gap-3 md:grid-cols-2" data-reveal-stagger>
       {lots.map((lot) => {
         const left = new Date(lot.endTime).getTime() - now;
         const warmth = lot.status === 'live' ? heat(lot.endTime, now) : 0;
@@ -27,7 +27,7 @@ function FloorCards({ lots, flashes }) {
               )}
               style={{ boxShadow: warmth > 0.5 ? `0 0 0 1px rgb(255 162 74 / ${warmth * 0.5})` : undefined }}
             >
-              <Thumb image={lot.image} className="size-14" />
+              <Thumb image={lot.image} px={56} className="size-14" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-fg">{lot.title}</span>
                 <span className="block text-xs text-fg-subtle">{lot.artist}</span>
@@ -56,7 +56,7 @@ function FloorCards({ lots, flashes }) {
  * Every live auction on a lit plinth in 3D. `lots` is the current list; `events` is a queue of
  * { kind: 'bid' | 'end', ... } the page pushes as the socket reports them.
  */
-export function LiveFloor({ lots, events, onConsumed, height = 'h-[460px] sm:h-[520px]' }) {
+export function LiveFloor({ lots, events, onConsumed, height = 'h-[360px] sm:h-[520px]' }) {
   const wants3D = useWants3D();
   const navigate = useNavigate();
   const ref = useRef(null);

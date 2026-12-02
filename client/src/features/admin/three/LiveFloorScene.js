@@ -94,7 +94,8 @@ export class LiveFloorScene extends AdminScene {
     for (const [id, lot] of this.lots) {
       if (!ids.has(id) && !lot.leaving) this.#remove(id);
     }
-    const positions = floorLayout(list.length, { perRow: this.container.clientWidth < 640 ? 2 : 5 });
+    this.compact = this.container.clientWidth < 640;
+    const positions = floorLayout(list.length, this.#grid());
     list.forEach((data, i) => {
       const lot = this.lots.get(data.auctionId) ?? this.#create(data);
       lot.data = { ...lot.data, ...data };
@@ -142,7 +143,8 @@ export class LiveFloorScene extends AdminScene {
     // price + clock above the frame
     const label = canvasTexture(512, 160);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: label.texture, transparent: true, depthWrite: false }));
-    sprite.scale.set(1.9, 0.6, 1);
+    if (this.compact) sprite.scale.set(1.45, 0.46, 1);
+    else sprite.scale.set(1.9, 0.6, 1);
     sprite.position.set(0, art.position.y + h / 2 + 0.42, 0);
     group.add(sprite);
 
@@ -212,14 +214,21 @@ export class LiveFloorScene extends AdminScene {
     this.lots.delete(id);
   }
 
+  /** Phones: up to 3 lots a row, closer together; wider screens: up to 5. */
+  #grid() {
+    return this.compact ? { perRow: 3, spacing: 1.6 } : { perRow: 5, spacing: 2.3 };
+  }
+
   #frameCamera(count) {
     const { clientWidth: w, clientHeight: h } = this.container;
-    const perRow = w < 640 ? 2 : 5;
+    const { perRow, spacing } = this.#grid();
     const across = Math.min(Math.max(count, 1), perRow);
     const rows = Math.max(1, Math.ceil(count / perRow));
-    const spanX = across * 2.3 + 1.2;
+    const spanX = across * spacing + 1;
     const fit = spanX / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / (w / h || 1.5);
-    this.distance = THREE.MathUtils.clamp(fit * 0.92 + (rows - 1) * 1.6, 4.8, 18);
+    this.distance = THREE.MathUtils.clamp(fit * 0.92 + (rows - 1) * 1.6, 4.2, 18);
+    // with several rows the camera rises, so the back rows show above the front ones
+    this.cameraY = 2.55 + (rows - 1) * 1.6;
     this.lookY = 1.55;
     this.lookZ = -(rows - 1) * 1.3;
   }
@@ -392,7 +401,7 @@ export class LiveFloorScene extends AdminScene {
     const yaw = sway + lean;
     this.camera.position.set(
       Math.sin(yaw) * this.distance,
-      2.55 + (this.pointer.inside ? this.pointer.y * 0.3 : 0),
+      (this.cameraY ?? 2.55) + (this.pointer.inside ? this.pointer.y * 0.3 : 0),
       Math.cos(yaw) * this.distance + this.lookZ
     );
     this.camera.lookAt(0, this.lookY, this.lookZ);

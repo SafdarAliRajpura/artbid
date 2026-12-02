@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FrameClock } from '@/lib/frameClock';
 import { imageUrl } from '@/lib/images';
 import {
   STATIONS,
@@ -77,7 +78,7 @@ export class JourneyScene {
     this.#buildHero();
     this.#buildPaddles();
     this.#buildConfetti();
-    this.clock = new THREE.Clock();
+    this.clock = new FrameClock();
     this.frame = requestAnimationFrame(this.#loop);
   }
 
