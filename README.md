@@ -393,7 +393,7 @@ sequenceDiagram
 npm run install:all
 cp server/.env.example server/.env      # set MONGODB_URI and JWT_SECRET
 cp client/.env.example client/.env
-npm run seed                            # demo artists, artworks, auctions, bids
+npm run seed                            # sample artists, artworks, auctions, bids
 npm run dev                             # API :5000 · client :5173
 ```
 
@@ -407,22 +407,23 @@ npm run dev                             # API :5000 · client :5173
 | `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
 | `PAYMENT_REMINDER_HOURS` | When unpaid winners get their automatic reminder (default 24 hours after winning; `0` turns it off) |
 
-**Demo accounts** (password `Password@123`)
+**Sample accounts** on a local database (password `Password@123`)
 
 | Role | Email |
 |---|---|
-| Artist | meera@artbid.test, arjun@artbid.test, zoya@artbid.test |
+| Artist | meera@artbid.test, arjun@artbid.test, zoya@artbid.test (and vincent@, claude@, hokusai@, hiroshige@, paul@, edgar@, renoir@, ravi@) |
 | Collector | rohan@artbid.test, aisha@artbid.test (and a few more) |
 | Admin | admin@artbid.test |
 
-The seed also adds about 75 days of finished sales, payments and contact messages, so the admin dashboard has a history to show.
+The collection is 63 works by eleven artists: Van Gogh, Monet, Hokusai, Hiroshige, Cézanne, Degas, Renoir and Raja Ravi Varma, plus three present-day artists. 36 are on the site now (about ten live auctions ending from minutes to days away, eight starting soon, eight just sold, the rest available) and 27 are older sales spread over the last 75 days, with payments, so the admin dashboard has a history to show. The lots are timed from the moment you seed, so seed again (or refresh, below) when they have all ended.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | API and client with hot reload |
-| `npm run seed` | Reset the database with demo data (local databases only, unless `SEED_ALLOW_REMOTE=yes`) |
+| `npm run seed` | Reset the database with the sample collection and accounts (local databases only, unless `SEED_ALLOW_REMOTE=yes`) |
+| `npm run refresh-collection --prefix server -- --yes` | Replace only the sample artists' works and auctions, rescheduled from now. Keeps every account; safe for a live database (without `--yes` it only shows what it would do) |
 | `npm test` | Server and client test suites |
 | `npm run make-admin --prefix server -- <email>` | Gives an existing account admin access (`--remove` takes it away) |
 | `npm run race-test --prefix server` | Fires 20 simultaneous bids at a running server and checks consistency |
@@ -458,6 +459,7 @@ Client on **Vercel** (it proxies `/api` to the API, so cookies stay first-party)
 
 - **Payments:** set the Razorpay variables on Render and point a Razorpay webhook at `https://<api>/api/payments/webhook`. `vercel.json` allows Razorpay's Checkout through the security headers (`Cross-Origin-Opener-Policy: same-origin-allow-popups`, so the bank popup can report back).
 - **Email:** Render's free plan blocks the usual SMTP ports, so use a provider that accepts port 2525, for example `SMTP_URL=smtp://LOGIN:KEY@smtp-relay.brevo.com:2525`.
+- **Sample collection:** run `MONGODB_URI="<Atlas connection string>" npm run refresh-collection --prefix server -- --yes` from your computer to (re)stock the live site. Any sample accounts it has to create get a random password.
 - **First admin:** sign up on the live site, then run `MONGODB_URI="<Atlas connection string>" npm run make-admin --prefix server -- you@example.com` once from your computer, and sign in again.
 - **New pages** must be listed in `client/vercel.json` (everything else is a real 404); a client test fails if one is missing.
 
@@ -465,4 +467,4 @@ Client on **Vercel** (it proxies `/api` to the API, so cookies stay first-party)
 
 Designed and built by [SafdarAliRajpura](https://github.com/SafdarAliRajpura).
 
-Seed artwork images come from [Lorem Picsum](https://picsum.photos) (Unsplash photographers) and are used for demonstration only.
+The paintings, prints and photographs in the sample collection are public-domain works (and CC0 museum scans), via [Wikimedia Commons](https://commons.wikimedia.org). Each file's source page and licence is listed in `server/src/scripts/collection/images.json`.

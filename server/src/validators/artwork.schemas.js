@@ -42,7 +42,7 @@ export const createArtworkBody = z.object({
   description: z.string().trim().max(2000).optional(),
   medium: z.enum(MEDIUMS),
   tags: tagsField.optional(),
-  year: z.coerce.number().int().min(1900).max(currentYear + 1).optional(),
+  year: z.coerce.number().int().min(1000).max(currentYear + 1).optional(),
   width: z.coerce.number().int().positive().max(20000).optional(),
   height: z.coerce.number().int().positive().max(20000).optional(),
 });

@@ -25,6 +25,8 @@ export const ADMIN_ACTIONS = Object.freeze({
 
 export const MEDIUMS = Object.freeze([
   'digital-painting',
+  'painting',
+  'printmaking',
   'illustration',
   '3d',
   'photography',

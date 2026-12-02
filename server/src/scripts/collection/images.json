@@ -1,0 +1,684 @@
+{
+ "starry-night": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212154/artbid/collection/starry-night.webp",
+  "width": 3840,
+  "height": 3041,
+  "source": {
+   "file": "Van Gogh - Starry Night - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#586d8b"
+ },
+ "wheat-field-with-cypresses": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212187/artbid/collection/wheat-field-with-cypresses.webp",
+  "width": 3112,
+  "height": 2448,
+  "source": {
+   "file": "Vincent van Gogh - Wheat Field with Cypresses - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Wheat_Field_with_Cypresses_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#937b27"
+ },
+ "bedroom-in-arles": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212202/artbid/collection/bedroom-in-arles.webp",
+  "width": 3840,
+  "height": 2977,
+  "source": {
+   "file": "Vincent van Gogh - Van Gogh's Bedroom in Arles - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Van_Gogh%27s_Bedroom_in_Arles_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#a18741"
+ },
+ "self-portrait-straw-hat": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212211/artbid/collection/self-portrait-straw-hat.webp",
+  "width": 1920,
+  "height": 2484,
+  "source": {
+   "file": "Van Gogh Self-Portrait with Straw Hat 1887-Detroit.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_Self-Portrait_with_Straw_Hat_1887-Detroit.jpg",
+   "license": "Public domain"
+  },
+  "color": "#cd9c36"
+ },
+ "water-lilies": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212220/artbid/collection/water-lilies.webp",
+  "width": 3260,
+  "height": 3265,
+  "source": {
+   "file": "Claude Monet - Water Lilies - Google Art Project (462013).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_Google_Art_Project_(462013).jpg",
+   "license": "Public domain"
+  },
+  "color": "#5e6872"
+ },
+ "poplars": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212231/artbid/collection/poplars.webp",
+  "width": 1920,
+  "height": 2419,
+  "source": {
+   "file": "Claude Monet, French - Poplars - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet,_French_-_Poplars_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#b3a197"
+ },
+ "haystacks-snow-effect": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212243/artbid/collection/haystacks-snow-effect.webp",
+  "width": 3840,
+  "height": 2712,
+  "source": {
+   "file": "Claude Monet - Haystacks- Snow Effect - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Haystacks-_Snow_Effect_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#b4a18d"
+ },
+ "gare-saint-lazare": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212256/artbid/collection/gare-saint-lazare.webp",
+  "width": 3840,
+  "height": 2880,
+  "source": {
+   "file": "Claude Monet - Arrival of the Normandy Train, Gare Saint-Lazare - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Arrival_of_the_Normandy_Train,_Gare_Saint-Lazare_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#5b767e"
+ },
+ "great-wave": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212269/artbid/collection/great-wave.webp",
+  "width": 3840,
+  "height": 2581,
+  "source": {
+   "file": "Tsunami by hokusai 19th century.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+   "license": "Public domain"
+  },
+  "color": "#d5ceb7"
+ },
+ "fine-wind-clear-weather": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212285/artbid/collection/fine-wind-clear-weather.webp",
+  "width": 3840,
+  "height": 2601,
+  "source": {
+   "file": "Katsushika Hokusai, published by Nishimuraya Yohachi (Eijudō) - Fine Wind, Clear Weather (Gaifū kaisei), also known as Red Fuji, from the series Thirty-six Views o... - Google Art Project - Cropped.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai,_published_by_Nishimuraya_Yohachi_(Eijud%C5%8D)_-_Fine_Wind,_Clear_Weather_(Gaif%C5%AB_kaisei),_also_known_as_Red_Fuji,_from_the_series_Thirty-six_Views_o..._-_Google_Art_Project_-_Cropped.jpg",
+   "license": "Public domain"
+  },
+  "color": "#7d5a58"
+ },
+ "fuji-from-gotenyama": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212302/artbid/collection/fuji-from-gotenyama.webp",
+  "width": 3840,
+  "height": 2579,
+  "source": {
+   "file": "Katsushika-hokusai-fuji-from-goten-yama.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Katsushika-hokusai-fuji-from-goten-yama.jpg",
+   "license": "CC0"
+  },
+  "color": "#a7a488"
+ },
+ "sunset-over-ryogoku": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212309/artbid/collection/sunset-over-ryogoku.webp",
+  "width": 2030,
+  "height": 1404,
+  "source": {
+   "file": "Viewing Sunset over the Ryōgokubashi… by Hokusai, Honolulu Museum of Art.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Viewing_Sunset_over_the_Ry%C5%8Dgokubashi%E2%80%A6_by_Hokusai,_Honolulu_Museum_of_Art.JPG",
+   "license": "CC0"
+  },
+  "color": "#c8b6a5"
+ },
+ "minowa-kanasugi-mikawashima": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212318/artbid/collection/minowa-kanasugi-mikawashima.webp",
+  "width": 1920,
+  "height": 2883,
+  "source": {
+   "file": "Hiroshige, Minowa, Kanasugi, Mikawashima, 1857.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_Minowa,_Kanasugi,_Mikawashima,_1857.jpg",
+   "license": "Public domain"
+  },
+  "color": "#ad967f"
+ },
+ "sudden-shower-ohashi": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212323/artbid/collection/sudden-shower-ohashi.webp",
+  "width": 919,
+  "height": 1435,
+  "source": {
+   "file": "Hiroshige Atake sous une averse soudaine.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hiroshige_Atake_sous_une_averse_soudaine.jpg",
+   "license": "Public domain"
+  },
+  "color": "#8e775a"
+ },
+ "foxfires-oji": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212329/artbid/collection/foxfires-oji.webp",
+  "width": 748,
+  "height": 1134,
+  "source": {
+   "file": "Hiroshige, New Year's Eve Foxfires at the Changing Tree, Oji, 1857.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_New_Year%27s_Eve_Foxfires_at_the_Changing_Tree,_Oji,_1857.jpg",
+   "license": "Public domain"
+  },
+  "color": "#495569"
+ },
+ "mont-sainte-victoire": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212342/artbid/collection/mont-sainte-victoire.webp",
+  "width": 3840,
+  "height": 3054,
+  "source": {
+   "file": "La Montagne Sainte-Victoire vue de la carrière Bibémus, par Paul Cézanne.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:La_Montagne_Sainte-Victoire_vue_de_la_carri%C3%A8re_Bib%C3%A9mus,_par_Paul_C%C3%A9zanne.jpg",
+   "license": "Public domain"
+  },
+  "color": "#767b74"
+ },
+ "the-buffet": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212359/artbid/collection/the-buffet.webp",
+  "width": 3840,
+  "height": 3066,
+  "source": {
+   "file": "Paul Cézanne - The Buffet - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_The_Buffet_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#7a5f39"
+ },
+ "still-life-1895": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212375/artbid/collection/still-life-1895.webp",
+  "width": 3840,
+  "height": 2813,
+  "source": {
+   "file": "Paul Cézanne - Nature morte - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_Nature_morte_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#89634a"
+ },
+ "dance-class": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212382/artbid/collection/dance-class.webp",
+  "width": 1920,
+  "height": 2141,
+  "source": {
+   "file": "Edgar Germain Hilaire Degas 021.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Edgar_Germain_Hilaire_Degas_021.jpg",
+   "license": "Public domain"
+  },
+  "color": "#886f6b"
+ },
+ "dancers-at-the-barre": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212392/artbid/collection/dancers-at-the-barre.webp",
+  "width": 1920,
+  "height": 2521,
+  "source": {
+   "file": "Edgar Degas - Dancers at the Barre - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_Dancers_at_the_Barre_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#a67d22"
+ },
+ "before-the-performance": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212402/artbid/collection/before-the-performance.webp",
+  "width": 3840,
+  "height": 2909,
+  "source": {
+   "file": "Edgar Degas - Before the Performance - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_Before_the_Performance_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#855c2e"
+ },
+ "moulin-de-la-galette": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212415/artbid/collection/moulin-de-la-galette.webp",
+  "width": 3840,
+  "height": 2854,
+  "source": {
+   "file": "Renoir, Pierre-Auguste - Dance at Le Moulin de la Galette, 1876.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg",
+   "license": "Public domain"
+  },
+  "color": "#4f5c41"
+ },
+ "two-sisters": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212423/artbid/collection/two-sisters.webp",
+  "width": 1920,
+  "height": 2400,
+  "source": {
+   "file": "Pierre-Auguste Renoir - Two Sisters (On the Terrace) - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Two_Sisters_(On_the_Terrace)_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#5b5e56"
+ },
+ "grands-boulevards": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212447/artbid/collection/grands-boulevards.webp",
+  "width": 3840,
+  "height": 3128,
+  "source": {
+   "file": "Pierre-Auguste Renoir, French - The Grands Boulevards - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_French_-_The_Grands_Boulevards_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#797155"
+ },
+ "hamsa-damayanti": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212453/artbid/collection/hamsa-damayanti.webp",
+  "width": 1280,
+  "height": 2225,
+  "source": {
+   "file": "Ravi Varma-Princess Damayanthi talking with Royal Swan about Nala.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ravi_Varma-Princess_Damayanthi_talking_with_Royal_Swan_about_Nala.jpg",
+   "license": "Public domain"
+  },
+  "color": "#8f4232"
+ },
+ "mohini-on-a-swing": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212463/artbid/collection/mohini-on-a-swing.webp",
+  "width": 1920,
+  "height": 2685,
+  "source": {
+   "file": "Mohini on a swing.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mohini_on_a_swing.jpg",
+   "license": "Public domain"
+  },
+  "color": "#ceb182"
+ },
+ "maharashtrian-lady": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212473/artbid/collection/maharashtrian-lady.webp",
+  "width": 1920,
+  "height": 2761,
+  "source": {
+   "file": "Raja Ravi Varma, The Maharashtrian Lady.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_The_Maharashtrian_Lady.jpg",
+   "license": "Public domain"
+  },
+  "color": "#953c27"
+ },
+ "crimson-pheasant": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212480/artbid/collection/crimson-pheasant.webp",
+  "width": 1920,
+  "height": 2633,
+  "source": {
+   "file": "Maker unknown, India - Crimson Horned Pheasant (Satyr Tragapan) - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Maker_unknown,_India_-_Crimson_Horned_Pheasant_(Satyr_Tragapan)_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#775439"
+ },
+ "elphinstone-circle": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212489/artbid/collection/elphinstone-circle.webp",
+  "width": 3840,
+  "height": 2332,
+  "source": {
+   "file": "KITLV 92018 - Unknown - Elphinstone Circle, seen from the town hall, at Bombay in India - Around 1870.tiff",
+   "page": "https://commons.wikimedia.org/wiki/File:KITLV_92018_-_Unknown_-_Elphinstone_Circle,_seen_from_the_town_hall,_at_Bombay_in_India_-_Around_1870.tiff",
+   "license": "Public domain"
+  },
+  "color": "#ae9578"
+ },
+ "victoria-terminus": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212497/artbid/collection/victoria-terminus.webp",
+  "width": 3840,
+  "height": 2815,
+  "source": {
+   "file": "Exterieur van het Victoria Terminus Station te Bombay, RP-F-F01104-AG.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Exterieur_van_het_Victoria_Terminus_Station_te_Bombay,_RP-F-F01104-AG.jpg",
+   "license": "CC0"
+  },
+  "color": "#aaa28b"
+ },
+ "darjeeling-loop": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212502/artbid/collection/darjeeling-loop.webp",
+  "width": 1024,
+  "height": 791,
+  "source": {
+   "file": "'552. Darjeeling. The loop No. 3, near Candaria', albumen print, c.1870.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%27552._Darjeeling._The_loop_No._3,_near_Candaria%27,_albumen_print,_c.1870.jpg",
+   "license": "Public domain"
+  },
+  "color": "#715947"
+ },
+ "chrysanthemum-drift": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212509/artbid/collection/chrysanthemum-drift.webp",
+  "width": 1920,
+  "height": 2125,
+  "source": {
+   "file": "Japanese Katagami Stencil Floral Ornament.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_Katagami_Stencil_Floral_Ornament.jpg",
+   "license": "Public domain"
+  },
+  "color": "#3c3230"
+ },
+ "feather-crest": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212532/artbid/collection/feather-crest.webp",
+  "width": 1920,
+  "height": 2131,
+  "source": {
+   "file": "Ise Katagami (伊勢型紙) 4.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Ise_Katagami_(%E4%BC%8A%E5%8B%A2%E5%9E%8B%E7%B4%99)_4.png",
+   "license": "Public domain"
+  },
+  "color": "#6e4335"
+ },
+ "crane-under-the-arc": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212582/artbid/collection/crane-under-the-arc.webp",
+  "width": 2400,
+  "height": 1420,
+  "source": {
+   "file": "Ise Katagami (伊勢型紙) 7.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Ise_Katagami_(%E4%BC%8A%E5%8B%A2%E5%9E%8B%E7%B4%99)_7.png",
+   "license": "Public domain"
+  },
+  "color": "#6c463b"
+ },
+ "green-field": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212588/artbid/collection/green-field.webp",
+  "width": 2400,
+  "height": 1971,
+  "source": {
+   "file": "Vincent van Gogh - Green Field - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Green_Field_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#9da859"
+ },
+ "the-rocks": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212597/artbid/collection/the-rocks.webp",
+  "width": 2400,
+  "height": 2051,
+  "source": {
+   "file": "Vincent van Gogh - The Rocks - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_The_Rocks_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#747f5d"
+ },
+ "peony-garden": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212604/artbid/collection/peony-garden.webp",
+  "width": 2400,
+  "height": 1556,
+  "source": {
+   "file": "Claude Monet - Peony Garden - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Peony_Garden_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#8a7663"
+ },
+ "shadows-on-the-sea": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212612/artbid/collection/shadows-on-the-sea.webp",
+  "width": 2400,
+  "height": 1716,
+  "source": {
+   "file": "Claude Monet - Shadows on the Sea. The Cliffs at Pourville - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Shadows_on_the_Sea._The_Cliffs_at_Pourville_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#7d80ae"
+ },
+ "fuji-from-kanaya": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212618/artbid/collection/fuji-from-kanaya.webp",
+  "width": 2248,
+  "height": 1510,
+  "source": {
+   "file": "Mount Fuji from Kanaya on the Tōkaidō by Hokusai, Honolulu Museum of Art.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Kanaya_on_the_T%C5%8Dkaid%C5%8D_by_Hokusai,_Honolulu_Museum_of_Art.jpg",
+   "license": "Public domain"
+  },
+  "color": "#827a70"
+ },
+ "under-mannen-bridge": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212625/artbid/collection/under-mannen-bridge.webp",
+  "width": 2400,
+  "height": 1653,
+  "source": {
+   "file": "Under Mannen Bridge at Fukagawa by Hokusai, Honolulu Museum of Art.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Under_Mannen_Bridge_at_Fukagawa_by_Hokusai,_Honolulu_Museum_of_Art.JPG",
+   "license": "Public domain"
+  },
+  "color": "#c6b9aa"
+ },
+ "kazusa-sea-route": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212629/artbid/collection/kazusa-sea-route.webp",
+  "width": 1525,
+  "height": 1025,
+  "source": {
+   "file": "Katsushika Hokusai (1760-1849), De Kazasu zeeroute (1829-33).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_(1760-1849),_De_Kazasu_zeeroute_(1829-33).jpg",
+   "license": "Public domain"
+  },
+  "color": "#6d6063"
+ },
+ "five-pines-onagi-canal": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212636/artbid/collection/five-pines-onagi-canal.webp",
+  "width": 1590,
+  "height": 2400,
+  "source": {
+   "file": "Hiroshige, Five pines, Onagi Canal, 1856.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_Five_pines,_Onagi_Canal,_1856.jpg",
+   "license": "Public domain"
+  },
+  "color": "#9a866f"
+ },
+ "tanabata-festival": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212644/artbid/collection/tanabata-festival.webp",
+  "width": 1626,
+  "height": 2400,
+  "source": {
+   "file": "Hiroshige, The city flourishing, Tanabata festival, 1857.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_The_city_flourishing,_Tanabata_festival,_1857.jpg",
+   "license": "Public domain"
+  },
+  "color": "#bfa187"
+ },
+ "banks-of-the-marne": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212655/artbid/collection/banks-of-the-marne.webp",
+  "width": 2400,
+  "height": 1898,
+  "source": {
+   "file": "Paul Cézanne - Banks of the Marne - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_Banks_of_the_Marne_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#6c703f"
+ },
+ "waiting": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212667/artbid/collection/waiting.webp",
+  "width": 2400,
+  "height": 1885,
+  "source": {
+   "file": "Edgar Degas - Waiting - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_Waiting_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#81643b"
+ },
+ "four-dancers": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212671/artbid/collection/four-dancers.webp",
+  "width": 1256,
+  "height": 1048,
+  "source": {
+   "file": "Edgar Germain Hilaire Degas 081.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Edgar_Germain_Hilaire_Degas_081.jpg",
+   "license": "Public domain"
+  },
+  "color": "#715f67"
+ },
+ "afternoon-at-wargemont": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212678/artbid/collection/afternoon-at-wargemont.webp",
+  "width": 2400,
+  "height": 1754,
+  "source": {
+   "file": "Auguste Renoir - L'après-midi des enfants à Wargemont - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Auguste_Renoir_-_L%27apr%C3%A8s-midi_des_enfants_%C3%A0_Wargemont_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#7c6546"
+ },
+ "fog-on-guernsey": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212688/artbid/collection/fog-on-guernsey.webp",
+  "width": 2400,
+  "height": 1950,
+  "source": {
+   "file": "Pierre Auguste Renoir - Fog on Guernsey (Brouillard à Guernsey) - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Pierre_Auguste_Renoir_-_Fog_on_Guernsey_(Brouillard_%C3%A0_Guernsey)_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#898057"
+ },
+ "portrait-of-a-lady": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212698/artbid/collection/portrait-of-a-lady.webp",
+  "width": 1725,
+  "height": 2400,
+  "source": {
+   "file": "Raja Ravi Varma - Portrait of a Lady - Google Art Project.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma_-_Portrait_of_a_Lady_-_Google_Art_Project.jpg",
+   "license": "Public domain"
+  },
+  "color": "#99765b"
+ },
+ "vasantika": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212710/artbid/collection/vasantika.webp",
+  "width": 1706,
+  "height": 2400,
+  "source": {
+   "file": "Raja Ravi Varma, Vasantika (oleographic print).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Raja_Ravi_Varma,_Vasantika_(oleographic_print).jpg",
+   "license": "Public domain"
+  },
+  "color": "#a1715c"
+ },
+ "the-family-visit": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212719/artbid/collection/the-family-visit.webp",
+  "width": 2400,
+  "height": 2067,
+  "source": {
+   "file": "India, Calcutta, Kalighat painting, 19th century - Kalighat Painting - 2003.124 - Cleveland Museum of Art.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:India,_Calcutta,_Kalighat_painting,_19th_century_-_Kalighat_Painting_-_2003.124_-_Cleveland_Museum_of_Art.jpg",
+   "license": "CC0"
+  },
+  "color": "#a06b57"
+ },
+ "the-ear-cleaner": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212727/artbid/collection/the-ear-cleaner.webp",
+  "width": 1280,
+  "height": 2045,
+  "source": {
+   "file": "India, Calcutta, Kalighat painting, 19th century - Barber Cleaning a Woman's Ear - 2003.117 - Cleveland Museum of Art.tif",
+   "page": "https://commons.wikimedia.org/wiki/File:India,_Calcutta,_Kalighat_painting,_19th_century_-_Barber_Cleaning_a_Woman%27s_Ear_-_2003.117_-_Cleveland_Museum_of_Art.tif",
+   "license": "CC0"
+  },
+  "color": "#c28962"
+ },
+ "elephanta-pillars": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212735/artbid/collection/elephanta-pillars.webp",
+  "width": 2400,
+  "height": 1869,
+  "source": {
+   "file": "-Pillars in the Monolithic Temple at Elephanta, Near Bombay- MET DP71238.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:-Pillars_in_the_Monolithic_Temple_at_Elephanta,_Near_Bombay-_MET_DP71238.jpg",
+   "license": "CC0"
+  },
+  "color": "#b0957d"
+ },
+ "sailors-home": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212743/artbid/collection/sailors-home.webp",
+  "width": 2400,
+  "height": 1814,
+  "source": {
+   "file": "KITLV 92015 - Unknown - Sailor's Home at Bombay in India - Around 1870.tif",
+   "page": "https://commons.wikimedia.org/wiki/File:KITLV_92015_-_Unknown_-_Sailor%27s_Home_at_Bombay_in_India_-_Around_1870.tif",
+   "license": "Public domain"
+  },
+  "color": "#9f846a"
+ },
+ "street-scene-bombay": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796212753/artbid/collection/street-scene-bombay.webp",
+  "width": 2400,
+  "height": 1774,
+  "source": {
+   "file": "Street scene, Bombay.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Street_scene,_Bombay.jpg",
+   "license": "CC0"
+  },
+  "color": "#baa37f"
+ },
+ "open-fan": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213502/artbid/collection/open-fan.webp",
+  "width": 1920,
+  "height": 1729,
+  "source": {
+   "file": "Ise Katagami (伊勢型紙) 1.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Ise_Katagami_(%E4%BC%8A%E5%8B%A2%E5%9E%8B%E7%B4%99)_1.png",
+   "license": "Public domain"
+  },
+  "color": "#5e4643"
+ },
+ "mountain-steps": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213520/artbid/collection/mountain-steps.webp",
+  "width": 1920,
+  "height": 1873,
+  "source": {
+   "file": "Japanese Katagami Stencil Geometric Ornament.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_Katagami_Stencil_Geometric_Ornament.jpg",
+   "license": "Public domain"
+  },
+  "color": "#443028"
+ },
+ "rain-script": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213540/artbid/collection/rain-script.webp",
+  "width": 1900,
+  "height": 2400,
+  "source": {
+   "file": "Japanese Katagami Stencil Abstract Text.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Japanese_Katagami_Stencil_Abstract_Text.jpg",
+   "license": "Public domain"
+  },
+  "color": "#533e34"
+ },
+ "fern-wind": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213555/artbid/collection/fern-wind.webp",
+  "width": 1920,
+  "height": 1999,
+  "source": {
+   "file": "Stencils for fabric designs from Japan (Katagami), Honolulu Museum of Art II.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Stencils_for_fabric_designs_from_Japan_(Katagami),_Honolulu_Museum_of_Art_II.JPG",
+   "license": "CC0"
+  },
+  "color": "#828082"
+ },
+ "maple-current": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213569/artbid/collection/maple-current.webp",
+  "width": 1920,
+  "height": 1930,
+  "source": {
+   "file": "Stencils for fabric designs from Japan (Katagami), Honolulu Museum of Art IV.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Stencils_for_fabric_designs_from_Japan_(Katagami),_Honolulu_Museum_of_Art_IV.JPG",
+   "license": "CC0"
+  },
+  "color": "#8a94a6"
+ },
+ "great-hornbill": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213581/artbid/collection/great-hornbill.webp",
+  "width": 1920,
+  "height": 1314,
+  "source": {
+   "file": "\"Great Hornbill\", Folio from the Shah Jahan Album MET DP246533.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%22Great_Hornbill%22,_Folio_from_the_Shah_Jahan_Album_MET_DP246533.jpg",
+   "license": "CC0"
+  },
+  "color": "#bc9666"
+ },
+ "diving-dipper": {
+  "url": "https://res.cloudinary.com/soavnmsh/image/upload/v1796213608/artbid/collection/diving-dipper.webp",
+  "width": 1322,
+  "height": 1961,
+  "source": {
+   "file": "\"Diving Dipper and Other Birds\", Folio from the Shah Jahan Album MET DP246541.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:%22Diving_Dipper_and_Other_Birds%22,_Folio_from_the_Shah_Jahan_Album_MET_DP246541.jpg",
+   "license": "CC0"
+  },
+  "color": "#9c8360"
+ }
+}

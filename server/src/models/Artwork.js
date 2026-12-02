@@ -37,7 +37,7 @@ const artworkSchema = new Schema(
       default: [],
       validate: { validator: (arr) => arr.length <= LIMITS.MAX_TAGS, message: `Up to ${LIMITS.MAX_TAGS} tags` },
     },
-    year: { type: Number, min: 1900, max: 2100 },
+    year: { type: Number, min: 1000, max: 2100 },
     dimensions: { type: dimensionsSchema, default: undefined },
     images: {
       type: [imageSchema],

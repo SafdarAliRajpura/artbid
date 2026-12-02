@@ -27,8 +27,8 @@ function validateArtwork(form, files, isEdit) {
   const errors = {};
   if (form.title.trim().length < 2) errors.title = 'Title must be at least 2 characters';
   if (!form.medium) errors.medium = 'Choose a medium';
-  if (form.year && (!/^\d{4}$/.test(form.year) || +form.year < 1900 || +form.year > CURRENT_YEAR + 1)) {
-    errors.year = `Enter a year between 1900 and ${CURRENT_YEAR + 1}`;
+  if (form.year && (!/^\d{4}$/.test(form.year) || +form.year < 1000 || +form.year > CURRENT_YEAR + 1)) {
+    errors.year = `Enter a year between 1000 and ${CURRENT_YEAR + 1}`;
   }
   for (const key of ['width', 'height']) {
     if (form[key] && !/^\d+$/.test(form[key])) errors[key] = 'Whole pixels only';

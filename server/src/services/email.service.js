@@ -13,7 +13,26 @@ async function getTransporter() {
  * Email hook. Without SMTP_URL it only logs a preview, so dev never breaks.
  * Never throws to the caller's flow — callers already wrap it, but we stay defensive.
  */
+/**
+ * Addresses on reserved test domains (RFC 2606: .test, .example, .invalid, .localhost) can never
+ * receive mail. The sample accounts use them, so skip those instead of sending emails that would
+ * only bounce and hurt the sender's reputation with the mail provider.
+ */
+export function isUndeliverable(address) {
+  const domain = String(address ?? '')
+    .trim()
+    .replace(/>$/, '')
+    .split('@')
+    .pop()
+    .toLowerCase();
+  return /(^|\.)(test|example|invalid|localhost)$/.test(domain);
+}
+
 export async function sendEmail({ to, subject, text, html, replyTo }) {
+  if (isUndeliverable(to)) {
+    if (!env.isProd) console.log(`📧 [skipped: test address] to=${to} · "${subject}"`);
+    return { skipped: true, reason: 'undeliverable' };
+  }
   const transporter = await getTransporter();
   if (!transporter) {
     if (!env.isProd) console.log(`📧 [email preview] to=${to} · "${subject}"\n${text}\n`);

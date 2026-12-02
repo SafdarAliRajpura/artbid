@@ -1,5 +1,7 @@
 export const MEDIUM_LABELS = Object.freeze({
   'digital-painting': 'Digital painting',
+  painting: 'Painting',
+  printmaking: 'Printmaking',
   illustration: 'Illustration',
   '3d': '3D',
   photography: 'Photography',
