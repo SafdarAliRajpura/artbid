@@ -258,6 +258,7 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 ```mermaid
 flowchart LR
     user(["Collector or artist<br/>browser"])
+    admin(["Admin<br/>dashboard"])
 
     subgraph vercel["Vercel"]
         spa["React 19 SPA<br/>Vite · Tailwind · three.js"]
@@ -265,9 +266,9 @@ flowchart LR
     end
 
     subgraph render["Render"]
-        api["Express 5 REST API<br/>auth · artworks · auctions · bids"]
-        io["Socket.IO server<br/>rooms · live bids · results"]
-        engine["Auction engine<br/>lifecycle · anti-sniping · winners"]
+        api["Express 5 REST API<br/>auth · artworks · auctions · bids · admin"]
+        io["Socket.IO server<br/>rooms · live bids · results · admin feed"]
+        engine["Auction engine<br/>lifecycle · anti-sniping · winners · payment reminders"]
     end
 
     db[("MongoDB Atlas")]
@@ -278,6 +279,8 @@ flowchart LR
     user -- "pages" --> spa
     user -- "/api (proxied, first-party cookies)" --> api
     user <-- "WebSocket" --> io
+    admin -- "/api/admin (admins only)" --> api
+    io -- "private admin channel" --> admin
     user -- "Checkout (popup)" --> rzp
     spa -.-> edge
     api --> engine
@@ -288,7 +291,7 @@ flowchart LR
     engine --> mail
     api -- "orders · payment lookups" --> rzp
     rzp -- "signed webhooks" --> api
-    api -- "contact form · receipts" --> mail
+    api -- "contact form · receipts · reminders" --> mail
 ```
 
 ## How bidding stays correct
@@ -346,6 +349,9 @@ sequenceDiagram
 ```
 
 - Both paths share one idempotent "mark paid", so the webhook still completes the sale if the buyer closes the tab, and a repeated webhook changes nothing.
+- **Refunds from the dashboard** go through Razorpay too, in full or in part, never more than is left (pending refunds count). The result, and any later refund webhook, update the same payment record.
+- **Unpaid lots:** a winner gets one automatic reminder a day after winning (claimed atomically, so it's never sent twice), and admins can remind by hand. After the 48-hour window an admin can pass the lot to the runner-up at their own bid; one conditional update decides it.
+- **Only the current winner can settle a lot.** The previous winner's open order is closed, and "mark paid" also checks that the payer is still the winner, so a checkout they finish late is refunded automatically instead of taking the lot back.
 - Razorpay runs in **test mode**: no real money moves. Pay with netbanking and choose "Success" on the test bank page.
 
 ## Tech stack
