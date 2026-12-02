@@ -10,7 +10,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-311_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-312_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,7 +52,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 311 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 312 automated tests.</td>
   </tr>
   <tr>
     <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard with its own 3D: daily sales rise as gold bars in "The Vault", every live auction stands on a lit plinth that pulses with each bid, and a gold seal turns to greet you. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
@@ -361,7 +361,7 @@ sequenceDiagram
 | Client | React 19, Vite 6, React Router 7, Tailwind CSS 4, three.js, Axios, Socket.IO client |
 | Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer, Razorpay SDK |
 | Data and services | MongoDB (local or Atlas), Cloudinary (optional image storage), Razorpay (test mode), Brevo SMTP (email) |
-| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 111, client 200) |
+| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 112, client 200) |
 
 ## Getting started
 

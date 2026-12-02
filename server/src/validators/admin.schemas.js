@@ -33,7 +33,7 @@ export const cancelBody = z.object({ reason });
 
 export const usersQuery = z.object({
   q: searchText.optional(),
-  role: z.enum(Object.values(ROLES)).optional(),
+  role: z.enum([ROLES.ARTIST, ROLES.BIDDER]).optional(),
   active: flag.optional(),
   page,
   limit: limit(50, 20),
@@ -94,7 +94,7 @@ export const announcementBody = z.object({
 export const exportParams = z.object({ kind: z.enum(['payments', 'users', 'auctions']) });
 export const exportQuery = z.object({
   status: z.string().trim().max(80).optional(),
-  role: z.enum(Object.values(ROLES)).optional(),
+  role: z.enum([ROLES.ARTIST, ROLES.BIDDER]).optional(),
   active: flag.optional(),
   q: searchText.optional(),
   overdue: z

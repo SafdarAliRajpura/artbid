@@ -508,12 +508,12 @@ export async function cancelAuction(admin, auctionId, reason) {
 /* ---------- users ---------- */
 
 export async function listUsers({ q, role, active, page, limit }) {
-  const filter = {};
+  // admin accounts are personal: they never appear in the members list (or its counts)
+  const filter = { role: role ?? { $ne: ROLES.ADMIN } };
   if (q) {
     const pattern = { $regex: escapeRegex(q), $options: 'i' };
     filter.$or = [{ name: pattern }, { email: pattern }];
   }
-  if (role) filter.role = role;
   if (active !== undefined) filter.isActive = active;
 
   const [users, total, roleCounts] = await Promise.all([
@@ -524,7 +524,7 @@ export async function listUsers({ q, role, active, page, limit }) {
       .select('name email role avatarUrl isActive createdAt lastLoginAt')
       .lean(),
     User.countDocuments(filter),
-    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    User.aggregate([{ $match: { role: { $ne: ROLES.ADMIN } } }, { $group: { _id: '$role', count: { $sum: 1 } } }]),
   ]);
 
   const ids = users.map((u) => u._id);

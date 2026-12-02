@@ -58,7 +58,7 @@ export const isOverdue = (a, now = Date.now()) =>
 
 export async function userDetail(userId) {
   const user = await User.findById(userId).select('name email role avatarUrl isActive createdAt lastLoginAt').lean();
-  if (!user) throw ApiError.notFound('User not found');
+  if (!user || user.role === ROLES.ADMIN) throw ApiError.notFound('User not found'); // admin accounts stay private
   const id = user._id;
 
   const [profile, bids, wins, payments, messages, actions, artworks, sales] = await Promise.all([
@@ -283,7 +283,7 @@ export async function search(q) {
   const lower = text.toLowerCase();
 
   const [users, artworks, payments, messages] = await Promise.all([
-    User.find({ $or: [{ name: pattern }, { email: pattern }] })
+    User.find({ role: { $ne: ROLES.ADMIN }, $or: [{ name: pattern }, { email: pattern }] })
       .limit(6)
       .select('name email role avatarUrl isActive')
       .lean(),

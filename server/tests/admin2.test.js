@@ -313,3 +313,23 @@ describe('export and health', () => {
     expect(h.payments).toHaveProperty('recentWebhooks');
   });
 });
+
+describe('admin accounts stay private', () => {
+  it('never lists, finds, opens or exports an admin account', async () => {
+    const { agent, admin } = await adminAgent();
+    await createUser({ name: 'Visible Collector' });
+
+    const list = (await agent.get('/api/admin/users').expect(200)).body;
+    expect(list.data.map((u) => u.name)).toEqual(['Visible Collector']);
+    expect(list.meta.counts.admin).toBeUndefined();
+    await agent.get('/api/admin/users?role=admin').expect(400);
+
+    const found = (await agent.get('/api/admin/search?q=Kavya').expect(200)).body.data;
+    expect(found.users).toHaveLength(0);
+    await agent.get(`/api/admin/users/${admin._id}`).expect(404);
+
+    const csv = await agent.get('/api/admin/export/users').expect(200);
+    expect(csv.text).toContain('Visible Collector');
+    expect(csv.text).not.toContain('Kavya Admin');
+  });
+});

@@ -17,7 +17,6 @@ const ROLE_TABS = [
   { value: '', label: 'Everyone' },
   { value: 'bidder', label: 'Collectors' },
   { value: 'artist', label: 'Artists' },
-  { value: 'admin', label: 'Admins' },
 ];
 const STATE_TABS = [
   { value: '', label: 'Any' },

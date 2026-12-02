@@ -60,8 +60,7 @@ async function paymentsCsv({ status }) {
 }
 
 async function usersCsv({ role, active, q }) {
-  const filter = {};
-  if (role) filter.role = role;
+  const filter = { role: role ?? { $ne: ROLES.ADMIN } }; // admin accounts are never exported
   if (active !== undefined) filter.isActive = active;
   if (q) filter.$or = [{ name: { $regex: escapeRegex(q), $options: 'i' } }, { email: { $regex: escapeRegex(q), $options: 'i' } }];
   const users = await User.find(filter)
