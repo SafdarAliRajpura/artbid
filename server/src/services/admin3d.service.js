@@ -177,8 +177,8 @@ export async function timeline({ back = 60, ahead = 30, now = new Date() } = {})
 export async function moneyFlow({ days = 30, now = new Date() } = {}) {
   const from = new Date(now.getTime() - days * DAY_MS);
   const payments = await Payment.find({ paidAt: { $gte: from }, duplicate: false, status: { $in: PAID } })
-    .populate('buyer', 'name')
-    .populate('seller', 'name')
+    .populate('buyer', 'name avatarUrl')
+    .populate('seller', 'name avatarUrl')
     .populate('artwork', 'title images')
     .lean();
 
@@ -199,9 +199,26 @@ export async function moneyFlow({ days = 30, now = new Date() } = {}) {
     add(collectors, collector, { name: p.buyer?.name ?? 'Collector' }, amount);
     add(artworks, artwork, { title: p.artwork?.title ?? 'Artwork', image: imageOf(p.artwork) }, amount);
     add(artists, artist, { name: p.seller?.name ?? 'Artist' }, amount);
-    return { id: String(p._id), collector, artwork, artist, amount, refunded, paidAt: p.paidAt };
+    return {
+      id: String(p._id),
+      auctionId: String(p.auction),
+      collector,
+      artwork,
+      artist,
+      amount,
+      refunded,
+      paidAt: p.paidAt,
+      // everything a row needs, so each sale reads as one sentence
+      collectorName: p.buyer?.name ?? 'Collector',
+      collectorAvatar: p.buyer?.avatarUrl ?? '',
+      artworkTitle: p.artwork?.title ?? 'Artwork',
+      image: imageOf(p.artwork),
+      artistName: p.seller?.name ?? 'Artist',
+      artistAvatar: p.seller?.avatarUrl ?? '',
+    };
   });
   const byTotal = (map) => [...map.values()].sort((a, b) => b.total - a.total);
+  flows.sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
 
   return {
     days,

@@ -586,3 +586,14 @@ img[data-fade='in'] {
 .font-display .tabular-nums {
   font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* admin money flow: a coin rolls along its track, spinning */
+@keyframes coin-travel {
+  0% { left: 4%; opacity: 0; }
+  10% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 96%; opacity: 0; }
+}
+@keyframes coin-spin {
+  to { transform: rotateY(1turn); }
+}

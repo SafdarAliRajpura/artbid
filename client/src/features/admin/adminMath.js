@@ -240,20 +240,3 @@ export function forceLayout(nodes, links, { iterations = 180, size = 7, seed = 7
   }
   return pos;
 }
-
-/**
- * Money flow columns: each node gets a vertical slot proportional to its total, stacked from
- * the top with gaps. Returns Map(id → { y, h }) (centre and height, in units of `height`).
- */
-export function flowColumn(nodes, { height = 6, gap = 0.12 } = {}) {
-  const total = nodes.reduce((s, n) => s + n.total, 0) || 1;
-  const usable = Math.max(0.5, height - gap * Math.max(0, nodes.length - 1));
-  const out = new Map();
-  let y = height / 2;
-  for (const n of nodes) {
-    const h = Math.max(0.06, (n.total / total) * usable);
-    out.set(n.id, { y: y - h / 2, h });
-    y -= h + gap;
-  }
-  return out;
-}

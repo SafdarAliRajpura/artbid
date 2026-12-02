@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flowColumn, forceLayout, helixPoint, hourRange, istDayHour, terrainHeight } from '../adminMath';
+import { forceLayout, helixPoint, hourRange, istDayHour, terrainHeight } from '../adminMath';
 
 describe('3D view layouts', () => {
   it('finds the weekday and hour in Indian time', () => {
@@ -36,17 +36,5 @@ describe('3D view layouts', () => {
     expect(one.get('a')).toEqual(two.get('a'));
     const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
     expect(dist(one.get('a'), one.get('b'))).toBeLessThan(dist(one.get('c'), one.get('d')));
-  });
-
-  it('stacks money-flow columns by total', () => {
-    const col = flowColumn(
-      [
-        { id: 'x', total: 300 },
-        { id: 'y', total: 100 },
-      ],
-      { height: 4, gap: 0 }
-    );
-    expect(col.get('x')).toEqual({ y: 0.5, h: 3 });
-    expect(col.get('y')).toEqual({ y: -1.5, h: 1 });
   });
 });

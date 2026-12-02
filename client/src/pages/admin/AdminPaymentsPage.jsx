@@ -9,7 +9,7 @@ import { adminApi } from '@/features/admin/api';
 import { CountUp, ReasonDialog, Tabs, Thumb } from '@/features/admin/components';
 import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 import { usePanel } from '@/features/admin/panels';
-import { MoneyFlow } from '@/features/admin/Pages3D';
+import { CoinJourneys } from '@/features/admin/CoinJourneys';
 import { Panel } from '@/features/admin/components';
 import { useAsync } from '@/hooks/useAsync';
 import { Skeleton } from '@/components/ui';
@@ -73,7 +73,7 @@ export default function AdminPaymentsPage() {
           />
         }
       >
-        {flow.data ? <MoneyFlow data={flow.data} /> : <Skeleton className="h-[420px] rounded-xl" />}
+        {flow.data ? <CoinJourneys data={flow.data} /> : <Skeleton className="h-80 rounded-xl" />}
       </Panel>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-reveal-stagger>
