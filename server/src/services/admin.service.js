@@ -620,6 +620,7 @@ export async function listArtworks({ q, hidden, page, limit }) {
       image: w.images?.[0] ?? null,
       medium: w.medium,
       status: w.status,
+      artistId: String(w.artist),
       artist: w.profile?.displayName ?? '',
       artistSlug: w.profile?.slug ?? '',
       hidden: Boolean(w.hidden),

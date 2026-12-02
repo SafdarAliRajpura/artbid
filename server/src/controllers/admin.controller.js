@@ -2,6 +2,7 @@ import { ok } from '../utils/respond.js';
 import * as admin from '../services/admin.service.js';
 import * as detail from '../services/adminDetail.service.js';
 import * as site from '../services/site.service.js';
+import * as threeD from '../services/admin3d.service.js';
 import { exportCsv, health as healthReport } from '../services/adminExport.service.js';
 import { AUCTION_STATUS, PAYMENT_STATUS } from '../config/constants.js';
 
@@ -66,3 +67,8 @@ export async function exportList(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.send(csv);
 }
+
+export const constellation = async (req, res) => ok(res, await threeD.constellation({ days: req.valid.query.days }));
+export const bidHeatmap = async (req, res) => ok(res, await threeD.bidHeatmap({ days: req.valid.query.days }));
+export const timeline = async (_req, res) => ok(res, await threeD.timeline());
+export const moneyFlow = async (req, res) => ok(res, await threeD.moneyFlow({ days: req.valid.query.days }));

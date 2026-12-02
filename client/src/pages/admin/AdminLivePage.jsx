@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -11,6 +11,10 @@ import { applyAuctionUpdate } from '@/features/admin/adminMath';
 import { ActivityFeed, CountUp, Panel, Thumb } from '@/features/admin/components';
 import { LiveFloor } from '@/features/admin/LiveFloor';
 import { useActivityFeed } from '@/features/admin/useActivityFeed';
+import { useAsync } from '@/hooks/useAsync';
+import { Tabs } from '@/features/admin/components';
+import { Constellation } from '@/features/admin/Constellation';
+import { useQueryFilter } from '@/features/admin/listing';
 
 const LEAVE_AFTER_MS = 6000; // an ended lot stays on the floor long enough to see its SOLD tag
 
@@ -34,7 +38,26 @@ export default function AdminLivePage() {
   }, []);
   useEffect(() => load(), [load]);
 
-  const feed = useActivityFeed();
+  const [view, setView] = useQueryFilter('view', 'floor');
+  const [range, setRange] = useState(7);
+  const stars = useAsync(
+    (signal) => (view === 'constellation' ? adminApi.constellation(range, signal) : Promise.resolve(null)),
+    [view, range]
+  );
+  const starsRef = useRef(null);
+  const reloadStars = useRef(null);
+  const onUnknown = useCallback(() => {
+    // a bid from someone (or on a lot) not on the map yet: redraw it shortly
+    clearTimeout(reloadStars.current);
+    reloadStars.current = setTimeout(() => stars.reload(), 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => () => clearTimeout(reloadStars.current), []);
+  const feed = useActivityFeed({
+    onItem: (item) => {
+      if (item.type === 'bid' && item.bidderId) starsRef.current?.shoot(item.bidderId, item.auctionId);
+    },
+  });
   const consumed = useCallback(() => setEvents([]), []);
 
   // price, bids and clock changes for the lots on the floor
@@ -107,9 +130,41 @@ export default function AdminLivePage() {
         </Alert>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: 'floor', label: 'Floor' },
+            { value: 'constellation', label: 'Constellation' },
+          ]}
+        />
+        {view === 'constellation' && (
+          <Tabs
+            label="Bids from"
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: 1, label: '24 hours' },
+              { value: 7, label: '7 days' },
+              { value: 30, label: '30 days' },
+            ]}
+          />
+        )}
+      </div>
+
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <Panel className="p-2 sm:p-2">
-          {state.status === 'loading' ? (
+        <Panel className={view === 'constellation' ? '' : 'p-2 sm:p-2'}>
+          {view === 'constellation' ? (
+            stars.data ? (
+              <Constellation ref={starsRef} data={stars.data} onUnknown={onUnknown} />
+            ) : stars.status === 'error' ? (
+              <Alert>Couldn't load the constellation.</Alert>
+            ) : (
+              <Skeleton className="h-[460px] rounded-xl sm:h-[520px]" />
+            )
+          ) : state.status === 'loading' ? (
             <Skeleton className="h-[460px] rounded-xl sm:h-[520px]" />
           ) : state.live.length ? (
             <LiveFloor lots={state.live} events={events} onConsumed={consumed} />
@@ -141,7 +196,7 @@ export default function AdminLivePage() {
           )}
         </Panel>
 
-        <Panel eyebrow="Bids and results" title="On the floor" className="flex flex-col xl:max-h-[560px]">
+        <Panel eyebrow="Bids and results" title="On the floor" className="flex max-h-[480px] flex-col xl:max-h-[560px]">
           <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
             <ActivityFeed
               items={bidsOnly.slice(0, 30)}

@@ -12,6 +12,7 @@ import { startReveal } from '@/lib/reveal';
 import { Icon } from './icons';
 import { PanelHost } from './panels';
 import { CommandPalette, SHORTCUT } from './CommandPalette';
+import { VaultDoor } from './VaultDoor';
 
 const NAV = [
   { to: paths.admin, label: 'Overview', icon: 'overview', end: true },
@@ -240,6 +241,7 @@ export default function AdminLayout() {
       <RouteProgress />
       <PanelHost />
       <CommandPalette />
+      <VaultDoor />
     </div>
   );
 }

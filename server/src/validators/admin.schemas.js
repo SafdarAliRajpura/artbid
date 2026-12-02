@@ -58,6 +58,12 @@ export const refundBody = z.object({
 export const messagesQuery = z.object({ state: z.enum(['open', 'handled', 'all']).default('open'), page, limit: limit(50, 20) });
 export const messageHandledBody = z.object({ handled: z.boolean() });
 
+export const daysQuery = (choices, fallback) =>
+  z.object({ days: z.coerce.number().int().pipe(z.union(choices.map((d) => z.literal(d)))).default(fallback) });
+export const constellationQuery = daysQuery([1, 7, 30], 7);
+export const heatmapQuery = daysQuery([30, 90], 30);
+export const flowQuery = daysQuery([30, 90], 30);
+
 export const searchQuery = z.object({ q: z.string().trim().min(2, 'Type at least 2 characters').max(80) });
 export const verifyBody = z.object({ verified: z.boolean(), reason });
 export const runnerUpBody = z.object({ reason });

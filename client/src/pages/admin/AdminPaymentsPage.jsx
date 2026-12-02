@@ -9,6 +9,10 @@ import { adminApi } from '@/features/admin/api';
 import { CountUp, ReasonDialog, Tabs, Thumb } from '@/features/admin/components';
 import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 import { usePanel } from '@/features/admin/panels';
+import { MoneyFlow } from '@/features/admin/Pages3D';
+import { Panel } from '@/features/admin/components';
+import { useAsync } from '@/hooks/useAsync';
+import { Skeleton } from '@/components/ui';
 
 const TABS = [
   { value: '', label: 'All' },
@@ -39,6 +43,8 @@ export default function AdminPaymentsPage() {
   useReloadOn('payments', list.reload);
   const { open } = usePanel();
   const totals = list.meta?.totals;
+  const [flowDays, setFlowDays] = useState(30);
+  const flow = useAsync((signal) => adminApi.moneyFlow(flowDays, signal), [flowDays]);
 
   return (
     <div className="space-y-6">
@@ -51,6 +57,24 @@ export default function AdminPaymentsPage() {
           Export CSV
         </Button>
       </PageHeader>
+
+      <Panel
+        eyebrow="Where the money goes"
+        title="Money flow"
+        action={
+          <Tabs
+            label="Money flow range"
+            value={flowDays}
+            onChange={setFlowDays}
+            options={[
+              { value: 30, label: '30 days' },
+              { value: 90, label: '90 days' },
+            ]}
+          />
+        }
+      >
+        {flow.data ? <MoneyFlow data={flow.data} /> : <Skeleton className="h-[420px] rounded-xl" />}
+      </Panel>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-reveal-stagger>
         {[

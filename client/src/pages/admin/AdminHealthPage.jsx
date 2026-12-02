@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn';
 import { adminApi } from '@/features/admin/api';
 import { CountUp, Panel } from '@/features/admin/components';
 import { PageHeader } from '@/features/admin/listing';
+import { EngineRoom } from '@/features/admin/Pages3D';
 
 const REFRESH_MS = 15_000;
 
@@ -92,6 +93,7 @@ export default function AdminHealthPage() {
         </div>
       ) : (
         <>
+          <EngineRoom health={h} />
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
             <Check title="API" ok status="Running">
               <dl>

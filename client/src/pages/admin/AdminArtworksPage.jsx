@@ -13,6 +13,8 @@ import { adminApi } from '@/features/admin/api';
 import { ReasonDialog, SearchBox, Tabs, TiltCard } from '@/features/admin/components';
 import { Icon } from '@/features/admin/icons';
 import { PageHeader, Toolbar, useQueryFilter } from '@/features/admin/listing';
+import { Inspect } from '@/features/admin/Inspect';
+import { usePanel } from '@/features/admin/panels';
 
 const STATUS_TONE = { available: 'success', in_auction: 'live', sold: 'accent' };
 
@@ -29,6 +31,8 @@ export default function AdminArtworksPage() {
   const [hidden, setHidden] = useQueryFilter('hidden');
   const [q, setQ] = useQueryFilter('q');
   const [target, setTarget] = useState(null);
+  const [inspecting, setInspecting] = useState(null); // index into the list
+  const { open } = usePanel();
   const list = usePagedList((page, signal) => adminApi.artworks({ hidden, q, page, limit: 24 }, signal), [hidden, q]);
 
   return (
@@ -66,7 +70,12 @@ export default function AdminArtworksPage() {
             {list.items.map((w) => (
               <li key={w.id}>
                 <TiltCard padded={false}>
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl bg-hover">
+                  <button
+                    type="button"
+                    onClick={() => setInspecting(list.items.indexOf(w))}
+                    aria-label={`Inspect ${w.title}`}
+                    className="relative block aspect-[4/3] w-full overflow-hidden rounded-t-xl bg-hover"
+                  >
                     {w.image && (
                       <img
                         {...responsiveImage(w.image, { width: 360 })}
@@ -85,7 +94,7 @@ export default function AdminArtworksPage() {
                         </Badge>
                       </span>
                     )}
-                  </div>
+                  </button>
                   <div className="space-y-2 p-4">
                     <div>
                       {w.hidden ? (
@@ -118,6 +127,18 @@ export default function AdminArtworksPage() {
           <LoadMore list={list} />
         </>
       )}
+
+      <Inspect
+        items={list.items}
+        index={inspecting}
+        onIndex={setInspecting}
+        onClose={() => setInspecting(null)}
+        onToggleHidden={(w) => setTarget(w)}
+        onArtist={(w) => {
+          setInspecting(null);
+          open('user', w.artistId);
+        }}
+      />
 
       <ReasonDialog
         open={Boolean(target)}

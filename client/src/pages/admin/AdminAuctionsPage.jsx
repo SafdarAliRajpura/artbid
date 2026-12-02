@@ -3,13 +3,15 @@ import { useSearchParams } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
-import { AuctionStatusBadge, Badge, Button } from '@/components/ui';
+import { AuctionStatusBadge, Badge, Button, Skeleton } from '@/components/ui';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
 import { usePanel } from '@/features/admin/panels';
 import { Icon } from '@/features/admin/icons';
 import { ReasonDialog, SearchBox, Tabs, Thumb } from '@/features/admin/components';
 import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
+import { TimelineHelix, useCan3D } from '@/features/admin/Pages3D';
+import { useAsync } from '@/hooks/useAsync';
 
 const STATUSES = [
   { value: '', label: 'All' },
@@ -39,6 +41,12 @@ export default function AdminAuctionsPage() {
   const overdue = params.get('overdue') === 'true';
   const status = overdue ? '' : (params.get('status') ?? '');
   const tab = overdue ? 'overdue' : status;
+  const [view, setView] = useQueryFilter('view', 'table');
+  const can3D = useCan3D(768);
+  const timeline = useAsync(
+    (signal) => (view === 'timeline' && can3D ? adminApi.timeline(signal) : Promise.resolve(null)),
+    [view, can3D]
+  );
   const setTab = (value) =>
     setParams(
       (current) => {
@@ -110,71 +118,94 @@ export default function AdminAuctionsPage() {
           onChange={setTab}
           options={STATUSES.map((s) => ({ ...s, count: s.value ? (counts[s.value] ?? 0) : all || undefined }))}
         />
-        <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
+        <div className="flex flex-wrap items-center gap-2">
+          {can3D && (
+            <Tabs
+              label="View"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'table', label: 'Table' },
+                { value: 'timeline', label: 'Timeline' },
+              ]}
+            />
+          )}
+          {view !== 'timeline' && (
+            <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
+          )}
+        </div>
       </Toolbar>
 
-      <DataTable
-        list={list}
-        columns={COLUMNS}
-        empty={overdue ? 'No overdue payments. Every winner has paid on time.' : 'No auctions match.'}
-        onRowClick={(a) => open('auction', a.id)}
-        row={(a) => [
-          <span key="lot" className="group flex items-center gap-3">
-            <Thumb image={a.image} />
-            <span className="min-w-0">
-              <span className="block max-w-56 truncate text-fg group-hover:text-accent">{a.title}</span>
-              <span className="block text-xs text-fg-subtle">
-                {a.artist}
-                {a.artworkHidden && (
-                  <Badge tone="warning" className="ml-2">
-                    Hidden
-                  </Badge>
+      {view === 'timeline' && can3D ? (
+        timeline.data ? (
+          <TimelineHelix data={timeline.data} filter={tab || 'all'} />
+        ) : (
+          <Skeleton className="h-[520px] rounded-xl" />
+        )
+      ) : (
+        <DataTable
+          list={list}
+          columns={COLUMNS}
+          empty={overdue ? 'No overdue payments. Every winner has paid on time.' : 'No auctions match.'}
+          onRowClick={(a) => open('auction', a.id)}
+          row={(a) => [
+            <span key="lot" className="group flex items-center gap-3">
+              <Thumb image={a.image} />
+              <span className="min-w-0">
+                <span className="block max-w-56 truncate text-fg group-hover:text-accent">{a.title}</span>
+                <span className="block text-xs text-fg-subtle">
+                  {a.artist}
+                  {a.artworkHidden && (
+                    <Badge tone="warning" className="ml-2">
+                      Hidden
+                    </Badge>
+                  )}
+                </span>
+              </span>
+            </span>,
+            <span key="s">
+              <AuctionStatusBadge status={a.status} />
+              {a.status === 'cancelled' && a.cancelledBy === 'admin' && (
+                <span className="mt-1 block max-w-40 truncate text-xs text-fg-subtle" title={a.cancelReason}>
+                  By an admin: {a.cancelReason}
+                </span>
+              )}
+            </span>,
+            <span key="p" className="tabular-nums text-fg">
+              {formatPrice(a.currentPrice)}
+            </span>,
+            <span key="b" className="tabular-nums">
+              {a.bidCount}
+            </span>,
+            <span key="l" className="text-fg-muted">
+              {a.leader ?? '—'}
+            </span>,
+            <span key="w" className="whitespace-nowrap text-xs text-fg-muted">
+              {formatDateTime(a.status === 'scheduled' ? a.startTime : a.endTime)}
+              {a.status === 'scheduled' && <span className="block text-fg-subtle">opens</span>}
+            </span>,
+            a.overdue ? (
+              <Badge key="pay" tone="danger">
+                Overdue
+              </Badge>
+            ) : (
+              <span key="pay">
+                {a.status !== 'ended' ? null : a.leader ? (
+                  // lots won before payments were tracked can still be paid: they're awaiting too
+                  <PaymentBadge status={a.paymentStatus === 'none' ? 'awaiting' : a.paymentStatus} />
+                ) : (
+                  <span className="text-xs text-fg-subtle">No sale</span>
                 )}
               </span>
-            </span>
-          </span>,
-          <span key="s">
-            <AuctionStatusBadge status={a.status} />
-            {a.status === 'cancelled' && a.cancelledBy === 'admin' && (
-              <span className="mt-1 block max-w-40 truncate text-xs text-fg-subtle" title={a.cancelReason}>
-                By an admin: {a.cancelReason}
-              </span>
-            )}
-          </span>,
-          <span key="p" className="tabular-nums text-fg">
-            {formatPrice(a.currentPrice)}
-          </span>,
-          <span key="b" className="tabular-nums">
-            {a.bidCount}
-          </span>,
-          <span key="l" className="text-fg-muted">
-            {a.leader ?? '—'}
-          </span>,
-          <span key="w" className="whitespace-nowrap text-xs text-fg-muted">
-            {formatDateTime(a.status === 'scheduled' ? a.startTime : a.endTime)}
-            {a.status === 'scheduled' && <span className="block text-fg-subtle">opens</span>}
-          </span>,
-          a.overdue ? (
-            <Badge key="pay" tone="danger">
-              Overdue
-            </Badge>
-          ) : (
-            <span key="pay">
-              {a.status !== 'ended' ? null : a.leader ? (
-                // lots won before payments were tracked can still be paid: they're awaiting too
-                <PaymentBadge status={a.paymentStatus === 'none' ? 'awaiting' : a.paymentStatus} />
-              ) : (
-                <span className="text-xs text-fg-subtle">No sale</span>
-              )}
-            </span>
-          ),
-          ['scheduled', 'live'].includes(a.status) ? (
-            <Button key="x" size="sm" variant="ghost-danger" onClick={() => setCancelling(a)}>
-              Cancel
-            </Button>
-          ) : null,
-        ]}
-      />
+            ),
+            ['scheduled', 'live'].includes(a.status) ? (
+              <Button key="x" size="sm" variant="ghost-danger" onClick={() => setCancelling(a)}>
+                Cancel
+              </Button>
+            ) : null,
+          ]}
+        />
+      )}
 
       <ReasonDialog
         open={Boolean(cancelling)}

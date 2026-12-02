@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { ArtistProfile, Auction, EmailFailure, Payment, PaymentEvent, User } from '../models/index.js';
 import { AUCTION_PAYMENT, AUCTION_STATUS, PAYMENT_STATUS, ROLES } from '../config/constants.js';
 import { env } from '../config/env.js';
@@ -131,6 +132,10 @@ export async function exportCsv(kind, query) {
 
 /* ---------- system health ---------- */
 
+// how long the server waits before it can run queued work: a "how busy is it" gauge
+const loopDelay = monitorEventLoopDelay({ resolution: 20 });
+loopDelay.enable();
+
 export async function health() {
   const started = performance.now();
   let dbPingMs = null;
@@ -152,7 +157,7 @@ export async function health() {
     EmailFailure.countDocuments({ createdAt: { $gte: new Date(Date.now() - 7 * 86_400_000) } }),
   ]);
 
-  return {
+  const report = {
     checkedAt: new Date().toISOString(),
     api: {
       uptimeSeconds: Math.round(process.uptime()),
@@ -160,6 +165,8 @@ export async function health() {
       env: env.nodeEnv,
       memoryMb: Math.round(memory.rss / 1_048_576),
       heapMb: Math.round(memory.heapUsed / 1_048_576),
+      // mean event-loop delay since the last check, in ms (0–5 idle, 50+ struggling)
+      loadMs: Math.round((loopDelay.mean / 1e6) * 10) / 10,
     },
     database: {
       ok: dbOk,
@@ -202,4 +209,6 @@ export async function health() {
       })),
     },
   };
+  loopDelay.reset();
+  return report;
 }

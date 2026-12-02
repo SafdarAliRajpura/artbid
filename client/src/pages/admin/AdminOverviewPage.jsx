@@ -4,12 +4,13 @@ import { paths } from '@/routes/paths';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { Alert, Avatar, Button, Skeleton } from '@/components/ui';
+import { Alert, Button, Skeleton } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { mediumLabel } from '@/lib/media';
 import { greeting } from '@/features/studio/insights';
 import { adminApi } from '@/features/admin/api';
-import { compactRupees } from '@/features/admin/adminMath';
+import { compactRupees, istDayHour } from '@/features/admin/adminMath';
+import { BidLandscape, Podium } from '@/features/admin/Overview3D';
 import { ActivityFeed, DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
 import { AreaChart, DayBars, RankBars } from '@/features/admin/charts';
 import { Vault } from '@/features/admin/Vault';
@@ -48,9 +49,14 @@ export default function AdminOverviewPage() {
 
   // live: bids tick the counters straight away; sales, sign-ups and endings refresh the numbers
   const refreshTimer = useRef(null);
+  const landscapeRef = useRef(null);
+  const [landDays, setLandDays] = useState(30);
+  const heatmap = useAsync((signal) => adminApi.bidHeatmap(landDays, signal), [landDays]);
   const onItem = useCallback(
     (item) => {
       if (item.type === 'bid') {
+        const { day, hour } = istDayHour(item.at);
+        landscapeRef.current?.bump(day, hour);
         overview.setData((d) =>
           d
             ? { ...d, kpis: { ...d.kpis, bids: { ...d.kpis.bids, value: d.kpis.bids.value + 1, today: d.kpis.bids.today + 1 } } }
@@ -198,7 +204,7 @@ export default function AdminOverviewPage() {
             >
               <Vault series={data.series} />
             </Panel>
-            <Panel eyebrow="As it happens" title="Live activity" className="flex flex-col xl:max-h-[470px]">
+            <Panel eyebrow="As it happens" title="Live activity" className="flex max-h-[420px] flex-col xl:max-h-[470px]">
               <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
                 {feed.status === 'loading' ? (
                   <div className="space-y-2 px-2">
@@ -230,33 +236,36 @@ export default function AdminOverviewPage() {
             </Panel>
           </div>
 
+          {/* when people bid */}
+          <Panel
+            eyebrow="When people bid"
+            title="Bid landscape"
+            action={
+              <Tabs
+                label="Landscape range"
+                value={landDays}
+                onChange={setLandDays}
+                options={[
+                  { value: 30, label: '30 days' },
+                  { value: 90, label: '90 days' },
+                ]}
+              />
+            }
+          >
+            {heatmap.data ? (
+              <BidLandscape ref={landscapeRef} heatmap={heatmap.data} />
+            ) : (
+              <Skeleton className="h-[300px] rounded-lg" />
+            )}
+          </Panel>
+
           {/* who and what sells */}
           <div className="grid gap-6 lg:grid-cols-3">
             <Panel eyebrow="Paid sales" title="By medium">
               <RankBars rows={mediums} />
             </Panel>
             <Panel eyebrow="Paid sales" title="Top artists">
-              {data.topArtists.length ? (
-                <ol className="space-y-3" data-reveal-stagger>
-                  {data.topArtists.map((a, i) => (
-                    <li key={a.slug || i} className="flex items-center gap-3">
-                      <span className="w-5 text-right font-display text-lg text-fg-subtle">{i + 1}</span>
-                      <Avatar name={a.name} src={a.avatarUrl} />
-                      <Link to={paths.artist(a.slug)} className="min-w-0 flex-1 truncate text-sm text-fg hover:text-accent">
-                        {a.name}
-                      </Link>
-                      <span className="text-right text-sm tabular-nums text-fg">
-                        {compactRupees(a.total)}
-                        <span className="block text-xs text-fg-subtle">
-                          {a.count} sale{a.count === 1 ? '' : 's'}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="py-6 text-center text-sm text-fg-subtle">No paid sales in this period yet.</p>
-              )}
+              <Podium artists={data.topArtists} />
             </Panel>
             <Panel eyebrow="Highest prices" title="Top lots">
               {data.topLots.length ? (

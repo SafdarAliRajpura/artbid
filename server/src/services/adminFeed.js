@@ -84,6 +84,9 @@ export function registerAdminFeed() {
         amount: bid.amount,
         link: `/auctions/${auction._id}`,
         auctionId: String(auction._id),
+        // admins only: lets the constellation draw the bid from the right star
+        bidderId: bidder?._id ? String(bidder._id) : undefined,
+        bidderName: bidder?.name,
       });
     })
   );

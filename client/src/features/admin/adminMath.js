@@ -112,3 +112,148 @@ export function labelIndices(length, count = 6) {
   const step = (length - 1) / (count - 1);
   return [...new Set(Array.from({ length: count }, (_, i) => Math.round(i * step)))];
 }
+
+/* ---------- 3D layouts (pure, tested) ---------- */
+
+const IST = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const DAY_SHORT = WEEKDAYS;
+
+/** Weekday (0 = Monday) and hour of a moment, in Indian time: the bid landscape's cell. */
+export function istDayHour(date = new Date()) {
+  const parts = IST.formatToParts(new Date(date));
+  return {
+    day: WEEKDAYS.indexOf(parts.find((p) => p.type === 'weekday').value),
+    hour: Number(parts.find((p) => p.type === 'hour').value),
+  };
+}
+
+const clock = (h) => {
+  const x = ((h % 24) + 24) % 24;
+  return { n: x % 12 || 12, half: x < 12 ? 'am' : 'pm' };
+};
+
+/** "8–9 pm", "11 am–12 pm" for the hour starting at `hour`. */
+export function hourRange(hour) {
+  const a = clock(hour);
+  const b = clock(hour + 1);
+  return a.half === b.half ? `${a.n}–${b.n} ${b.half}` : `${a.n} ${a.half}–${b.n} ${b.half}`;
+}
+
+/**
+ * Height (0–1) of the bid landscape at a point between cells: smooth (bilinear) between the
+ * 7×24 counts, wrapping round midnight. u: 0–24 (hours), v: 0–6 (days).
+ */
+export function terrainHeight(grid, max, u, v) {
+  if (!max) return 0;
+  const h0 = Math.floor(u);
+  const d0 = Math.min(6, Math.floor(v));
+  const d1 = Math.min(6, d0 + 1);
+  const fu = u - h0;
+  const fv = Math.min(1, v - d0);
+  const at = (d, h) => grid[d][((h % 24) + 24) % 24] / max;
+  const top = at(d0, h0) * (1 - fu) + at(d0, h0 + 1) * fu;
+  const bottom = at(d1, h0) * (1 - fu) + at(d1, h0 + 1) * fu;
+  return top * (1 - fv) + bottom * fv;
+}
+
+/**
+ * Where a moment sits on the auction timeline helix: one turn per week, rising with time,
+ * "now" at height 0 and angle 0.
+ */
+export function helixPoint(time, now, { radius = 6, turnMs = 7 * 86_400_000, risePerTurn = 2.2 } = {}) {
+  const turns = (new Date(time).getTime() - new Date(now).getTime()) / turnMs;
+  const angle = turns * Math.PI * 2;
+  return { x: Math.sin(angle) * radius, y: turns * risePerTurn, z: Math.cos(angle) * radius, angle, turns };
+}
+
+/** A small seeded random generator, so layouts come out the same every time. */
+function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The constellation's layout: a small force simulation in 3D. Linked nodes pull together,
+ * all nodes push apart, everything drifts to the middle. Deterministic for the same input.
+ * nodes: [{ id }], links: [{ source, target, weight }] → Map(id → { x, y, z }).
+ */
+export function forceLayout(nodes, links, { iterations = 180, size = 7, seed = 7 } = {}) {
+  const rand = seeded(seed);
+  const pos = new Map();
+  nodes.forEach((n, i) => {
+    // start on a sphere (golden spiral), with a little noise
+    const k = (i + 0.5) / Math.max(1, nodes.length);
+    const phi = Math.acos(1 - 2 * k);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    pos.set(n.id, {
+      x: Math.cos(theta) * Math.sin(phi) * size + rand() - 0.5,
+      y: Math.cos(phi) * size * 0.6 + rand() - 0.5,
+      z: Math.sin(theta) * Math.sin(phi) * size + rand() - 0.5,
+    });
+  });
+  const list = nodes.map((n) => pos.get(n.id));
+  const pairs = links.map((l) => [pos.get(l.source), pos.get(l.target), Math.min(3, l.weight ?? 1)]).filter(([a, b]) => a && b);
+  for (let it = 0; it < iterations; it += 1) {
+    const cool = 1 - it / iterations;
+    for (let i = 0; i < list.length; i += 1) {
+      for (let j = i + 1; j < list.length; j += 1) {
+        const a = list[i];
+        const b = list[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const dz = a.z - b.z;
+        const d2 = dx * dx + dy * dy + dz * dz + 0.01;
+        const f = (0.9 / d2) * cool;
+        a.x += dx * f;
+        a.y += dy * f;
+        a.z += dz * f;
+        b.x -= dx * f;
+        b.y -= dy * f;
+        b.z -= dz * f;
+      }
+    }
+    for (const [a, b, w] of pairs) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dz = b.z - a.z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 0.01;
+      const f = ((d - 1.8) / d) * 0.06 * w * cool;
+      a.x += dx * f;
+      a.y += dy * f;
+      a.z += dz * f;
+      b.x -= dx * f;
+      b.y -= dy * f;
+      b.z -= dz * f;
+    }
+    for (const p of list) {
+      p.x *= 1 - 0.01 * cool;
+      p.y *= 1 - 0.02 * cool;
+      p.z *= 1 - 0.01 * cool;
+    }
+  }
+  return pos;
+}
+
+/**
+ * Money flow columns: each node gets a vertical slot proportional to its total, stacked from
+ * the top with gaps. Returns Map(id → { y, h }) (centre and height, in units of `height`).
+ */
+export function flowColumn(nodes, { height = 6, gap = 0.12 } = {}) {
+  const total = nodes.reduce((s, n) => s + n.total, 0) || 1;
+  const usable = Math.max(0.5, height - gap * Math.max(0, nodes.length - 1));
+  const out = new Map();
+  let y = height / 2;
+  for (const n of nodes) {
+    const h = Math.max(0.06, (n.total / total) * usable);
+    out.set(n.id, { y: y - h / 2, h });
+    y -= h + gap;
+  }
+  return out;
+}
