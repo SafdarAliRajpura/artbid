@@ -6,6 +6,7 @@ import { idParams } from '../validators/common.js';
 import { listArtworksQuery, createArtworkBody, updateArtworkBody } from '../validators/artwork.schemas.js';
 import {
   listArtworks,
+  listArtworkMediums,
   getArtwork,
   createArtwork,
   updateArtwork,
@@ -15,6 +16,7 @@ import {
 const router = Router();
 
 router.get('/', optionalAuth, validate({ query: listArtworksQuery }), listArtworks);
+router.get('/mediums', listArtworkMediums);
 router.post(
   '/',
   authenticate,

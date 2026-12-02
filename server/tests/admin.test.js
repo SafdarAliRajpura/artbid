@@ -208,6 +208,25 @@ describe('auctions', () => {
 });
 
 describe('artworks', () => {
+  it('lists the mediums that have works, most first', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const image = [{ url: 'https://example.com/a.webp', width: 800, height: 1000 }];
+    await Artwork.create(
+      ['painting', 'painting', 'photography'].map((medium, i) => ({
+        artist: artist._id,
+        profile: profile._id,
+        title: `Work ${i + 1}`,
+        medium,
+        images: image,
+      }))
+    );
+    const res = await request(app).get('/api/artworks/mediums').expect(200);
+    expect(res.body.data).toEqual([
+      { medium: 'painting', count: 2 },
+      { medium: 'photography', count: 1 },
+    ]);
+  });
+
   it('hides an artwork from public pages, but not from its artist', async () => {
     const { user: artist, profile } = await createUser({ role: 'artist' });
     const artwork = await Artwork.create({
@@ -226,6 +245,8 @@ describe('artworks', () => {
     await request(app).get(`/api/artworks/${artwork._id}`).expect(404);
     const list = await request(app).get('/api/artworks').expect(200);
     expect(list.body.data).toHaveLength(0);
+    // and its medium no longer counts as a gallery room
+    expect((await request(app).get('/api/artworks/mediums').expect(200)).body.data).toEqual([]);
 
     const artistAgent = await loginAgent(artist);
     const own = await artistAgent.get(`/api/artworks/${artwork._id}`).expect(200);

@@ -34,6 +34,16 @@ export async function listArtworks(req, res) {
   ok(res, items, meta);
 }
 
+/** Mediums that have at least one public artwork, with counts (the gallery shows only these rooms). */
+export async function listArtworkMediums(_req, res) {
+  const rows = await Artwork.aggregate([
+    { $match: { hidden: { $ne: true } } },
+    { $group: { _id: '$medium', count: { $sum: 1 } } },
+    { $sort: { count: -1 } },
+  ]);
+  ok(res, rows.map((r) => ({ medium: r._id, count: r.count })));
+}
+
 export async function getArtwork(req, res) {
   const artwork = await Artwork.findById(req.valid.params.id).populate('profile', PROFILE_PUBLIC_FIELDS);
   if (!artwork || (artwork.hidden && !seesHidden(req.user, artwork.artist))) throw ApiError.notFound('Artwork not found');

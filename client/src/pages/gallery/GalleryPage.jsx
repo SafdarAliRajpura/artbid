@@ -76,6 +76,9 @@ export default function GalleryPage() {
   );
 
   const spotlight = useAsync(loadSpotlight, []);
+  // only rooms with something in them; if the request fails, show them all
+  const rooms = useAsync((signal) => orNull(artworksApi.mediums(signal)), []);
+  const mediums = rooms.status === 'loading' ? [] : (rooms.data?.map((r) => r.medium) ?? null);
   const [quickViewIndex, setQuickViewIndex] = useState(null);
 
   const indexById = useMemo(() => new Map(list.items.map((item, i) => [item.id, i])), [list.items]);
@@ -97,7 +100,13 @@ export default function GalleryPage() {
         stats={spotlightData?.stats}
       />
 
-      <GalleryToolbar values={values} onChange={setParam} total={list.meta?.total} onClear={clearFilters} />
+      <GalleryToolbar
+        values={values}
+        onChange={setParam}
+        total={list.meta?.total}
+        onClear={clearFilters}
+        mediums={mediums}
+      />
 
       <ArtworkGrid
         list={list}

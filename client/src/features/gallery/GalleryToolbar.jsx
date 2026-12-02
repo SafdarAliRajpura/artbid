@@ -39,8 +39,11 @@ function Room({ active, onClick, children }) {
   );
 }
 
-/** Sticky exhibition toolbar: mediums as "rooms", status as a segmented control, search and sort. */
-export function GalleryToolbar({ values, onChange, total, onClear }) {
+/**
+ * Sticky exhibition toolbar: mediums as "rooms", status as a segmented control, search and sort.
+ * `mediums` lists the rooms that have works (null shows every medium); the open room always stays.
+ */
+export function GalleryToolbar({ values, onChange, total, onClear, mediums = null }) {
   const [search, setSearch] = useState(values.q);
   const debouncedSearch = useDebouncedValue(search, 350);
 
@@ -54,6 +57,7 @@ export function GalleryToolbar({ values, onChange, total, onClear }) {
   }, [values.q]);
 
   const hasFilters = Boolean(values.q || values.medium || values.status);
+  const rooms = mediums ? MEDIUMS.filter((m) => mediums.includes(m) || m === values.medium) : MEDIUMS;
 
   return (
     <div className="-mx-4 border-y border-line bg-canvas/95 px-4 md:bg-canvas/85 md:backdrop-blur-md sm:-mx-6 sm:px-6 md:sticky md:top-16 md:z-30 lg:-mx-8 lg:px-8">
@@ -65,7 +69,7 @@ export function GalleryToolbar({ values, onChange, total, onClear }) {
         <Room active={!values.medium} onClick={() => onChange('medium', '')}>
           All rooms
         </Room>
-        {MEDIUMS.map((medium) => (
+        {rooms.map((medium) => (
           <Room
             key={medium}
             active={values.medium === medium}
