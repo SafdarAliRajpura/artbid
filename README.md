@@ -116,6 +116,27 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 </details>
 
+<details>
+<summary><b>Admin dashboard</b>: auctions, users, artworks, payments, messages, day theme</summary>
+<br/>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/admin-auctions.jpg" alt="Admin auctions page: status tabs with counts, a search box and a table of lots with status, price, bids, leader, end time, payment status and Cancel buttons on live and upcoming auctions" /><p align="center"><sub><b>Auctions</b>: every lot, and a Cancel button for live and upcoming ones</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/admin-users.jpg" alt="Admin users page: role and status tabs, a search box and a table of members with role, bids and wins or artworks and sales, join date and a Deactivate button" /><p align="center"><sub><b>Users</b>: activity at a glance; deactivate signs them out everywhere</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-artworks.jpg" alt="Admin artworks page: a grid of artwork cards with title, artist, medium and status, each with a Hide button" /><p align="center"><sub><b>Artworks</b>: hide one from every public page, with a reason</sub></p></td>
+    <td><img src="docs/screenshots/admin-payments.jpg" alt="Admin payments page: totals for money paid in, refunded, payments and failed attempts above a table of payments with buyer, amount, method, status, Razorpay ID and a Refund button" /><p align="center"><sub><b>Payments</b>: totals, every Razorpay payment, refunds in full or in part</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-messages.jpg" alt="Admin messages page: open contact-form messages with the sender, topic, reference and text, a Reply by email button and Mark handled" /><p align="center"><sub><b>Messages</b>: the contact inbox; reply by email, then mark it handled</sub></p></td>
+    <td><img src="docs/screenshots/admin-day.jpg" alt="The admin overview in the day theme: cream cards with bids, new members and sell-through, The Vault's gold bars on a pale floor, and the live activity feed" /><p align="center"><sub><b>Day theme</b>: the dashboard and its 3D follow the light switch</sub></p></td>
+  </tr>
+</table>
+
+</details>
+
 ## Features
 
 ### For collectors
