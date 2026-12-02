@@ -140,25 +140,28 @@ export function SalesChart({ sales }) {
         </div>
       )}
 
-      <table className="sr-only">
-        <caption>Recent sales</caption>
-        <thead>
-          <tr>
-            <th scope="col">Artwork</th>
-            <th scope="col">Final price</th>
-            <th scope="col">Closed</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sales.map((sale) => (
-            <tr key={sale.id}>
-              <td>{sale.title}</td>
-              <td>{formatPrice(sale.price)}</td>
-              <td>{formatDateTime(sale.date)}</td>
+      {/* a table ignores sr-only's 1px box, so the wrapper is what hides it */}
+      <div className="sr-only">
+        <table>
+          <caption>Recent sales</caption>
+          <thead>
+            <tr>
+              <th scope="col">Artwork</th>
+              <th scope="col">Final price</th>
+              <th scope="col">Closed</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sales.map((sale) => (
+              <tr key={sale.id}>
+                <td>{sale.title}</td>
+                <td>{formatPrice(sale.price)}</td>
+                <td>{formatDateTime(sale.date)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
