@@ -1,50 +1,58 @@
 import { formatRelative } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { CountUp } from './components';
-import { Icon } from './icons';
+import { Painting } from './GalleryArt';
 
 /**
- * The Health page as a gallery wall: each part of the system is a framed plaque under its own
- * spotlight. Light on = working, a flickering amber light = needs attention, light off with a red
- * tag = down, a dim plaque = not set up. Everything is said in plain words.
+ * The Health page as a gallery room. Each part of the system hangs as a painting under a brass
+ * picture light, with a museum label that says in plain words how it is doing:
+ * - lit, with dust drifting in the beam: working
+ * - a flickering amber light and an "Under inspection" tag: needs a look
+ * - light off, painting dark, a velvet rope in front: down
+ * - an empty space on the wall, the nail still there: not set up yet
  */
 
-const STATE_WORDS = {
-  ok: 'Working',
-  warn: 'Check this',
-  down: 'Down',
-  off: 'Not set up',
-};
+const STATE_WORDS = { ok: 'Working', warn: 'Needs a look', down: 'Down', off: 'Not set up' };
+const STATE_INK = { ok: '#2f7a4c', warn: '#a8650a', down: '#b3261e', off: '#7a7266' };
 
 /** Each part of the system: its state and a plain-words line, from the health report. */
 export function describeSystem(h) {
   const scheduler = h.scheduler.healthy ? 'ok' : h.scheduler.running ? 'warn' : 'down';
   const email = !h.email.configured ? 'off' : h.email.failuresLastWeek ? 'warn' : 'ok';
   const payments = !h.payments.configured ? 'off' : h.payments.webhookConfigured ? 'ok' : 'warn';
+  const people = h.sockets.connections;
   return [
     {
       key: 'database',
       name: 'Database',
-      icon: 'database',
+      title: 'The Archive',
+      art: 'archive',
+      shape: 'w-[78%] aspect-[3/4]',
       state: h.database.ok ? 'ok' : 'down',
-      line: h.database.ok ? `Answers in ${h.database.pingMs} ms` : "The site can't read or save anything",
+      line: h.database.ok
+        ? `Keeps every artwork, bid and sale. Answers in ${h.database.pingMs} ms.`
+        : "The site can't read or save anything",
     },
     {
       key: 'sockets',
       name: 'Live updates',
-      icon: 'live',
+      title: 'Ripples',
+      art: 'ripples',
+      shape: 'w-[90%] aspect-square',
       state: 'ok',
-      count: h.sockets.connections,
-      line: `${h.sockets.connections === 1 ? 'person' : 'people'} connected right now`,
+      count: people,
+      line: `${people} ${people === 1 ? 'person is' : 'people are'} connected right now, seeing bids as they happen.`,
     },
     {
       key: 'scheduler',
       name: 'Auction clock',
-      icon: 'clock',
+      title: 'Keeper of Hours',
+      art: 'clock',
+      shape: 'w-[82%] aspect-[4/5]',
       state: scheduler,
+      interval: h.scheduler.intervalSeconds || 5,
       line:
         scheduler === 'ok'
-          ? `Opens and closes auctions on time · checked ${h.scheduler.lastTickAt ? formatRelative(h.scheduler.lastTickAt) : 'just now'}`
+          ? `Opens and closes auctions on time. Last checked ${h.scheduler.lastTickAt ? formatRelative(h.scheduler.lastTickAt) : 'just now'}.`
           : scheduler === 'warn'
             ? 'Starting up: auctions may open a little late'
             : "Stopped: auctions won't open or close on time",
@@ -52,11 +60,13 @@ export function describeSystem(h) {
     {
       key: 'email',
       name: 'Email',
-      icon: 'mail',
+      title: 'Letters in Flight',
+      art: 'letters',
+      shape: 'w-[94%] aspect-[5/4]',
       state: email,
       line:
         email === 'ok'
-          ? 'Sending receipts, alerts and replies'
+          ? 'Sending receipts, alerts and replies. No failures this week.'
           : email === 'warn'
             ? `${h.email.failuresLastWeek} email${h.email.failuresLastWeek === 1 ? '' : 's'} failed to send this week`
             : 'Emails are only written to the server log',
@@ -64,11 +74,13 @@ export function describeSystem(h) {
     {
       key: 'payments',
       name: 'Payments',
-      icon: 'coin',
+      title: 'Gold Leaf',
+      art: 'gold',
+      shape: 'w-[78%] aspect-[3/4]',
       state: payments,
       line:
         payments === 'ok'
-          ? `Razorpay connected (${h.payments.mode} mode)`
+          ? `Winners pay through Razorpay (${h.payments.mode} mode), and every payment is confirmed.`
           : payments === 'warn'
             ? 'Razorpay works, but its confirmations (webhook) are not set up'
             : 'Razorpay keys are not set up, so winners cannot pay',
@@ -77,6 +89,7 @@ export function describeSystem(h) {
 }
 
 function headline(parts) {
+  const names = (list) => list.map((p) => p.name).join(', ');
   const down = parts.filter((p) => p.state === 'down');
   const warn = parts.filter((p) => p.state === 'warn');
   if (down.length)
@@ -84,118 +97,261 @@ function headline(parts) {
       tone: 'down',
       title: `${down.map((p) => p.name).join(' and ')} ${down.length === 1 ? 'is' : 'are'} down`,
       sub: warn.length
-        ? `Look at this first. Also worth a look: ${warn.map((p) => p.name).join(', ')}.`
+        ? `Visitors will notice: look at this first. ${names(warn)} also need${warn.length === 1 ? 's' : ''} a look.`
         : 'Visitors will notice: look at this first.',
     };
   if (warn.length)
     return {
       tone: 'warn',
-      title: `${warn.length} thing${warn.length === 1 ? ' needs' : 's need'} attention`,
-      sub: `${warn.map((p) => p.name).join(', ')}. The site still works.`,
+      title: `${warn.length} thing${warn.length === 1 ? ' needs' : 's need'} a look`,
+      sub: `${names(warn)}. The site still works for visitors.`,
     };
   return {
     tone: 'ok',
     title: 'Everything is running smoothly',
-    sub: 'All the lights are on.',
+    sub: 'Every light in the room is on.',
   };
 }
 
-function Plaque({ part, index }) {
-  const { state } = part;
+const lightAnim = (state) =>
+  state === 'warn'
+    ? 'motion-safe:animate-[light-flicker_3.2s_steps(1)_infinite]'
+    : 'motion-safe:animate-[light-breathe_5s_ease-in-out_infinite]';
+
+const MOTES = [
+  [32, 12, 6, -6],
+  [58, 4, 7.5, 10],
+  [70, 22, 5.5, -4],
+  [44, 30, 8, 8],
+  [62, 40, 6.5, -10],
+  [38, 52, 7, 5],
+];
+
+/** A brass picture light above the frame, its beam over the painting, and dust in the beam. */
+function PictureLight({ state, index }) {
+  const lit = state === 'ok' || state === 'warn';
+  const delay = { animationDelay: `${index * 0.45}s` };
   return (
-    <li
-      className="group relative flex flex-col items-center last:col-span-2 last:w-[calc(50%-0.375rem)] last:justify-self-center md:last:col-span-1 md:last:w-full"
-      style={{ '--i': index }}
-    >
-      {/* the light fitting on the rail, and its beam */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'relative z-10 h-2.5 w-8 rounded-b-md',
-          state === 'down' || state === 'off'
-            ? 'bg-line-strong'
-            : 'bg-[#c9a24d] shadow-[0_2px_10px_rgb(255_220_150/0.8)]'
-        )}
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute left-1/2 top-2 h-56 w-[150%] -translate-x-1/2 [clip-path:polygon(44%_0,56%_0,100%_100%,0_100%)]',
-          'bg-[linear-gradient(to_bottom,rgb(255_228_170/0.55),rgb(255_228_170/0.06)_85%,transparent)]',
-          state === 'warn' &&
-            'bg-[linear-gradient(to_bottom,rgb(255_170_60/0.55),rgb(255_170_60/0.05)_85%,transparent)] motion-safe:animate-[light-flicker_3.2s_steps(1)_infinite]',
-          state === 'ok' && 'motion-safe:animate-[light-breathe_5s_ease-in-out_infinite]',
-          (state === 'down' || state === 'off') && 'opacity-0'
-        )}
-        style={{ animationDelay: `calc(var(--i) * 0.4s)` }}
-      />
-      {/* the plaque in its gold frame */}
-      <div
-        className={cn(
-          'relative z-0 mt-8 flex w-full flex-1 rounded-[4px] p-[5px] shadow-[0_18px_40px_rgb(0_0_0/0.35)] transition-transform duration-500 motion-safe:group-hover:-rotate-1',
-          state === 'ok' || state === 'warn'
-            ? 'bg-[linear-gradient(135deg,#f1da98,#c9a24d_30%,#8a6a2c_55%,#e6c97f_78%,#7a5a22)]'
-            : 'bg-[linear-gradient(135deg,#7a6f5c,#4a4438_45%,#6b6250_75%,#3d382f)]',
-          state === 'off' && 'opacity-70'
-        )}
-      >
-        <div
+    <>
+      {/* glow on the wall round the frame */}
+      {lit && (
+        <span
+          aria-hidden="true"
           className={cn(
-            'relative flex w-full min-h-[13rem] flex-col items-center gap-2 rounded-[2px] px-2.5 py-5 sm:px-4 text-center',
-            state === 'down'
-              ? 'bg-[color-mix(in_oklab,var(--surface-sunken)_80%,var(--danger))]'
-              : 'bg-[color-mix(in_oklab,var(--surface)_88%,var(--accent))]'
+            'pointer-events-none absolute -inset-x-[45%] -top-16 -z-10 h-[95%]',
+            state === 'warn'
+              ? 'bg-[radial-gradient(closest-side,rgb(255_160_60/0.3),transparent)]'
+              : 'bg-[radial-gradient(closest-side,rgb(255_222_160/0.3),transparent)]',
+            lightAnim(state)
           )}
+          style={delay}
+        />
+      )}
+      {/* the lamp: a brass hood on an arm */}
+      <span aria-hidden="true" className="absolute -top-5 left-1/2 z-20 h-5 w-[64%] -translate-x-1/2">
+        <span className="absolute left-1/2 top-2 h-3 w-[3px] -translate-x-1/2 bg-[linear-gradient(90deg,#6e4c18,#e2bd6a,#6e4c18)]" />
+        <span
+          className={cn(
+            'absolute inset-x-0 top-0 h-2.5 rounded-full bg-[linear-gradient(to_bottom,#f6e3a8,#b8892f_55%,#5e4018)] shadow-[0_2px_3px_rgb(0_0_0/0.5)]',
+            !lit && 'brightness-75 saturate-50'
+          )}
+        />
+        {lit && (
+          <span
+            className={cn(
+              'absolute inset-x-2 top-[0.4rem] h-1 rounded-full',
+              state === 'warn'
+                ? 'bg-[#ffd08a] shadow-[0_0_12px_4px_rgb(255_160_60/0.85)]'
+                : 'bg-[#fff1c9] shadow-[0_0_12px_4px_rgb(255_214_140/0.85)]',
+              lightAnim(state)
+            )}
+            style={delay}
+          />
+        )}
+      </span>
+      {/* the beam over the painting, with dust drifting through it */}
+      {lit && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'gl-beam pointer-events-none absolute -inset-x-[6%] -top-3 bottom-0 z-10 overflow-hidden [clip-path:polygon(20%_0,80%_0,100%_100%,0_100%)]',
+            state === 'warn'
+              ? 'bg-[linear-gradient(to_bottom,rgb(255_170_70/0.5),rgb(255_170_70/0.06)_80%,transparent)]'
+              : 'bg-[linear-gradient(to_bottom,rgb(255_228_170/0.5),rgb(255_228_170/0.05)_80%,transparent)]',
+            lightAnim(state)
+          )}
+          style={delay}
         >
-          {/* the pool of light on the plaque */}
-          {(state === 'ok' || state === 'warn') && (
+          {MOTES.map(([left, top, duration, dx], i) => (
             <span
-              aria-hidden="true"
-              className={cn(
-                'pointer-events-none absolute inset-0',
-                state === 'ok'
-                  ? 'bg-[radial-gradient(ellipse_at_50%_0%,rgb(255_228_170/0.22),transparent_70%)]'
-                  : 'bg-[radial-gradient(ellipse_at_50%_0%,rgb(255_170_60/0.2),transparent_70%)]'
-              )}
+              key={i}
+              className="absolute size-[3px] rounded-full bg-[#fff3d0] opacity-0 blur-[0.5px] motion-safe:animate-[gl-mote_6s_linear_infinite]"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                animationDuration: `${duration}s`,
+                animationDelay: `${-(i * 1.3 + index)}s`,
+                '--dx': `${dx}px`,
+              }}
             />
-          )}
-          <span
-            className={cn(
-              'relative inline-flex size-12 items-center justify-center rounded-full',
-              state === 'ok' && 'bg-success/15 text-success',
-              state === 'warn' && 'bg-warning/15 text-warning',
-              state === 'down' && 'bg-danger/15 text-danger',
-              state === 'off' && 'bg-hover text-fg-subtle'
-            )}
-          >
-            <Icon name={part.icon} className="size-6" />
-          </span>
-          <h3 className="relative font-display text-xl leading-tight text-fg sm:text-2xl">{part.name}</h3>
-          {part.count != null && (
-            <p className="relative font-display text-4xl leading-none text-accent">
-              <CountUp value={part.count} />
-            </p>
-          )}
-          <p className="relative text-sm leading-snug text-fg-muted">{part.line}</p>
-          <span
-            className={cn(
-              'relative mt-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em]',
-              state === 'ok' && 'bg-success/10 text-success',
-              state === 'warn' && 'bg-warning/10 text-warning',
-              state === 'down' && 'bg-danger text-white',
-              state === 'off' && 'bg-hover text-fg-subtle'
-            )}
-          >
-            <span
-              className={cn('size-1.5 rounded-full bg-current', state === 'down' && 'motion-safe:animate-live-pulse')}
-            />
-            {STATE_WORDS[state]}
-          </span>
+          ))}
+        </span>
+      )}
+    </>
+  );
+}
+
+function Frame({ part }) {
+  return (
+    <div className={cn('gl-frame', part.state === 'down' && '[filter:brightness(0.45)_saturate(0.35)]')}>
+      <span className="gl-rosette left-[1%] top-[1%]" />
+      <span className="gl-rosette right-[1%] top-[1%]" />
+      <span className="gl-rosette bottom-[1%] left-[1%]" />
+      <span className="gl-rosette bottom-[1%] right-[1%]" />
+      <div className={cn('relative w-full overflow-hidden', part.shape.split(' ')[1])}>
+        <div className={cn('size-full', part.state === 'warn' && '[filter:sepia(0.3)_saturate(0.85)]')}>
+          <Painting art={part.art} state={part.state} count={part.count} interval={part.interval} />
         </div>
+        <span className="gl-weave" />
+      </div>
+    </div>
+  );
+}
+
+/** Hung from the frame's corner while something needs a look. */
+function InspectionTag() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -right-6 -top-1 z-30 flex origin-top flex-col items-center motion-safe:animate-[gl-swing_3.4s_ease-in-out_infinite]"
+    >
+      <span className="h-4 w-px bg-[#e9d9b0]" />
+      <span className="rounded-[2px] bg-[linear-gradient(135deg,#f3dc95,#b8892f)] px-1.5 py-1 text-center text-[0.5625rem] font-bold uppercase leading-tight tracking-[0.12em] text-[#4a3410] shadow-[0_3px_6px_rgb(0_0_0/0.45)]">
+        Under
+        <br />
+        inspection
+      </span>
+    </span>
+  );
+}
+
+/** A velvet rope between two brass posts, in front of a painting that is down. */
+function VelvetRope() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 200 64"
+      className="absolute -bottom-[9%] -left-[12%] z-30 w-[124%] drop-shadow-[0_6px_6px_rgb(0_0_0/0.5)]"
+    >
+      <defs>
+        <linearGradient id="gl-post" x1="0" x2="1">
+          <stop offset="0" stopColor="#6e4c18" />
+          <stop offset="0.45" stopColor="#f3dc95" />
+          <stop offset="1" stopColor="#7b5620" />
+        </linearGradient>
+      </defs>
+      {[6, 188].map((x) => (
+        <g key={x}>
+          <rect x={x} y="14" width="6" height="46" rx="1" fill="url(#gl-post)" />
+          <circle cx={x + 3} cy="12" r="5" fill="url(#gl-post)" />
+          <rect x={x - 4} y="58" width="14" height="5" rx="1" fill="url(#gl-post)" />
+        </g>
+      ))}
+      <path d="M12 20Q100 58 188 20" fill="none" stroke="#6d1020" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M12 19Q100 56 188 19" fill="none" stroke="#c2414f" strokeOpacity="0.6" strokeWidth="1.2" />
+      <line x1="100" y1="39" x2="100" y2="42" stroke="#c9a24d" strokeWidth="0.8" />
+      <rect x="76" y="42" width="48" height="15" rx="2" fill="#f4ecdb" stroke="#6d1020" strokeWidth="1" />
+      <text x="100" y="52.5" textAnchor="middle" fontSize="7" fontWeight="700" letterSpacing="1.4" fill="#6d1020">
+        CLOSED
+      </text>
+    </svg>
+  );
+}
+
+/** Where a painting will hang once the service is set up: a paler patch, the nail and its wire. */
+function EmptySpace({ shape }) {
+  return (
+    <div className={cn('relative text-fg-subtle', shape)}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 20"
+        className="absolute -top-6 left-0 h-6 w-full"
+        preserveAspectRatio="none"
+      >
+        <path d="M6 20L50 4L94 20" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="0.6" />
+      </svg>
+      <span
+        aria-hidden="true"
+        className="absolute -top-7 left-1/2 size-2 -translate-x-1/2 rounded-full bg-[#9a8a6a] shadow-[0_1px_2px_rgb(0_0_0/0.6)]"
+      />
+      <div className="flex size-full items-center justify-center rounded-[2px] border border-dashed border-fg-subtle/40 bg-[var(--gl-patch)] p-3 text-center shadow-[inset_0_0_24px_rgb(0_0_0/0.12)]">
+        <span className="font-display text-base italic leading-snug">
+          Space reserved
+          <br />
+          for this work
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The museum label under each work, in plain words. */
+function Label({ part }) {
+  return (
+    <div className="mx-auto mt-5 w-[90%] rounded-[2px] bg-[#f3ead8] px-3 py-2.5 text-left shadow-[0_10px_16px_-8px_rgb(0_0_0/0.6),inset_0_0_0_1px_rgb(0_0_0/0.06)]">
+      <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-[#8a6424]">{part.name}</p>
+      <h3 className="mt-0.5 font-display text-lg italic leading-tight text-[#1f1a14]">{part.title}</h3>
+      <p className="mt-1 text-xs leading-snug text-[#574d40]">{part.line}</p>
+      <p
+        className="mt-2 flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-[0.14em]"
+        style={{ color: STATE_INK[part.state] }}
+      >
+        <span
+          className={cn('size-1.5 rounded-full bg-current', part.state === 'down' && 'motion-safe:animate-live-pulse')}
+        />
+        {STATE_WORDS[part.state]}
+      </p>
+    </div>
+  );
+}
+
+function Work({ part, index }) {
+  const { state } = part;
+  const lit = state === 'ok' || state === 'warn';
+  return (
+    <li className="relative flex w-[76%] shrink-0 snap-center flex-col px-3 pt-8 sm:w-[44%] sm:px-4 md:w-[31%] lg:w-auto">
+      {/* the hanging space: every work centred on the same line, so the labels line up */}
+      <div className="relative flex aspect-[9/10] items-center justify-center">
+        {state === 'off' ? (
+          <EmptySpace shape={part.shape} />
+        ) : (
+          <div className={cn('relative isolate', part.shape.split(' ')[0])}>
+            <PictureLight state={state} index={index} />
+            <Frame part={part} />
+            {state === 'warn' && <InspectionTag />}
+            {state === 'down' && <VelvetRope />}
+          </div>
+        )}
+      </div>
+      <Label part={part} />
+      {/* stands on the room's floor: a pool of light under a lit work */}
+      <div aria-hidden="true" className="relative mt-auto h-28">
+        {lit && (
+          <span
+            className={cn(
+              'absolute inset-x-[8%] bottom-3 h-12 rounded-[50%] blur-lg',
+              state === 'warn' ? 'bg-[rgb(255_170_70/0.28)]' : 'bg-[rgb(255_222_160/0.28)]'
+            )}
+          />
+        )}
       </div>
     </li>
   );
 }
+
+const TONE_TEXT = { ok: 'text-fg', warn: 'text-warning', down: 'text-danger' };
+const TONE_FILL = { ok: 'bg-accent/70', warn: 'bg-warning/70', down: 'bg-danger/70' };
+const TONE_BORDER = { ok: 'border-accent', warn: 'border-warning', down: 'border-danger' };
 
 export function GalleryLights({ health }) {
   const parts = describeSystem(health);
@@ -203,52 +359,69 @@ export function GalleryLights({ health }) {
   const load = Math.round(health.api.loadMs ?? 0);
   return (
     <section aria-label="System status">
-      <div
-        className={cn(
-          'flex flex-wrap items-center gap-4 rounded-xl border px-5 py-4',
-          head.tone === 'ok' && 'border-success/30 bg-success/5',
-          head.tone === 'warn' && 'border-warning/40 bg-warning/5',
-          head.tone === 'down' && 'border-danger/40 bg-danger/10'
-        )}
-      >
-        <span
-          className={cn(
-            'inline-flex size-12 shrink-0 items-center justify-center rounded-full',
-            head.tone === 'ok'
-              ? 'bg-success/15 text-success'
-              : head.tone === 'warn'
-                ? 'bg-warning/15 text-warning'
-                : 'bg-danger/15 text-danger'
-          )}
-        >
-          <Icon name={head.tone === 'ok' ? 'check' : 'shield'} className="size-6" strokeWidth={2} />
-        </span>
-        <div className="min-w-[12rem] flex-1">
-          <h2 className="font-display text-2xl leading-tight text-fg sm:text-3xl">{head.title}</h2>
-          <p className="text-sm text-fg-muted">{head.sub}</p>
-        </div>
-        <p className="w-full text-sm text-fg-muted sm:w-auto">
-          Server is <span className="text-fg">{load < 50 ? 'calm' : load < 150 ? 'busy' : 'struggling'}</span> ({load}{' '}
-          ms delay)
-        </p>
-      </div>
+      <div className="gl-room relative isolate overflow-hidden rounded-2xl border border-line shadow-frame">
+        {/* the exhibition title, painted on the wall */}
+        <header className="relative px-5 pt-9 text-center">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.3em] text-accent">
+            Now showing · System health
+          </p>
+          <h2 className={cn('mt-3 font-display text-3xl italic leading-tight sm:text-5xl', TONE_TEXT[head.tone])}>
+            {head.title}
+          </h2>
+          <div aria-hidden="true" className="mx-auto mt-3 flex w-48 items-center gap-2">
+            <span className={cn('h-px flex-1', TONE_FILL[head.tone])} />
+            <span className={cn('size-1.5 rotate-45', TONE_FILL[head.tone])} />
+            <span className={cn('size-2 rotate-45 border', TONE_BORDER[head.tone])} />
+            <span className={cn('size-1.5 rotate-45', TONE_FILL[head.tone])} />
+            <span className={cn('h-px flex-1', TONE_FILL[head.tone])} />
+          </div>
+          <p className="mx-auto mt-3 max-w-xl text-pretty text-sm text-fg-muted">{head.sub}</p>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-xs text-fg-muted">
+            <span className="size-1.5 rounded-full bg-accent" />
+            <span>
+              The server is{' '}
+              <span className="font-medium text-fg">{load < 50 ? 'calm' : load < 150 ? 'busy' : 'struggling'}</span> ·{' '}
+              {load} ms delay
+            </span>
+          </p>
+          <p className="mt-4 text-xs text-fg-subtle lg:hidden">Swipe along the wall to see all five →</p>
+        </header>
 
-      {/* the wall, with its picture rail */}
-      <div className="relative mt-6 overflow-hidden rounded-xl border border-line bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--surface)_70%,var(--canvas)),var(--canvas))] px-4 pb-8 pt-3 sm:px-8">
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-3 h-px bg-[linear-gradient(90deg,transparent,rgb(201_162_77/0.6),transparent)]"
-        />
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-5">
+        {/* the dado rail and the floorboards, running the length of the room */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20">
+          <div className="gl-dado h-8" />
+          <div className="relative h-12 overflow-hidden">
+            <div className="gl-floor absolute -inset-x-1/4 top-0 h-24 origin-top [transform:perspective(180px)_rotateX(38deg)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.35),transparent_70%)]" />
+          </div>
+        </div>
+
+        <ul className="relative flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
           {parts.map((part, i) => (
-            <Plaque key={part.key} part={part} index={i} />
+            <Work key={part.key} part={part} index={i} />
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-fg-subtle">
-          A lit plaque is working · a flickering amber light needs attention · a dark plaque with a red tag is down · a
-          dim plaque isn't set up yet
-        </p>
       </div>
+
+      {/* how to read the room */}
+      <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-fg-subtle">
+        <li className="inline-flex items-center gap-2">
+          <span className="size-2.5 rounded-full border border-[#c9a24d] bg-[#fff1c9] shadow-[0_0_8px_2px_rgb(255_214_140/0.8)]" />
+          Lit: working
+        </li>
+        <li className="inline-flex items-center gap-2">
+          <span className="size-2.5 rounded-full bg-[#ffb35c] shadow-[0_0_8px_2px_rgb(255_160_60/0.7)]" />
+          Flickering amber: needs a look
+        </li>
+        <li className="inline-flex items-center gap-2">
+          <span className="h-1 w-4 rounded-full bg-[#8d1a2c]" />
+          Dark and roped off: down
+        </li>
+        <li className="inline-flex items-center gap-2">
+          <span className="size-2.5 border border-dashed border-fg-subtle" />
+          Empty space: not set up yet
+        </li>
+      </ul>
     </section>
   );
 }
