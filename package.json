@@ -2,7 +2,7 @@
   "name": "artbid",
   "version": "1.0.0",
   "private": true,
-  "description": "ArtBid — digital art auction platform (Brainy Beam internship project)",
+  "description": "ArtBid — live art auction platform (Brainy Beam internship project)",
   "scripts": {
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",

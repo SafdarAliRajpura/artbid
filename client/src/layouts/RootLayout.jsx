@@ -57,7 +57,7 @@ function SiteFooter() {
             <Logo markClassName="w-9" textClassName="text-[1.75rem]" />
           </Link>
           <p className="mt-3 text-sm text-fg-muted">
-            Live auctions for original digital art. Discover independent artists and bid the moment a piece speaks to you.
+            Live auctions for original art. Discover great artists and bid the moment a piece speaks to you.
           </p>
         </div>
         {FOOTER_COLUMNS.map((column) => (

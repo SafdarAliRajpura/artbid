@@ -5,7 +5,7 @@ export const CHAPTERS = [
     number: '01',
     eyebrow: 'Why we built it',
     title: 'Art deserves a moment',
-    text: 'Digital art usually sells from fixed-price shelves. Auctions bring back what makes buying art exciting: the anticipation, the competition, and the feeling that a piece found the person who wanted it most.',
+    text: 'Art online usually sells from fixed-price shelves. Auctions bring back what makes buying art exciting: the anticipation, the competition, and the feeling that a piece found the person who wanted it most.',
     frame: 'gold',
   },
   {

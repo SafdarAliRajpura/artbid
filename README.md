@@ -6,7 +6,7 @@
 
 **Original art, won in real time.**
 
-A live auction house for digital art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live, win with a single click and pay through Razorpay.
+A live auction house for original art. Artists hang their work and run timed auctions. Collectors walk a 3D gallery, bid live, win with a single click and pay through Razorpay.
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 

@@ -71,7 +71,7 @@ function Poster({ exhibition, data, index }) {
 }
 
 export default function ExhibitionsPage() {
-  usePageMeta({ title: 'Exhibitions', description: 'Curated rooms of original digital art on ArtBid.' });
+  usePageMeta({ title: 'Exhibitions', description: 'Curated rooms of original art on ArtBid.' });
   const posters = useAsync(loadPosters, []);
 
   return (

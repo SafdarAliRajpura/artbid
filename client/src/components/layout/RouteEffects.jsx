@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useMatches } from 'react-router';
 
-const DEFAULT_TITLE = 'ArtBid — Live Digital Art Auctions';
+const DEFAULT_TITLE = 'ArtBid — Live Art Auctions';
 
 /** Sets document.title from the deepest route's handle.title. */
 export function TitleManager() {

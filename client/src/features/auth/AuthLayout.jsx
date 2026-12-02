@@ -101,7 +101,7 @@ export function AuthLayout({ onSuccessTarget }) {
           <div className="flex flex-1 flex-col justify-center py-6">
             <Outlet context={{ setRole }} />
           </div>
-          <p className="text-xs text-fg-subtle">Live auctions for original digital art.</p>
+          <p className="text-xs text-fg-subtle">Live auctions for original art.</p>
         </div>
       </div>
     </div>

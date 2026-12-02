@@ -179,7 +179,7 @@ function LotGrid({ auctions, now }) {
 }
 
 export default function AuctionsPage() {
-  usePageMeta({ title: 'Auctions', description: 'Live and upcoming auctions of original digital art.' });
+  usePageMeta({ title: 'Auctions', description: 'Live and upcoming auctions of original art.' });
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('status')) ?? TABS[0];
   const now = useNow(30_000);

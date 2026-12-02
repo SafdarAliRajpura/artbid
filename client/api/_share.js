@@ -7,7 +7,7 @@
 import { imageUrl } from '../src/lib/images.js';
 
 export const SITE_NAME = 'ArtBid';
-export const DEFAULT_DESCRIPTION = 'Live digital art auctions. Discover independent artists and bid on original work in real time.';
+export const DEFAULT_DESCRIPTION = 'Live art auctions. Discover great artists and bid on original work in real time.';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -70,7 +70,7 @@ export function previewFor(type, data) {
 /** Complete HTML document with Open Graph / Twitter tags. */
 export function renderShareHtml({ siteOrigin, path, preview }) {
   const url = `${siteOrigin}${path}`;
-  const title = preview?.title ? `${preview.title} · ${SITE_NAME}` : `${SITE_NAME} — Live Digital Art Auctions`;
+  const title = preview?.title ? `${preview.title} · ${SITE_NAME}` : `${SITE_NAME} — Live Art Auctions`;
   const description = preview?.description || DEFAULT_DESCRIPTION;
   const image = preview?.image ? imageUrl(preview.image, 1200) : `${siteOrigin}/og-default.png`;
   const tags = [

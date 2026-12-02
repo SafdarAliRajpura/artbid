@@ -347,7 +347,7 @@ export function HomeHero({ featured, artworks = [], tickerAuctions = [] }) {
 
       {/* headline */}
       <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-center px-6 pb-16 text-center">
-        <p className="eyebrow text-accent motion-safe:animate-fade-up">Live digital art auctions</p>
+        <p className="eyebrow text-accent motion-safe:animate-fade-up">Live art auctions</p>
         <h1 className="mt-5 max-w-[15ch] text-display-xl [text-shadow:0_2px_30px_rgb(0_0_0/0.6)] motion-safe:animate-fade-up motion-safe:[animation-delay:80ms]">
           Original art,{' '}
           <span className="relative inline-block whitespace-nowrap">

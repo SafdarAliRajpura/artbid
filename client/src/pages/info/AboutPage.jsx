@@ -8,14 +8,14 @@ export default function AboutPage() {
   usePageMeta({
     title: 'About',
     description:
-      'ArtBid is a live auction house for original digital art: independent artists run timed auctions, and collectors bid in real time.',
+      'ArtBid is a live auction house for original art: artists run timed auctions, and collectors bid in real time.',
   });
 
   return (
     <div>
       <header className="mx-auto max-w-3xl pb-12 text-center motion-safe:animate-fade-up">
         <p className="eyebrow text-accent">About ArtBid</p>
-        <h1 className="mt-4 text-display-lg text-balance">A live gallery for original digital art</h1>
+        <h1 className="mt-4 text-display-lg text-balance">A live gallery for original art</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-fg-muted">
           Independent artists run their own timed auctions. Collectors follow them as they unfold, bid in real time and win the
           moment the clock stops. Take a walk along the wall to see how it all fits together.

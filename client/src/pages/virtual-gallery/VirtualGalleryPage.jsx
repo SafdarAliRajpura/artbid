@@ -17,7 +17,7 @@ const ROOM_SIZE = 12;
  * spotlights. three.js is only downloaded on this page (route-level code splitting).
  */
 export default function VirtualGalleryPage() {
-  usePageMeta({ title: '3D gallery', description: 'Walk through a 3D gallery of original digital art on ArtBid.' });
+  usePageMeta({ title: '3D gallery', description: 'Walk through a 3D gallery of original art on ArtBid.' });
   const reducedMotion = usePrefersReducedMotion();
   const [supported] = useState(webglAvailable);
   const works = useAsync((signal) => artworksApi.list({ sort: 'newest', limit: ROOM_SIZE }, signal), []);
