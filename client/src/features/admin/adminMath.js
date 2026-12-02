@@ -42,18 +42,16 @@ export function niceMax(value) {
 }
 
 /**
- * Vault bars: one per day, laid out along x and centred, heights 0–maxHeight scaled to the
- * best day. Days with no sales keep a thin plinth so the calendar still reads.
+ * The Brushstroke: one point per day across the canvas, from `left` to `right`, rising from
+ * `base` by up to `rise` for the best day. `share` (0–1) also sets how thick the paint is there.
  */
-export function vaultBars(series, { spacing = 0.62, maxHeight = 3.2, minHeight = 0.04 } = {}) {
+export function strokeLayout(series, { left = -6, right = 6, base = -2, rise = 4 } = {}) {
   const top = Math.max(0, ...series.map((d) => d.sales));
-  const offset = ((series.length - 1) * spacing) / 2;
-  return series.map((day, i) => ({
-    ...day,
-    x: i * spacing - offset,
-    height: top > 0 && day.sales > 0 ? Math.max(minHeight * 4, (day.sales / top) * maxHeight) : minHeight,
-    share: top > 0 ? day.sales / top : 0,
-  }));
+  const step = series.length > 1 ? (right - left) / (series.length - 1) : 0;
+  return series.map((day, i) => {
+    const share = top > 0 ? day.sales / top : 0;
+    return { ...day, x: series.length > 1 ? left + i * step : (left + right) / 2, y: base + share * rise, share };
+  });
 }
 
 /**

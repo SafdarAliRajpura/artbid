@@ -39,7 +39,7 @@ function OverviewSkeleton() {
   );
 }
 
-/** /admin — ArtBid at a glance: key numbers, the Vault, trends, top sellers and the live feed. */
+/** /admin — ArtBid at a glance: key numbers, the Brushstroke, trends, top sellers and the live feed. */
 export default function AdminOverviewPage() {
   usePageMeta({ title: 'Dashboard' });
   const { user } = useAuth();
@@ -199,7 +199,7 @@ export default function AdminOverviewPage() {
             <Panel
               className="xl:col-span-2"
               eyebrow="Sales by day"
-              title="The Vault"
+              title="The Brushstroke"
               action={<p className="font-display text-2xl tabular-nums text-accent">{formatPrice(k.sales.value)}</p>}
             >
               <Vault series={data.series} />

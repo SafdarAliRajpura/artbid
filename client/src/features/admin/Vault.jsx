@@ -43,8 +43,9 @@ function FlatVault({ series }) {
 }
 
 /**
- * "The Vault": daily sales as gold bars in 3D, with a time-lapse that replays the period day by
- * day. Phones, reduced motion and browsers without WebGL get the flat chart (with its own replay).
+ * "The Brushstroke": daily sales painted as one stroke of gold across a linen canvas, with a
+ * time-lapse in which a brush paints the period day by day. Phones, reduced motion and browsers
+ * without WebGL get the flat chart (with its own replay).
  */
 export function Vault({ series }) {
   const wants3D = useWants3D();
@@ -78,15 +79,15 @@ export function Vault({ series }) {
   const { sceneRef, status } = useAdminScene(
     containerRef,
     () =>
-      Promise.all([import('./three/VaultScene'), import('./three/base')]).then(([m, b]) => ({
-        Scene: m.VaultScene,
+      Promise.all([import('./three/BrushstrokeScene'), import('./three/base')]).then(([m, b]) => ({
+        Scene: m.BrushstrokeScene,
         webglAvailable: b.webglAvailable,
       })),
     { series, onHover: setHover, onTimelapse: (info) => timelapseRef.current(info), reducedMotion: !wants3D },
     { enabled }
   );
 
-  // a new range: the bars sink and rise again
+  // a new range: the stroke is painted again
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -109,7 +110,7 @@ export function Vault({ series }) {
         ref={containerRef}
         className="h-[300px] overflow-hidden rounded-lg sm:h-[340px]"
         role="img"
-        aria-label={`3D chart of sales by day: ${formatPrice(total)} over ${series.length} days. Drag to turn it.`}
+        aria-label={`Sales by day, painted as a gold brushstroke: ${formatPrice(total)} over ${series.length} days. Drag to turn the canvas.`}
       />
       {status === 'loading' && <div className="absolute inset-0 animate-pulse rounded-lg bg-hover" />}
 
@@ -159,8 +160,12 @@ export function Vault({ series }) {
       {hover && !hover.behind && !replaying && (
         <div
           role="status"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur"
-          style={{ left: hover.x, top: hover.y - 10 }}
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur"
+          style={{
+            // kept inside the canvas near its edges
+            left: Math.min(Math.max(hover.x, 80), (containerRef.current?.clientWidth ?? hover.x + 80) - 80),
+            top: hover.y - 10,
+          }}
         >
           <p className="text-fg-subtle">{dayLabel(hover.day.date, { weekday: true })}</p>
           <p className="font-semibold tabular-nums text-fg">{formatPrice(hover.day.sales)}</p>
@@ -171,8 +176,8 @@ export function Vault({ series }) {
       )}
       <p className="mt-2 text-xs text-fg-subtle">
         {replaying
-          ? 'Replaying the period day by day. Drag the slider to scrub.'
-          : 'Drag to turn the vault. Hover a bar for that day, or play the time-lapse.'}
+          ? 'The brush paints the period day by day. Drag the slider to scrub.'
+          : 'Move across the canvas to light the paint and read a day. Drag to turn it, or play the time-lapse.'}
       </p>
     </div>
   );

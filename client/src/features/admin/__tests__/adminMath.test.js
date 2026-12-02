@@ -9,7 +9,7 @@ import {
   labelIndices,
   mergeActivity,
   niceMax,
-  vaultBars,
+  strokeLayout,
 } from '../adminMath';
 
 describe('admin numbers', () => {
@@ -41,12 +41,12 @@ describe('admin numbers', () => {
 });
 
 describe('3D layouts', () => {
-  it('scales vault bars to the best day and centres them', () => {
-    const bars = vaultBars([{ sales: 0 }, { sales: 50 }, { sales: 100 }], { spacing: 1, maxHeight: 4 });
-    expect(bars.map((b) => b.x)).toEqual([-1, 0, 1]);
-    expect(bars[2].height).toBe(4);
-    expect(bars[1].height).toBe(2);
-    expect(bars[0].height).toBeLessThan(0.1); // an empty day keeps a thin plinth
+  it('lays the brushstroke across the canvas, highest on the best day', () => {
+    const points = strokeLayout([{ sales: 0 }, { sales: 50 }, { sales: 100 }], { left: -2, right: 2, base: -1, rise: 4 });
+    expect(points.map((p) => p.x)).toEqual([-2, 0, 2]);
+    expect(points.map((p) => p.y)).toEqual([-1, 1, 3]);
+    expect(points[1].share).toBe(0.5);
+    expect(strokeLayout([{ sales: 0 }])[0]).toMatchObject({ x: 0, y: -2, share: 0 }); // one quiet day: centred, on the line
   });
 
   it('arranges plinths in centred rows', () => {

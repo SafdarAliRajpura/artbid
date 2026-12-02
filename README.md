@@ -82,7 +82,7 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td colspan="2"><img src="docs/screenshots/about.jpg" alt="About page: the first of five framed works on a gallery wall, in a gold frame beside the caption 01, Why we built it: Art deserves a moment, with chapter marks along the top and a velvet rope on the floor" /><p align="center"><sub><b>About</b>: scroll down to walk sideways along a gallery wall, one framed work per chapter</sub></p></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/admin.jpg" alt="Admin dashboard: key numbers for bids, new members and sell-through above The Vault, a 3D chart of daily sales as gold bars on a dark floor, beside a live activity feed of bids" /><p align="center"><sub><b>Admin dashboard</b>: daily sales rise as gold bars in The Vault</sub></p></td>
+    <td><img src="docs/screenshots/admin.jpg" alt="Admin dashboard: The Brushstroke, daily sales painted as one stroke of thick gold paint on a dark linen canvas under a brass picture light, with pencilled dates and amounts, beside a live activity feed" /><p align="center"><sub><b>Admin dashboard</b>: daily sales painted as one gold brushstroke</sub></p></td>
     <td><img src="docs/screenshots/admin-live.jpg" alt="Admin live floor: three live auctions as framed artworks on lit plinths in 3D with their prices and bid counts, a tooltip over one lot, and a feed of recent bids" /><p align="center"><sub><b>Live floor</b>: every live auction on a plinth that pulses with each bid</sub></p></td>
   </tr>
 </table>
@@ -142,7 +142,7 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td width="50%"><img src="docs/screenshots/admin-search.jpg" alt="The search palette over the dashboard: typing monsoon lists matching auctions and artworks, with keyboard hints" /><p align="center"><sub><b>Search everything</b>: Ctrl K finds members, lots, artworks and payments</sub></p></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/admin-timelapse.jpg" alt="The Vault mid time-lapse: gold bars rising day by day with the date and a running sales total in the corner, a Pause button and a progress slider" /><p align="center"><sub><b>Vault time-lapse</b>: the period replayed day by day</sub></p></td>
+    <td><img src="docs/screenshots/admin-timelapse.jpg" alt="The Brushstroke mid time-lapse: a red-handled brush painting the gold stroke day by day, with the date and a running sales total in the corner and a progress slider" /><p align="center"><sub><b>Brushstroke time-lapse</b>: a brush paints the period day by day</sub></p></td>
     <td><img src="docs/screenshots/admin-homepage.jpg" alt="Homepage curation: a featured lot chooser, an artist-of-the-week chooser and three works pinned to the gallery wall in order" /><p align="center"><sub><b>Homepage</b>: featured lot, artist of the week, pinned works</sub></p></td>
   </tr>
   <tr>
@@ -159,7 +159,7 @@ A live auction house for original art. Artists hang their work and run timed auc
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-messages.jpg" alt="Admin messages page: open contact-form messages with the sender, topic, reference and text, a Reply by email button and Mark handled" /><p align="center"><sub><b>Messages</b>: the contact inbox; reply by email, then mark it handled</sub></p></td>
-    <td><img src="docs/screenshots/admin-day.jpg" alt="The admin overview in the day theme: cream cards with bids, new members and sell-through, The Vault's gold bars on a pale floor, and the live activity feed" /><p align="center"><sub><b>Day theme</b>: the dashboard and its 3D follow the light switch</sub></p></td>
+    <td><img src="docs/screenshots/admin-day.jpg" alt="The admin overview in the day theme: cream cards, The Brushstroke's gold paint on a pale linen canvas, and the live activity feed" /><p align="center"><sub><b>Day theme</b>: the dashboard and its 3D follow the light switch</sub></p></td>
   </tr>
 </table>
 
@@ -189,8 +189,8 @@ A live auction house for original art. Artists hang their work and run timed auc
 The dashboard at `/admin` has its own full-screen layout, follows the light/dark theme and is downloaded only by admins.
 
 - **Overview:** a greeting beside a turning gold **ArtBid seal** (3D), then the key numbers for 7, 30 or 90 days: sales, payments still due, live auctions, bids, new members and sell-through, each compared with the previous period. The numbers count up and the cards tilt toward the cursor.
-- **The Vault:** each day's paid sales as a gold bar rising from a dark floor in 3D. The bars rise one after another, the camera drifts (drag to turn it) and hovering a bar shows that day's sales and bids.
-- **Vault time-lapse:** a play button replays the whole period, day by day: each bar rises in turn while the camera glides along the row, with the date and a running total over the scene. Pause it, or drag the slider to scrub.
+- **The Brushstroke:** the period's paid sales painted in 3D as one sweeping stroke of thick gold paint across a linen canvas, under a brass picture light. The stroke rises and swells with each day's sales, with pencilled dates and amounts underneath. The cursor is a raking light that makes the paint glint; hovering snaps to a day and shows its sales and bids. Drag to turn the canvas.
+- **Brushstroke time-lapse:** a play button hands the job to a brush, which paints the period day by day, flicking paint as it goes, while the camera follows it and the date and a running total show over the scene. Pause it, or drag the slider to scrub.
 - **Charts and rankings:** bids and new members per day, sales by medium, top artists and top lots, each with a hover tooltip and a hidden table for screen readers.
 - **Live activity:** bids, sign-ups, payments, refunds, messages and auction results arrive as they happen over a private admin channel, sliding in with a gold flash.
 - **Live floor** (`/admin/live`): every live auction on a lit plinth in 3D. A bid sends a ring of light up the plinth and rolls the price; lots warm from cool white to amber as their clocks run down; a closing lot dims and a SOLD tag drops on. Click a lot to open its room.
@@ -217,7 +217,7 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Money flow** (Payments): one row per sale that reads like a sentence: the collector, a spinning gold coin rolling into the artwork's frame, and on to the artist, with the amount on the way. Refunds roll back as red coins. Totals sit on top (paid, sales, refunded, biggest sale); click a row for the payment's details. On phones each row is compact, with the sentence underneath.
 - **Gallery lights** (Health): the system hangs in a small gallery room with a textured wall and floorboards. Each service is a painting in a gilded frame under a brass picture light, and each painting shows its job: data rising through a gold archive (database), ripples with one glowing dot per visitor (live updates), a clock at sunset whose second hand sweeps once per check (auction clock), paper planes crossing a dawn sky (email) and a gold mosaic round a turning coin (payments). A lit painting with dust drifting in the beam is working; a flickering amber light and an "Under inspection" tag mean it needs a look; a dark painting behind a velvet rope is down; an empty space with the nail still on the wall isn't set up yet. A museum label under each work says what it does and how it is doing in plain words, and the title on the wall sums it up ("Everything is running smoothly", or what to look at first). On phones you swipe along the wall. The numbers for developers sit in a "Technical details" fold underneath.
 - **Artwork inspection** (Artworks): click a card to see the work large in a 3D gold frame that turns with the cursor, or zoom right in (drag, scroll or pinch) to check details. Hide or show it from there; the arrow keys move through the list.
-- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Vault, landscape, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
+- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Brushstroke, landscape, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
 
 ### Exploring the art
 
@@ -437,7 +437,7 @@ server/src    config · models · validators · middleware · controllers · rou
 server/tests  auth · session · bidding · lifecycle · sockets · privacy · rate limits · hardening · image processing
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
-              features: admin (dashboard, panels, search, charts; 3D: Vault, Live floor, seal, vault door,
+              features: admin (dashboard, panels, search, charts; 3D: Brushstroke, Live floor, seal, vault door,
                         bid landscape, podium, constellation, timeline helix; gallery lights)
                         site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
