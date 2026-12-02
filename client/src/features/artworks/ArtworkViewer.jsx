@@ -9,8 +9,9 @@ import {
   SOFA_WIDTH_CM,
   clampPan,
   fitSize,
+  isDarkColor,
   neededWidth,
-  printToSofaRatio,
+  roomLayout,
   zoomAt,
 } from './viewerMath';
 
@@ -228,15 +229,15 @@ function RoomStage({ image, title }) {
   const [wall, setWall] = useState(WALLS[0]);
   const aspect = aspectOf(image);
 
-  const sofaWidth = room.width * 0.52;
-  const artWidth = sofaWidth * printToSofaRatio(printCm);
-  const artHeight = artWidth / aspect;
-  const sofaTop = room.height * 0.62;
-  const gap = room.height * 0.06;
-  const artBottom = sofaTop - gap;
-  const frame = Math.max(3, artWidth * 0.018);
-  const mat = Math.max(4, artWidth * 0.06);
-  const dark = wall.id === 'green' || wall.id === 'clay';
+  // tall works at big sizes step the whole scene back so the top of the frame stays on the wall
+  const { sofaWidth, sofaTop, artWidth, artHeight, artBottom, frame, mat } = roomLayout({
+    width: room.width,
+    height: room.height,
+    aspect,
+    printCm,
+  });
+  const dark = isDarkColor(wall.color);
+  const custom = wall.id === 'custom';
 
   return (
     <div className="flex size-full flex-col">
@@ -268,7 +269,10 @@ function RoomStage({ image, title }) {
                 boxShadow: '0 18px 30px -12px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.25)',
               }}
             />
-            <div className="absolute left-1/2 -translate-x-1/2" style={{ width: sofaWidth, top: sofaTop }}>
+            <div
+              className="absolute left-1/2 -translate-x-1/2 transition-all duration-500 ease-gallery"
+              style={{ width: sofaWidth, top: sofaTop }}
+            >
               <Sofa />
             </div>
           </>
@@ -310,6 +314,42 @@ function RoomStage({ image, title }) {
               style={{ backgroundColor: w.color }}
             />
           ))}
+          {/* any shade: a rainbow swatch that opens the colour picker, then shows the chosen colour */}
+          <label
+            title="Pick your own colour"
+            className={cn(
+              'relative grid size-8 cursor-pointer place-items-center rounded-full ring-offset-2 ring-offset-surface transition focus-within:ring-2 focus-within:ring-accent',
+              custom ? 'ring-2 ring-accent' : 'ring-1 ring-line-strong'
+            )}
+            style={{
+              background: custom
+                ? wall.color
+                : 'conic-gradient(from 90deg, #e8e2d6, #c9a24d, #8a4a36, #b3262f, #5b3a6e, #2b4f7a, #2e463f, #8f8d88, #e8e2d6)',
+            }}
+          >
+            <input
+              type="color"
+              aria-label="Custom wall colour"
+              value={custom ? wall.color : WALLS[0].color}
+              onChange={(e) => setWall({ id: 'custom', label: 'Custom colour', color: e.target.value })}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={cn('pointer-events-none size-4', custom && isDarkColor(wall.color) ? 'text-white/85' : 'text-black/70')}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              {custom ? (
+                <path d="M14.5 4.5l5 5M17 2l5 5-9.5 9.5-5-5zM7.5 11.5L4 15v5h5l3.5-3.5" />
+              ) : (
+                <path d="M12 5v14M5 12h14" />
+              )}
+            </svg>
+          </label>
         </div>
       </div>
     </div>

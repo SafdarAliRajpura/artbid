@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampPan, fitSize, neededWidth, printToSofaRatio, zoomAt } from '../viewerMath';
+import { clampPan, fitSize, isDarkColor, neededWidth, printToSofaRatio, roomLayout, zoomAt } from '../viewerMath';
 
 const view = { width: 1000, height: 800 };
 
@@ -31,5 +31,27 @@ describe('viewer geometry', () => {
 
   it('scales prints against the reference sofa', () => {
     expect(printToSofaRatio(105)).toBeCloseTo(0.5);
+  });
+
+  it('tells dark wall colours from light ones, for the text over the wall', () => {
+    expect(isDarkColor('#2e463f')).toBe(true); // deep green
+    expect(isDarkColor('#8a4a36')).toBe(true); // terracotta
+    expect(isDarkColor('#8f8d88')).toBe(false); // gallery grey
+    expect(isDarkColor('#e8e2d6')).toBe(false); // warm white
+    expect(isDarkColor('#000000')).toBe(true);
+  });
+
+  it('steps the room back so a tall work at a big size stays on the wall', () => {
+    const room = { width: 1600, height: 860 };
+    const small = roomLayout({ ...room, aspect: 1.5, printCm: 50 });
+    expect(small.scale).toBe(1); // fits: drawn at full size
+    for (const printCm of [80, 120]) {
+      const tall = roomLayout({ ...room, aspect: 0.7, printCm });
+      const frameTop = tall.artBottom - tall.artHeight - 2 * (tall.frame + tall.mat);
+      expect(frameTop).toBeGreaterThanOrEqual(55.9); // below the label at the top
+      expect(tall.artWidth / tall.sofaWidth).toBeCloseTo(printCm / 210); // true size next to the sofa
+      // the sofa still stands in the same place on the floor
+      expect(tall.sofaTop + tall.sofaWidth / (420 / 150)).toBeCloseTo(small.sofaTop + small.sofaWidth / (420 / 150));
+    }
   });
 });
