@@ -394,25 +394,28 @@ export function ArtworkViewer({ open, onClose, image, title, initialMode = 'zoom
     >
       {open && image && (
         <div className="flex h-full flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-6">
+          <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:gap-4 sm:px-6">
             <p className="min-w-0 truncate font-display text-xl">{title}</p>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <div role="group" aria-label="View" className="flex rounded-full border border-line bg-surface-sunken p-1">
                 {[
-                  ['zoom', 'Zoom'],
-                  ['room', 'View in a room'],
-                ].map(([id, label]) => (
+                  ['zoom', 'Zoom', 'Zoom'],
+                  ['room', 'View in a room', 'In a room'],
+                ].map(([id, label, short]) => (
                   <button
                     key={id}
                     type="button"
                     aria-pressed={mode === id}
                     onClick={() => setMode(id)}
                     className={cn(
-                      'rounded-full px-3.5 py-1.5 text-sm transition-colors',
+                      'whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors sm:px-3.5',
                       mode === id ? 'bg-surface-raised text-fg ring-1 ring-line-strong' : 'text-fg-muted hover:text-fg'
                     )}
+                    aria-label={label}
                   >
-                    {label}
+                    {/* a shorter label on phones, so the header stays on one line */}
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{label}</span>
                   </button>
                 ))}
               </div>
