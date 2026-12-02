@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { paths } from '@/routes/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
@@ -9,7 +7,8 @@ import { formatDateTime, formatPrice } from '@/lib/format';
 import { methodLabel } from '@/features/payments/paymentView';
 import { adminApi } from '@/features/admin/api';
 import { CountUp, ReasonDialog, Tabs, Thumb } from '@/features/admin/components';
-import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter } from '@/features/admin/listing';
+import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
+import { usePanel } from '@/features/admin/panels';
 
 const TABS = [
   { value: '', label: 'All' },
@@ -37,6 +36,8 @@ export default function AdminPaymentsPage() {
   const [status, setStatus] = useQueryFilter('status');
   const [target, setTarget] = useState(null);
   const list = usePagedList((page, signal) => adminApi.payments({ status, page, limit: 20 }, signal), [status]);
+  useReloadOn('payments', list.reload);
+  const { open } = usePanel();
   const totals = list.meta?.totals;
 
   return (
@@ -44,8 +45,12 @@ export default function AdminPaymentsPage() {
       <PageHeader
         eyebrow="Money"
         title="Payments"
-        description="Every payment made through Razorpay. Refunds go back to the buyer's original payment method; the buyer and the artist are told."
-      />
+        description="Every payment made through Razorpay. Click a row for its webhook events and refunds. Refunds go back to the buyer's original payment method; the buyer and the artist are told."
+      >
+        <Button as="a" href={adminApi.exportUrl('payments', { status })} size="sm" variant="secondary" download>
+          Export CSV
+        </Button>
+      </PageHeader>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-reveal-stagger>
         {[
@@ -71,14 +76,15 @@ export default function AdminPaymentsPage() {
         list={list}
         columns={COLUMNS}
         empty="No payments match."
+        onRowClick={(p) => open('payment', p.id)}
         row={(p) => [
-          <Link key="lot" to={paths.payment(p.auctionId)} className="group flex items-center gap-3">
+          <span key="lot" className="group flex items-center gap-3">
             <Thumb image={p.image} />
             <span className="min-w-0">
               <span className="block max-w-52 truncate text-fg group-hover:text-accent">{p.title}</span>
               <span className="block text-xs text-fg-subtle">{p.artist}</span>
             </span>
-          </Link>,
+          </span>,
           <span key="b" className="min-w-0">
             <span className="block truncate text-fg">{p.buyer?.name ?? '—'}</span>
             {p.buyer?.email && (

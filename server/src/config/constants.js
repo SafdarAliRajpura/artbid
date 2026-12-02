@@ -14,6 +14,13 @@ export const ADMIN_ACTIONS = Object.freeze({
   PAYMENT_REFUNDED: 'payment.refunded',
   MESSAGE_HANDLED: 'message.handled',
   MESSAGE_REOPENED: 'message.reopened',
+  ARTIST_VERIFIED: 'artist.verified',
+  ARTIST_UNVERIFIED: 'artist.unverified',
+  HOMEPAGE_UPDATED: 'homepage.updated',
+  ANNOUNCEMENT_POSTED: 'announcement.posted',
+  ANNOUNCEMENT_REMOVED: 'announcement.removed',
+  PAYMENT_REMINDED: 'payment.reminded',
+  LOT_PASSED_TO_RUNNER_UP: 'lot.passed_to_runner_up',
 });
 
 export const MEDIUMS = Object.freeze([

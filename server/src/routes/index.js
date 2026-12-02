@@ -12,6 +12,7 @@ import notificationRoutes from './notification.routes.js';
 import paymentRoutes from './payment.routes.js';
 import contactRoutes from './contact.routes.js';
 import adminRoutes from './admin.routes.js';
+import siteRoutes from './site.routes.js';
 
 const router = Router();
 
@@ -25,6 +26,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/contact', contactRoutes);
 router.use('/admin', adminRoutes);
+router.use('/site', siteRoutes);
 
 // Dev-only endpoints to verify role guards
 if (!env.isProd) {

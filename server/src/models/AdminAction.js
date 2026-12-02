@@ -9,8 +9,8 @@ const adminActionSchema = new Schema(
   {
     admin: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     action: { type: String, enum: Object.values(ADMIN_ACTIONS), required: true },
-    targetType: { type: String, enum: ['user', 'auction', 'artwork', 'payment', 'message'], required: true },
-    targetId: { type: Schema.Types.ObjectId, required: true },
+    targetType: { type: String, enum: ['user', 'auction', 'artwork', 'payment', 'message', 'artist', 'site'], required: true },
+    targetId: { type: Schema.Types.ObjectId, default: null },
     summary: { type: String, trim: true, maxlength: 300, required: true },
     reason: { type: String, trim: true, maxlength: 300, default: '' },
   },

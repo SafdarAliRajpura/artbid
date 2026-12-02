@@ -1,4 +1,5 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { ADMIN_CHANGED } from './api';
 import { useSearchParams } from 'react-router';
 import { Alert, Badge, Button, Skeleton } from '@/components/ui';
 import { LoadMore } from '@/components/ui';
@@ -45,7 +46,7 @@ export function Toolbar({ children }) {
  * A scrollable table with sticky header styling. `columns`: [{ key, label, className }];
  * `row(item)` returns the cells in the same order.
  */
-export function DataTable({ list, columns, row, empty, rowKey = (item) => item.id }) {
+export function DataTable({ list, columns, row, empty, rowKey = (item) => item.id, onRowClick }) {
   if (list.status === 'loading' && !list.items.length) {
     return (
       <div className="space-y-2">
@@ -83,7 +84,18 @@ export function DataTable({ list, columns, row, empty, rowKey = (item) => item.i
           </thead>
           <tbody className="divide-y divide-line" data-reveal-stagger>
             {list.items.map((item) => (
-              <tr key={rowKey(item)} className="transition-colors hover:bg-hover">
+              <tr
+                key={rowKey(item)}
+                className={cn('transition-colors hover:bg-hover', onRowClick && 'cursor-pointer')}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        // buttons and links in the row do their own thing
+                        if (!event.target.closest('a, button, input')) onRowClick(item);
+                      }
+                    : undefined
+                }
+              >
                 {row(item).map((cell, i) => (
                   <td key={columns[i].key} className={cn('px-4 py-3 align-middle', columns[i].className)}>
                     {cell}
@@ -124,4 +136,13 @@ const PAYMENT_LABELS = {
 export function PaymentBadge({ status }) {
   if (!status || status === 'none') return <span className="text-fg-subtle">—</span>;
   return <Badge tone={PAYMENT_TONES[status] ?? 'neutral'}>{PAYMENT_LABELS[status] ?? status}</Badge>;
+}
+
+/** Reloads a list when a detail panel changes something of `kind` (see announceChange). */
+export function useReloadOn(kind, reload) {
+  useEffect(() => {
+    const onChange = (event) => event.detail?.kind === kind && reload();
+    window.addEventListener(ADMIN_CHANGED, onChange);
+    return () => window.removeEventListener(ADMIN_CHANGED, onChange);
+  }, [kind, reload]);
 }

@@ -10,6 +10,8 @@ import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/cn';
 import { startReveal } from '@/lib/reveal';
 import { Icon } from './icons';
+import { PanelHost } from './panels';
+import { CommandPalette, SHORTCUT } from './CommandPalette';
 
 const NAV = [
   { to: paths.admin, label: 'Overview', icon: 'overview', end: true },
@@ -19,6 +21,8 @@ const NAV = [
   { to: paths.adminArtworks, label: 'Artworks', icon: 'artworks' },
   { to: paths.adminPayments, label: 'Payments', icon: 'payments' },
   { to: paths.adminMessages, label: 'Messages', icon: 'messages' },
+  { to: paths.adminHomepage, label: 'Homepage', icon: 'site' },
+  { to: paths.adminHealth, label: 'Health', icon: 'shield' },
   { to: paths.adminLog, label: 'Action log', icon: 'log' },
 ];
 
@@ -209,9 +213,17 @@ export default function AdminLayout() {
             <Icon name="menu" />
           </button>
           <p className="truncate font-display text-xl text-fg">{title}</p>
-          <div className="ml-auto">
-            <LiveDot />
-          </div>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('artbid:search'))}
+            className="ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:text-fg sm:w-64"
+            aria-label="Search the dashboard"
+          >
+            <Icon name="search" className="size-4" />
+            <span className="hidden flex-1 text-left sm:inline">Search…</span>
+            <kbd className="hidden rounded border border-line px-1.5 py-px text-[0.6875rem] sm:inline">{SHORTCUT}</kbd>
+          </button>
+          <LiveDot />
         </header>
 
         <main
@@ -225,6 +237,8 @@ export default function AdminLayout() {
         </main>
       </div>
       <RouteProgress />
+      <PanelHost />
+      <CommandPalette />
     </div>
   );
 }

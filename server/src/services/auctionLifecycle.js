@@ -1,6 +1,7 @@
 import { Artwork, Auction } from '../models/index.js';
 import { ARTWORK_STATUS, AUCTION_PAYMENT, AUCTION_STATUS } from '../config/constants.js';
 import { env } from '../config/env.js';
+import { sendDueReminders } from './paymentReminders.js';
 import { AUCTION_EVENTS, emitAuctionEvent } from './auctionEvents.js';
 
 const { SCHEDULED, LIVE, ENDED } = AUCTION_STATUS;
@@ -82,6 +83,10 @@ export async function syncAuction(auctionId) {
 
 let timer = null;
 let running = false;
+let lastTickAt = null;
+
+/** When the scheduler last ran (for the admin Health page). */
+export const schedulerStatus = () => ({ running: Boolean(timer), lastTickAt, intervalMs: env.auctionTickMs });
 
 export async function runLifecycleTick() {
   if (running) return; // never overlap ticks
@@ -90,6 +95,9 @@ export async function runLifecycleTick() {
     const started = await activateDueAuctions();
     const ended = await closeDueAuctions();
     if (started || ended) console.log(`⏱ Auctions: ${started} started, ${ended} ended`);
+    const reminded = await sendDueReminders();
+    if (reminded) console.log(`⏱ Payment reminders sent: ${reminded}`);
+    lastTickAt = new Date();
   } catch (err) {
     console.error('✖ Auction scheduler tick failed:', err.message);
   } finally {

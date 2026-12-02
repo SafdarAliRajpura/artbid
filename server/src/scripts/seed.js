@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
-import { User, ArtistProfile, Artwork, Auction, Bid, Notification, Payment, PaymentEvent, ContactMessage, AdminAction } from '../models/index.js';
+import { User, ArtistProfile, Artwork, Auction, Bid, Notification, Payment, PaymentEvent, ContactMessage, AdminAction, SiteSettings, EmailFailure } from '../models/index.js';
 import { seedHistory, ADMIN } from './seedHistory.js';
 import { ROLES, ARTWORK_STATUS, AUCTION_STATUS, NOTIFICATION_TYPES } from '../config/constants.js';
 import { slugify } from '../utils/strings.js';
@@ -132,7 +132,7 @@ function buildBids(auctionId, plan, startTime, endTime, bidders) {
 async function run() {
   await connectDB();
 
-  const models = [AdminAction, ContactMessage, PaymentEvent, Payment, Notification, Bid, Auction, Artwork, ArtistProfile, User];
+  const models = [SiteSettings, EmailFailure, AdminAction, ContactMessage, PaymentEvent, Payment, Notification, Bid, Auction, Artwork, ArtistProfile, User];
   console.log('… clearing collections');
   for (const Model of models) await Model.deleteMany({});
   for (const Model of models) await Model.syncIndexes();

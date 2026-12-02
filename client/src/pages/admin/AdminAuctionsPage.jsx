@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
-import { paths } from '@/routes/paths';
+import { useSearchParams } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
 import { AuctionStatusBadge, Badge, Button } from '@/components/ui';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
+import { usePanel } from '@/features/admin/panels';
+import { Icon } from '@/features/admin/icons';
 import { ReasonDialog, SearchBox, Tabs, Thumb } from '@/features/admin/components';
-import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter } from '@/features/admin/listing';
+import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 
 const STATUSES = [
   { value: '', label: 'All' },
@@ -16,6 +17,7 @@ const STATUSES = [
   { value: 'scheduled', label: 'Upcoming' },
   { value: 'ended', label: 'Ended' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'overdue', label: 'Overdue' },
 ];
 
 const COLUMNS = [
@@ -33,25 +35,79 @@ const COLUMNS = [
 export default function AdminAuctionsPage() {
   usePageMeta({ title: 'Auctions' });
   const toast = useToast();
-  const [status, setStatus] = useQueryFilter('status');
+  const [params, setParams] = useSearchParams();
+  const overdue = params.get('overdue') === 'true';
+  const status = overdue ? '' : (params.get('status') ?? '');
+  const tab = overdue ? 'overdue' : status;
+  const setTab = (value) =>
+    setParams(
+      (current) => {
+        const out = new URLSearchParams(current);
+        out.delete('status');
+        out.delete('overdue');
+        if (value === 'overdue') out.set('overdue', 'true');
+        else if (value) out.set('status', value);
+        return out;
+      },
+      { replace: true }
+    );
   const [q, setQ] = useQueryFilter('q');
+  const { open } = usePanel();
   const [cancelling, setCancelling] = useState(null);
-  const list = usePagedList((page, signal) => adminApi.auctions({ status, q, page, limit: 20 }, signal), [status, q]);
+  const [reminding, setReminding] = useState(false);
+  const list = usePagedList(
+    (page, signal) => adminApi.auctions({ status, overdue: overdue || undefined, q, page, limit: 20 }, signal),
+    [status, overdue, q]
+  );
+  useReloadOn('auctions', list.reload);
   const counts = list.meta?.counts ?? {};
-  const all = Object.values(counts).reduce((a, b) => a + b, 0);
+  const all = ['scheduled', 'live', 'ended', 'cancelled'].reduce((sum, k) => sum + (counts[k] ?? 0), 0);
+
+  async function remindAll() {
+    setReminding(true);
+    try {
+      const { sent } = await adminApi.remindOverdue();
+      toast.show({
+        tone: 'success',
+        title: sent ? `Reminded ${sent} winner${sent === 1 ? '' : 's'}` : 'No overdue winners to remind',
+      });
+      list.reload();
+    } catch (err) {
+      toast.show({ tone: 'danger', title: err?.message || 'Reminders could not be sent' });
+    } finally {
+      setReminding(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Manage"
         title="Auctions"
-        description="Every auction on ArtBid. Cancel one that breaks the rules: its artist and bidders are told straight away, and nobody pays."
-      />
+        description="Every auction on ArtBid. Click a row for its bid timeline and payment. Cancel one that breaks the rules; remind winners who haven't paid, or offer an overdue lot to the runner-up."
+      >
+        <div className="flex flex-wrap gap-2">
+          {overdue && list.items.length > 0 && (
+            <Button size="sm" variant="outline" loading={reminding} onClick={remindAll}>
+              <Icon name="messages" className="size-4" /> Remind all overdue
+            </Button>
+          )}
+          <Button
+            as="a"
+            href={adminApi.exportUrl('auctions', { status, overdue: overdue ? 'true' : undefined })}
+            size="sm"
+            variant="secondary"
+            download
+          >
+            Export CSV
+          </Button>
+        </div>
+      </PageHeader>
       <Toolbar>
         <Tabs
           label="Filter by status"
-          value={status}
-          onChange={setStatus}
+          value={tab}
+          onChange={setTab}
           options={STATUSES.map((s) => ({ ...s, count: s.value ? (counts[s.value] ?? 0) : all || undefined }))}
         />
         <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
@@ -60,9 +116,10 @@ export default function AdminAuctionsPage() {
       <DataTable
         list={list}
         columns={COLUMNS}
-        empty="No auctions match."
+        empty={overdue ? 'No overdue payments. Every winner has paid on time.' : 'No auctions match.'}
+        onRowClick={(a) => open('auction', a.id)}
         row={(a) => [
-          <Link key="lot" to={paths.auction(a.id)} className="group flex items-center gap-3">
+          <span key="lot" className="group flex items-center gap-3">
             <Thumb image={a.image} />
             <span className="min-w-0">
               <span className="block max-w-56 truncate text-fg group-hover:text-accent">{a.title}</span>
@@ -75,7 +132,7 @@ export default function AdminAuctionsPage() {
                 )}
               </span>
             </span>
-          </Link>,
+          </span>,
           <span key="s">
             <AuctionStatusBadge status={a.status} />
             {a.status === 'cancelled' && a.cancelledBy === 'admin' && (
@@ -97,7 +154,13 @@ export default function AdminAuctionsPage() {
             {formatDateTime(a.status === 'scheduled' ? a.startTime : a.endTime)}
             {a.status === 'scheduled' && <span className="block text-fg-subtle">opens</span>}
           </span>,
-          <PaymentBadge key="pay" status={a.status === 'ended' ? a.paymentStatus : null} />,
+          a.overdue ? (
+            <Badge key="pay" tone="danger">
+              Overdue
+            </Badge>
+          ) : (
+            <PaymentBadge key="pay" status={a.status === 'ended' ? a.paymentStatus : null} />
+          ),
           ['scheduled', 'live'].includes(a.status) ? (
             <Button key="x" size="sm" variant="ghost" className="text-danger hover:text-danger" onClick={() => setCancelling(a)}>
               Cancel

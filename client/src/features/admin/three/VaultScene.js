@@ -14,9 +14,11 @@ const LOOK_Y = 1.45;
  * bar under the pointer lights up while React shows its numbers in a tooltip.
  */
 export class VaultScene extends AdminScene {
-  constructor(container, { series, onHover, ...options }) {
+  constructor(container, { series, onHover, onTimelapse, ...options }) {
     super(container, { ...options, fov: 34 });
     this.onHover = onHover;
+    this.onTimelapse = onTimelapse;
+    this.timelapse = null; // { t, duration, playing } while replaying
     this.bars = [];
     this.hovered = -1;
     this.drag = null;
@@ -93,6 +95,10 @@ export class VaultScene extends AdminScene {
 
   /** New data (another range): old bars sink away, the new ones rise. */
   setSeries(series = []) {
+    if (this.timelapse) {
+      this.timelapse = null;
+      this.onTimelapse?.(null);
+    }
     for (const bar of this.bars) {
       this.scene.remove(bar.mesh, bar.mirror);
     }
@@ -174,7 +180,85 @@ export class VaultScene extends AdminScene {
     if (index !== -1) this.bars[index].mesh.material = this.hotMat;
   }
 
+  /* ---------- time-lapse: the period replayed day by day ---------- */
+
+  /** Starts (or restarts) the replay: bars rise in calendar order while the camera glides along. */
+  startTimelapse() {
+    const days = this.bars.length;
+    this.timelapse = { t: 0, duration: Math.min(18, Math.max(4, days * 0.22)), playing: true };
+    this.focusX = this.bars[0]?.day.x ?? 0;
+    this.#setHovered(-1);
+    this.onHover?.(null);
+    this.#reportTimelapse();
+    this.wake();
+  }
+
+  pauseTimelapse() {
+    if (this.timelapse) this.timelapse.playing = false;
+    this.#reportTimelapse();
+  }
+
+  resumeTimelapse() {
+    if (!this.timelapse) return this.startTimelapse();
+    if (this.timelapse.t >= this.timelapse.duration) this.timelapse.t = 0;
+    this.timelapse.playing = true;
+    this.wake();
+    return undefined;
+  }
+
+  /** Scrub to a point of the replay (0–1); pauses it. */
+  seekTimelapse(progress) {
+    if (!this.timelapse) this.startTimelapse();
+    this.timelapse.t = THREE.MathUtils.clamp(progress, 0, 1) * this.timelapse.duration;
+    this.timelapse.playing = false;
+    this.#reportTimelapse();
+    this.wake();
+  }
+
+  /** Back to the normal view: every bar up, the camera drifting again. */
+  stopTimelapse() {
+    this.timelapse = null;
+    this.riseStart = this.elapsed - 10; // all bars already risen
+    this.onTimelapse?.(null);
+    this.wake();
+  }
+
+  #reportTimelapse() {
+    const tl = this.timelapse;
+    if (!tl) return;
+    const shown = (tl.t / tl.duration) * this.bars.length;
+    const index = Math.min(this.bars.length - 1, Math.max(0, Math.ceil(shown) - 1));
+    this.onTimelapse?.({ progress: tl.t / tl.duration, index, playing: tl.playing, done: tl.t >= tl.duration });
+  }
+
+  #tickTimelapse(dt) {
+    const tl = this.timelapse;
+    if (tl.playing) {
+      tl.t = Math.min(tl.duration, tl.t + dt);
+      if (tl.t >= tl.duration) tl.playing = false;
+    }
+    const shown = (tl.t / tl.duration) * this.bars.length; // how many days are up (fractional)
+    for (const [i, bar] of this.bars.entries()) {
+      const k = THREE.MathUtils.clamp((shown - i) * 1.6, 0, 1);
+      const h = Math.max(0.0001, bar.day.height * (k < 1 ? easeOutBack(k) : 1));
+      bar.mesh.scale.y = h;
+      bar.mirror.scale.y = -h * 0.55;
+      bar.mesh.material = k > 0 && k < 1 && bar.day.sales > 0 ? this.hotMat : this.barMat;
+    }
+    // the camera glides along the row, close in, following the newest day
+    const current = this.bars[Math.min(this.bars.length - 1, Math.floor(shown))];
+    const target = current?.day.x ?? 0;
+    this.focusX += (target - this.focusX) * Math.min(1, dt * 2.5);
+    const near = Math.max(6, this.distance * 0.55);
+    this.camera.position.set(this.focusX + near * 0.35, CAMERA_Y * 0.85, near);
+    this.camera.lookAt(this.focusX, LOOK_Y * 0.9, 0);
+    this.#reportTimelapse();
+    return tl.playing || Math.abs(target - this.focusX) > 0.01;
+  }
+
   tick(dt, t) {
+    if (this.timelapse) return this.#tickTimelapse(dt) || this.pointer.inside || !this.reducedMotion;
+
     let animating = false;
 
     // bars rise, one after another

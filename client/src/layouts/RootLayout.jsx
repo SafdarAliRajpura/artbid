@@ -14,6 +14,7 @@ import { Logo } from '@/components/brand/Logo';
 import { GalleryDoors } from '@/features/transitions/GalleryDoors';
 import { cn } from '@/lib/cn';
 import { startReveal } from '@/lib/reveal';
+import { SiteBanner } from '@/features/site/SiteBanner';
 
 const FOOTER_COLUMNS = [
   {
@@ -171,6 +172,8 @@ export default function RootLayout() {
       >
         Skip to content
       </a>
+
+      <SiteBanner />
 
       <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 md:bg-canvas/80 md:backdrop-blur-md">
         <nav aria-label="Main" className="page-shell flex h-16 items-center justify-between gap-6">

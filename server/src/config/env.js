@@ -78,6 +78,8 @@ export const env = Object.freeze({
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
   }),
   paymentWindowHours: Math.max(1, Number(process.env.PAYMENT_WINDOW_HOURS) || 48),
+  // a winner who hasn't paid gets one automatic reminder this many hours after winning (0 = off)
+  paymentReminderHours: Math.max(0, Number(process.env.PAYMENT_REMINDER_HOURS ?? 24)),
   mailFrom: process.env.MAIL_FROM || 'ArtBid <no-reply@artbid.test>',
   // Where contact-form messages are delivered (your own inbox). Without it they're only saved.
   contactInbox: (process.env.CONTACT_INBOX || '').trim(),

@@ -151,7 +151,16 @@ export default function AdminOverviewPage() {
                   ? `${k.awaiting.lots} winner${k.awaiting.lots === 1 ? '' : 's'} still to pay`
                   : 'Every winner has paid'
               }
-            />
+            >
+              {k.awaiting.overdue > 0 && (
+                <Link
+                  to={`${paths.adminAuctions}?overdue=true`}
+                  className="inline-flex items-center gap-1 text-xs text-danger underline-offset-4 hover:underline"
+                >
+                  {k.awaiting.overdue} past the deadline · remind or pass on
+                </Link>
+              )}
+            </KpiCard>
             <KpiCard label="Live auctions" icon="live" value={k.live.value} sub={`${k.live.scheduled} more scheduled`}>
               <Link
                 to={paths.adminLive}

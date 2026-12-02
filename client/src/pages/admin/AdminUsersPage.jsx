@@ -9,7 +9,9 @@ import { roleLabel } from '@/lib/roles';
 import { adminApi } from '@/features/admin/api';
 import { compactRupees } from '@/features/admin/adminMath';
 import { ReasonDialog, SearchBox, Tabs } from '@/features/admin/components';
-import { DataTable, PageHeader, Toolbar, useQueryFilter } from '@/features/admin/listing';
+import { DataTable, PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
+import { usePanel } from '@/features/admin/panels';
+import { Icon } from '@/features/admin/icons';
 
 const ROLE_TABS = [
   { value: '', label: 'Everyone' },
@@ -42,17 +44,25 @@ export default function AdminUsersPage() {
   const [role, setRole] = useQueryFilter('role');
   const [active, setActive] = useQueryFilter('active');
   const [q, setQ] = useQueryFilter('q');
-  const [target, setTarget] = useState(null);
+  const [target, setTarget] = useState(null); // { kind: 'active' | 'verify', user }
+  const { open } = usePanel();
   const list = usePagedList((page, signal) => adminApi.users({ role, active, q, page, limit: 20 }, signal), [role, active, q]);
+  useReloadOn('users', list.reload);
   const counts = list.meta?.counts ?? {};
+  const u = target?.user;
+  const verifying = target?.kind === 'verify';
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Manage"
         title="Users"
-        description="Everyone with an ArtBid account. A deactivated account is signed out everywhere and can't sign in, bid or sell until it's reactivated."
-      />
+        description="Everyone with an ArtBid account. Click a row for their bids, wins, payments and messages. Verify artists you trust; a deactivated account is signed out everywhere until it's reactivated."
+      >
+        <Button as="a" href={adminApi.exportUrl('users', { role, active, q })} size="sm" variant="secondary" download>
+          Export CSV
+        </Button>
+      </PageHeader>
       <Toolbar>
         <div className="flex flex-wrap gap-2">
           <Tabs
@@ -70,11 +80,17 @@ export default function AdminUsersPage() {
         list={list}
         columns={COLUMNS}
         empty="No one matches."
+        onRowClick={(row) => open('user', row.id)}
         row={(u) => [
           <span key="u" className="flex items-center gap-3">
             <Avatar name={u.name} src={u.avatarUrl} />
             <span className="min-w-0">
-              <span className="block truncate text-fg">{u.name}</span>
+              <span className="flex items-center gap-1.5 truncate text-fg">
+                {u.name}
+                {u.profile?.isVerified && (
+                  <Icon name="check" className="size-3.5 shrink-0 rounded-full bg-accent p-px text-accent-fg" strokeWidth={3} />
+                )}
+              </span>
               <a href={`mailto:${u.email}`} className="block truncate text-xs text-fg-subtle hover:text-accent">
                 {u.email}
               </a>
@@ -106,15 +122,21 @@ export default function AdminUsersPage() {
             </Badge>
           ),
           u.role === 'admin' || u.id === me.id ? null : (
-            <Button
-              key="x"
-              size="sm"
-              variant="ghost"
-              className={u.isActive ? 'text-danger hover:text-danger' : 'text-success hover:text-success'}
-              onClick={() => setTarget(u)}
-            >
-              {u.isActive ? 'Deactivate' : 'Reactivate'}
-            </Button>
+            <span key="x" className="flex justify-end gap-1">
+              {u.profile && (
+                <Button size="sm" variant="ghost" onClick={() => setTarget({ kind: 'verify', user: u })}>
+                  {u.profile.isVerified ? 'Unverify' : 'Verify'}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                className={u.isActive ? 'text-danger hover:text-danger' : 'text-success hover:text-success'}
+                onClick={() => setTarget({ kind: 'active', user: u })}
+              >
+                {u.isActive ? 'Deactivate' : 'Reactivate'}
+              </Button>
+            </span>
           ),
         ]}
       />
@@ -122,17 +144,37 @@ export default function AdminUsersPage() {
       <ReasonDialog
         open={Boolean(target)}
         onClose={() => setTarget(null)}
-        tone={target?.isActive ? 'danger' : 'primary'}
-        title={target?.isActive ? `Deactivate ${target?.name}?` : `Reactivate ${target?.name}?`}
-        description={
-          target?.isActive
-            ? "They'll be signed out straight away and can't sign in again until you reactivate the account. Their artworks, bids and payments stay as they are."
-            : 'They can sign in again straight away.'
+        tone={verifying ? (u?.profile?.isVerified ? 'danger' : 'primary') : u?.isActive ? 'danger' : 'primary'}
+        title={
+          verifying
+            ? u?.profile?.isVerified
+              ? `Remove ${u?.name}'s verified tick?`
+              : `Verify ${u?.name}?`
+            : u?.isActive
+              ? `Deactivate ${u?.name}?`
+              : `Reactivate ${u?.name}?`
         }
-        confirmLabel={target?.isActive ? 'Deactivate' : 'Reactivate'}
+        description={
+          verifying
+            ? u?.profile?.isVerified
+              ? 'The gold tick disappears from their name across the site, and they are told why.'
+              : 'A gold tick shows next to their name across the site, and they appear first among artists.'
+            : u?.isActive
+              ? "They'll be signed out straight away and can't sign in again until you reactivate the account. Their artworks, bids and payments stay as they are."
+              : 'They can sign in again straight away.'
+        }
+        confirmLabel={
+          verifying ? (u?.profile?.isVerified ? 'Remove tick' : 'Verify artist') : u?.isActive ? 'Deactivate' : 'Reactivate'
+        }
         onConfirm={async ({ reason }) => {
-          const result = await adminApi.setUserActive(target.id, !target.isActive, reason);
-          list.updateItem(target.id, (item) => ({ ...item, isActive: result.isActive }));
+          if (verifying) {
+            const result = await adminApi.setArtistVerified(u.profile.id, !u.profile.isVerified, reason);
+            list.updateItem(u.id, (item) => ({ ...item, profile: { ...item.profile, isVerified: result.isVerified } }));
+            toast.show({ tone: 'success', title: result.isVerified ? 'Artist verified' : 'Verified tick removed' });
+            return;
+          }
+          const result = await adminApi.setUserActive(u.id, !u.isActive, reason);
+          list.updateItem(u.id, (item) => ({ ...item, isActive: result.isActive }));
           toast.show({ tone: 'success', title: result.isActive ? 'Account reactivated' : 'Account deactivated' });
         }}
       />

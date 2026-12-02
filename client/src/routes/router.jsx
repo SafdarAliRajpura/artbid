@@ -95,6 +95,8 @@ export const router = createBrowserRouter([
               { path: 'artworks', handle: { title: 'Artworks · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminArtworksPage')) },
               { path: 'payments', handle: { title: 'Payments · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminPaymentsPage')) },
               { path: 'messages', handle: { title: 'Messages · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminMessagesPage')) },
+              { path: 'homepage', handle: { title: 'Homepage · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminHomepagePage')) },
+              { path: 'health', handle: { title: 'Health · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminHealthPage')) },
               { path: 'log', handle: { title: 'Action log · Admin' }, lazy: lazyPage(() => import('@/pages/admin/AdminLogPage')) },
             ],
           },

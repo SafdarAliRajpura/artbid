@@ -24,4 +24,33 @@ export const adminApi = {
   setMessageHandled: (id, handled) => api.patch(`/admin/messages/${id}`, { handled }).then(unwrap),
 
   log: (params, signal) => api.get('/admin/log', { params: clean(params), signal }).then(unwrapList),
+
+  // detail panels and search
+  user: (id, signal) => api.get(`/admin/users/${id}`, { signal }).then(unwrap),
+  auction: (id, signal) => api.get(`/admin/auctions/${id}`, { signal }).then(unwrap),
+  payment: (id, signal) => api.get(`/admin/payments/${id}`, { signal }).then(unwrap),
+  search: (q, signal) => api.get('/admin/search', { params: { q }, signal }).then(unwrap),
+
+  // artists, unpaid lots
+  setArtistVerified: (profileId, verified, reason) => api.patch(`/admin/artists/${profileId}`, { verified, reason }).then(unwrap),
+  remind: (auctionId) => api.post(`/admin/auctions/${auctionId}/remind`).then(unwrap),
+  remindOverdue: () => api.post('/admin/auctions/remind-overdue').then(unwrap),
+  runnerUp: (auctionId, reason) => api.post(`/admin/auctions/${auctionId}/runner-up`, { reason }).then(unwrap),
+
+  // homepage and announcement
+  site: (signal) => api.get('/admin/site', { signal }).then(unwrap),
+  saveCuration: (body) => api.put('/admin/site/curation', body).then(unwrap),
+  postAnnouncement: (body) => api.put('/admin/site/announcement', body).then(unwrap),
+  removeAnnouncement: () => api.delete('/admin/site/announcement').then(unwrap),
+
+  health: (signal) => api.get('/admin/health', { signal }).then(unwrap),
+  /** A plain link (the browser downloads it with the session cookie). */
+  exportUrl: (kind, params = {}) => {
+    const query = new URLSearchParams(clean(params)).toString();
+    return `${api.defaults.baseURL}/admin/export/${kind}${query ? `?${query}` : ''}`;
+  },
 };
+
+/** Lets an open page know something changed in a detail panel, so it can refresh its list. */
+export const ADMIN_CHANGED = 'artbid:admin-changed';
+export const announceChange = (kind) => window.dispatchEvent(new CustomEvent(ADMIN_CHANGED, { detail: { kind } }));

@@ -223,8 +223,9 @@ export async function markPaid({ orderId, paymentId, method = '', amount, by }) 
     return existing;
   }
 
+  // only the current winner's payment settles the lot (an admin may have passed it to the runner-up)
   const auction = await Auction.findOneAndUpdate(
-    { _id: payment.auction, paymentStatus: PAYABLE_FILTER },
+    { _id: payment.auction, paymentStatus: PAYABLE_FILTER, winner: payment.buyer },
     { $set: { paymentStatus: AUCTION_PAYMENT.PAID, paidAt: payment.paidAt } },
     { new: true }
   );

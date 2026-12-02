@@ -33,5 +33,7 @@ export const paths = {
   adminArtworks: '/admin/artworks',
   adminPayments: '/admin/payments',
   adminMessages: '/admin/messages',
+  adminHomepage: '/admin/homepage',
+  adminHealth: '/admin/health',
   adminLog: '/admin/log',
 };

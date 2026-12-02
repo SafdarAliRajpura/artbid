@@ -50,7 +50,7 @@ export function publicAuction(auction, viewer = null) {
   // the winner's payment is private: only the payment endpoints and the winner's own lists show it
   // eslint-disable-next-line no-unused-vars
   // and an admin's cancellation reason goes only to the people involved, by notification
-  const { paymentStatus, paymentDueAt, paidAt, cancelReason, ...json } = raw;
+  const { paymentStatus, paymentDueAt, paidAt, cancelReason, remindersSent, lastReminderAt, autoReminderSent, passedOver, ...json } = raw;
   const auctionId = json.id ?? idOf(auction);
   return {
     ...json,

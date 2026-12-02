@@ -10,7 +10,7 @@ A live auction house for digital art. Artists hang their work and run timed auct
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-293_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-311_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,10 +52,10 @@ A live auction house for digital art. Artists hang their work and run timed auct
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 293 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 311 automated tests.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard with its own 3D: daily sales rise as gold bars in "The Vault", every live auction stands on a lit plinth that pulses with each bid, and a gold seal turns to greet you. Behind it: users, auctions, artworks, payments, refunds and the contact inbox, with every action logged.</td>
+    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard with its own 3D: daily sales rise as gold bars in "The Vault", every live auction stands on a lit plinth that pulses with each bid, and a gold seal turns to greet you. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
 </table>
 
@@ -117,10 +117,22 @@ A live auction house for digital art. Artists hang their work and run timed auct
 </details>
 
 <details>
-<summary><b>Admin dashboard</b>: auctions, users, artworks, payments, messages, day theme</summary>
+<summary><b>Admin dashboard</b>: detail panels, search, time-lapse, homepage curation, health, announcement banner, auctions, users, artworks, payments, messages, day theme</summary>
 <br/>
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/admin-panel.jpg" alt="An auction detail panel slid in over the overdue auctions list: the artwork, final price and bids, a payment-overdue notice with Send a reminder and Offer to Vikram Rao buttons, and the bid timeline" /><p align="center"><sub><b>Detail panel</b>: an overdue lot, with a reminder and the runner-up offer</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/admin-search.jpg" alt="The search palette over the dashboard: typing monsoon lists matching auctions and artworks, with keyboard hints" /><p align="center"><sub><b>Search everything</b>: Ctrl K finds members, lots, artworks and payments</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-timelapse.jpg" alt="The Vault mid time-lapse: gold bars rising day by day with the date and a running sales total in the corner, a Pause button and a progress slider" /><p align="center"><sub><b>Vault time-lapse</b>: the period replayed day by day</sub></p></td>
+    <td><img src="docs/screenshots/admin-homepage.jpg" alt="Homepage curation: a featured lot chooser, an artist-of-the-week chooser and three works pinned to the gallery wall in order" /><p align="center"><sub><b>Homepage</b>: featured lot, artist of the week, pinned works</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/admin-health.jpg" alt="System health: cards for the API, database, live connections, auction scheduler, email and payments with status lights, and the recent Razorpay webhook events" /><p align="center"><sub><b>Health</b>: everything at a glance, refreshed every 15 seconds</sub></p></td>
+    <td><img src="docs/screenshots/admin-banner.jpg" alt="The public homepage with a celebration banner across the top announcing an exhibition, with a link and a close button" /><p align="center"><sub><b>Announcement</b>: a banner across the site, closable by visitors</sub></p></td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/admin-auctions.jpg" alt="Admin auctions page: status tabs with counts, a search box and a table of lots with status, price, bids, leader, end time, payment status and Cancel buttons on live and upcoming auctions" /><p align="center"><sub><b>Auctions</b>: every lot, and a Cancel button for live and upcoming ones</sub></p></td>
     <td width="50%"><img src="docs/screenshots/admin-users.jpg" alt="Admin users page: role and status tabs, a search box and a table of members with role, bids and wins or artworks and sales, join date and a Deactivate button" /><p align="center"><sub><b>Users</b>: activity at a glance; deactivate signs them out everywhere</sub></p></td>
@@ -162,6 +174,7 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 
 - **Overview:** a greeting beside a turning gold **ArtBid seal** (3D), then the key numbers for 7, 30 or 90 days: sales, payments still due, live auctions, bids, new members and sell-through, each compared with the previous period. The numbers count up and the cards tilt toward the cursor.
 - **The Vault:** each day's paid sales as a gold bar rising from a dark floor in 3D. The bars rise one after another, the camera drifts (drag to turn it) and hovering a bar shows that day's sales and bids.
+- **Vault time-lapse:** a play button replays the whole period, day by day: each bar rises in turn while the camera glides along the row, with the date and a running total over the scene. Pause it, or drag the slider to scrub.
 - **Charts and rankings:** bids and new members per day, sales by medium, top artists and top lots, each with a hover tooltip and a hidden table for screen readers.
 - **Live activity:** bids, sign-ups, payments, refunds, messages and auction results arrive as they happen over a private admin channel, sliding in with a gold flash.
 - **Live floor** (`/admin/live`): every live auction on a lit plinth in 3D. A bid sends a ring of light up the plinth and rolls the price; lots warm from cool white to amber as their clocks run down; a closing lot dims and a SOLD tag drops on. Click a lot to open its room.
@@ -170,6 +183,15 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Artworks:** **hide** an artwork that breaks the rules. It disappears from the gallery, search, artist pages and auction lists, can't be auctioned, and its artist sees the reason in their studio.
 - **Payments:** every Razorpay payment with totals, and **refunds in full or in part**. Razorpay returns the money; the buyer and the artist are told.
 - **Messages:** the contact form's inbox with one-click replies by email; mark each one handled.
+- **Detail panels:** click any member, auction or payment and a panel slides in with its whole story: a member's bids, wins, payments, messages and admin history; an auction's bid timeline and payment; a payment's refunds and Razorpay webhook events. Panels link to each other and live in the address, so a link reopens them.
+- **Search everything** (`Ctrl K` or `/`): one box finds members by name or email, lots and artworks by title, payments by `pay_…` or `order_…` ID and contact messages, and jumps to any page. It works from the keyboard.
+- **Verified artists:** grant or remove the gold tick (with a reason); the artist is told, and verified artists are listed first.
+- **Homepage curation** (`/admin/homepage`): pick the featured lot, the artist of the week and up to 8 works pinned to the front of the homepage wall, in order. Anything that stops being valid (an ended lot, a hidden work) drops out and the homepage chooses again by itself.
+- **Site announcement:** a short banner across the public site (info, celebration or warning), with an optional link and optional start and end times. Visitors can close it, and a new announcement shows again to everyone.
+- **Payment reminders:** a winner who hasn't paid gets one automatic reminder (email and notification) a day after winning. Admins can remind one winner or every overdue one at once. Lots past their 48 hours are flagged.
+- **Offer to the runner-up:** an overdue lot can pass to the next-highest bidder at their own bid, with a fresh 48 hours. One atomic update decides it, and a late payment from the first winner can't settle the lot: it is refunded automatically.
+- **CSV export** of payments, users and auctions, with the page's filters, safe to open in Excel (formula injection is neutralised).
+- **System health** (`/admin/health`): API uptime and memory, database response time, live socket connections, the auction scheduler's last run, failed emails (kept for 30 days) and the latest Razorpay webhook events. It refreshes every 15 seconds.
 - **Action log:** who did what, when and why. Every change made from the dashboard is recorded with its reason and can't be edited.
 - **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics the Vault runs at about 144 fps and the Live floor at about 106 fps. Phones, reduced motion and browsers without WebGL get flat charts and cards with the same numbers.
 
@@ -333,7 +355,7 @@ sequenceDiagram
 | Client | React 19, Vite 6, React Router 7, Tailwind CSS 4, three.js, Axios, Socket.IO client |
 | Server | Node 20+, Express 5, Mongoose 8, Socket.IO 4, zod, JWT (httpOnly cookie), Multer, sharp, Nodemailer, Razorpay SDK |
 | Data and services | MongoDB (local or Atlas), Cloudinary (optional image storage), Razorpay (test mode), Brevo SMTP (email) |
-| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 99, client 194) |
+| Tests | Vitest 5, Supertest, mongodb-memory-server, Testing Library (server 111, client 200) |
 
 ## Getting started
 
@@ -353,6 +375,7 @@ npm run dev                             # API :5000 · client :5173
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook confirmations (needs a public URL, so mainly for deployments) |
 | `SMTP_URL`, `MAIL_FROM` | Sending email. Without them, emails are printed to the console as previews. |
 | `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
+| `PAYMENT_REMINDER_HOURS` | When unpaid winners get their automatic reminder (default 24 hours after winning; `0` turns it off) |
 
 **Demo accounts** (password `Password@123`)
 
@@ -383,7 +406,8 @@ server/src    config · models · validators · middleware · controllers · rou
 server/tests  auth · session · bidding · lifecycle · sockets · privacy · rate limits · hardening · image processing
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
-              features: admin (dashboard, charts, 3D Vault, Live floor and seal) · artworks · auctions · artists
+              features: admin (dashboard, panels, search, charts, 3D Vault, Live floor and seal)
+                        site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments
                         about (gallery walk) · saleroom (3D hall)

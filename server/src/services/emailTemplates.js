@@ -104,3 +104,28 @@ export function contactAckEmail({ name, topic, message, url, replyWithinDays = 2
   });
   return { subject, text, html };
 }
+
+export function paymentReminderEmail({ name, title, amount, url, hoursLeft }) {
+  const due = hoursLeft > 0 ? `within the next ${hoursLeft} hour${hoursLeft === 1 ? '' : 's'}` : 'as soon as you can';
+  const subject = `Reminder: pay for "${title}"`;
+  const text = `Hi ${name}, you won "${title}" for ${formatRupees(amount)} but haven't paid yet. Please complete your payment ${due} to keep it: ${url}`;
+  const html = layout({
+    heading: 'Your artwork is waiting.',
+    body: `You won <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong> for <strong style="color:#c9a24d">${formatRupees(amount)}</strong>, but the payment isn't complete yet. Please pay ${due} to make it yours.`,
+    cta: 'Pay now',
+    url,
+  });
+  return { subject, text, html };
+}
+
+export function runnerUpEmail({ name, title, amount, url, payWithinHours = 48 }) {
+  const subject = `"${title}" can be yours`;
+  const text = `Good news ${name}: the winner of "${title}" didn't pay in time, so the lot passes to you at your bid of ${formatRupees(amount)}. Please pay within ${payWithinHours} hours: ${url}`;
+  const html = layout({
+    heading: 'A second chance.',
+    body: `The winner of <strong style="color:#f3eee3">"${escapeHtml(title)}"</strong> didn't complete their payment in time, so the lot passes to you at your bid of <strong style="color:#c9a24d">${formatRupees(amount)}</strong>. Please pay within ${payWithinHours} hours to make it yours.`,
+    cta: 'Pay now',
+    url,
+  });
+  return { subject, text, html };
+}

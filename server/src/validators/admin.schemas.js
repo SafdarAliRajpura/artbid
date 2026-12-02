@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AUCTION_STATUS, LIMITS, PAYMENT_STATUS, ROLES } from '../config/constants.js';
-import { csvOf, limit, page, searchText } from './common.js';
+import { csvOf, limit, objectId, optionalUrl, page, searchText } from './common.js';
 
 const reason = z
   .string()
@@ -21,6 +21,10 @@ export const pageQuery = z.object({ page, limit: limit(50, 20) });
 
 export const auctionsQuery = z.object({
   status: csvOf(Object.values(AUCTION_STATUS)).optional(),
+  overdue: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
   q: searchText.optional(),
   page,
   limit: limit(50, 20),
@@ -53,3 +57,48 @@ export const refundBody = z.object({
 
 export const messagesQuery = z.object({ state: z.enum(['open', 'handled', 'all']).default('open'), page, limit: limit(50, 20) });
 export const messageHandledBody = z.object({ handled: z.boolean() });
+
+export const searchQuery = z.object({ q: z.string().trim().min(2, 'Type at least 2 characters').max(80) });
+export const verifyBody = z.object({ verified: z.boolean(), reason });
+export const runnerUpBody = z.object({ reason });
+
+export const curationBody = z.object({
+  featuredAuctionId: objectId.nullable().default(null),
+  spotlightProfileId: objectId.nullable().default(null),
+  pinnedArtworkIds: z.array(objectId).max(8, 'Pin up to 8 artworks').default([]),
+});
+
+const optionalDate = z
+  .union([z.literal(''), z.null(), z.coerce.date()])
+  .optional()
+  .transform((v) => (v instanceof Date && !Number.isNaN(v.getTime()) ? v : null));
+
+export const announcementBody = z.object({
+  text: z.string().trim().min(3, 'Write at least a few words').max(160, 'Keep it under 160 characters'),
+  link: z
+    .union([
+      z.literal(''),
+      optionalUrl,
+      z
+        .string()
+        .trim()
+        .regex(/^\/[\w\-/?=&#.%]*$/, 'Use a full link or a site path like /exhibitions'),
+    ])
+    .default(''),
+  linkLabel: z.string().trim().max(40).default(''),
+  tone: z.enum(['info', 'celebrate', 'warning']).default('info'),
+  startsAt: optionalDate,
+  endsAt: optionalDate,
+});
+
+export const exportParams = z.object({ kind: z.enum(['payments', 'users', 'auctions']) });
+export const exportQuery = z.object({
+  status: z.string().trim().max(80).optional(),
+  role: z.enum(Object.values(ROLES)).optional(),
+  active: flag.optional(),
+  q: searchText.optional(),
+  overdue: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+});

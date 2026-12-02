@@ -48,6 +48,12 @@ const auctionSchema = new Schema(
     artworkHidden: { type: Boolean, default: false },
     cancelledBy: { type: String, enum: ['', 'artist', 'admin'], default: '' },
     cancelReason: { type: String, trim: true, maxlength: 300, default: '' },
+    // payment reminders to the winner (the automatic one after a day, and any an admin sends)
+    remindersSent: { type: Number, default: 0 },
+    lastReminderAt: { type: Date, default: null },
+    autoReminderSent: { type: Boolean, default: false },
+    // winners who didn't pay in time and lost the lot to the next bidder (by an admin)
+    passedOver: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
   },
   { timestamps: true }
 );
@@ -56,6 +62,7 @@ auctionSchema.plugin(toJSONPlugin);
 
 auctionSchema.index({ status: 1, endTime: 1 });   // closer job (Part 8)
 auctionSchema.index({ status: 1, startTime: 1 }); // starter job (Part 6)
+auctionSchema.index({ paymentStatus: 1, autoReminderSent: 1, endedAt: 1 }); // payment reminders
 
 auctionSchema.pre('validate', function auctionPreValidate() {
   if (this.isNew && this.currentPrice == null) this.currentPrice = this.startingPrice;

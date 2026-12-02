@@ -16,6 +16,7 @@ import { HowItWorks } from '@/features/home/HowItWorks';
 import { Button, Card, EmptyState, Skeleton, Spinner } from '@/components/ui';
 
 import { HOME_QUERIES, SHOWCASE_SIZE } from '@/features/home/queries';
+import { applyCuration, loadSite } from '@/features/site/site';
 const FRESH_SIZE = 8;
 const WALL_SIZE = 12;
 
@@ -118,12 +119,40 @@ export default function HomePage() {
   const artworks = useAsync((signal) => itemsOrNull(artworksApi.list(HOME_QUERIES.artworks, signal)), []);
   const artists = useAsync((signal) => itemsOrNull(artistsApi.list(HOME_QUERIES.artists, signal)), []);
 
+  // the admin's picks (featured lot, artist of the week, pinned works); missing ones are fetched
+  const site = useAsync(() => loadSite(), []);
+  const curation = site.data?.curation;
   const { live = [], upcoming = [], ended = [] } = auctions.data ?? {};
-  const allArtworks = artworks.data ?? [];
-
-  const featured = live[0] ?? upcoming[0] ?? null;
+  const loadedArtworks = artworks.data ?? [];
   const allArtists = artists.data ?? [];
-  const spotlight = pickSpotlight(allArtists);
+  const ready = site.status === 'success' && auctions.status === 'success' && artworks.status === 'success' && artists.status === 'success';
+  const extras = useAsync(
+    async (signal) => {
+      if (!ready || !curation) return {};
+      const loadedLots = [...live, ...upcoming];
+      const loadedIds = new Set(loadedArtworks.map((w) => w.id));
+      const [featuredLot, spotlightArtist, pinned] = await Promise.all([
+        curation.featuredAuctionId && !loadedLots.some((a) => a.id === curation.featuredAuctionId)
+          ? auctionsApi.get(curation.featuredAuctionId, signal).catch(() => null)
+          : null,
+        curation.spotlightSlug && !allArtists.some((a) => a.slug === curation.spotlightSlug)
+          ? artistsApi.get(curation.spotlightSlug, signal).catch(() => null)
+          : null,
+        Promise.all(curation.pinnedArtworkIds.filter((id) => !loadedIds.has(id)).map((id) => artworksApi.get(id, signal).catch(() => null))),
+      ]);
+      return { featured: featuredLot, spotlight: spotlightArtist, pinned: pinned.filter(Boolean) };
+    },
+    [ready]
+  );
+  const { featured, spotlight, artworks: allArtworks } = applyCuration({
+    curation,
+    live,
+    upcoming,
+    artworks: loadedArtworks,
+    artists: allArtists,
+    extras: extras.data ?? {},
+    fallbackSpotlight: pickSpotlight(allArtists),
+  });
   const otherArtists = allArtists.filter((artist) => artist.id !== spotlight?.id).slice(0, 3);
   const showcase = [...live, ...upcoming, ...ended].filter((a) => a.id !== featured?.id).slice(0, SHOWCASE_SIZE);
 

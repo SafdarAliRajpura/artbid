@@ -131,7 +131,7 @@ export async function seedHistory({ now, passwordHash, artistUsers, profiles, bi
 
     const sold = bidCount > 0;
     // most winners have paid; the latest two are still awaiting, one older sale was refunded
-    const awaiting = sold && i >= PAST_WORKS.length - 3 && i % 2 === 1;
+    const awaiting = sold && ((i >= PAST_WORKS.length - 3 && i % 2 === 1) || i === 17); // #17 is past its deadline
     const refunded = sold && i === 7;
     const paidAt = sold && !awaiting ? new Date(endTime.getTime() + (1 + rand() * 20) * HOUR) : null;
 

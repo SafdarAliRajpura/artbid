@@ -18,6 +18,11 @@ import { notify } from './notification.service.js';
 import { refundPayment } from './payment.service.js';
 import { publishActivity, ACTIVITY } from './adminFeed.js';
 import { disconnectUser, viewerCounts } from '../sockets/index.js';
+import { env } from '../config/env.js';
+import { sendEmail } from './email.service.js';
+import { runnerUpEmail } from './emailTemplates.js';
+import { remindWinner } from './paymentReminders.js';
+import { isOverdue } from './adminDetail.service.js';
 
 /**
  * Everything behind /api/admin. Every route is admin-only (see routes/admin.routes.js), and every
@@ -31,7 +36,7 @@ const PROFILE_FIELDS = 'displayName slug avatarUrl';
 
 /* ---------- action log ---------- */
 
-async function logAction(admin, { action, targetType, targetId, summary, reason = '' }) {
+export async function logAction(admin, { action, targetType, targetId, summary, reason = '' }) {
   const entry = await AdminAction.create({ admin: admin._id, action, targetType, targetId, summary, reason });
   publishActivity({ type: ACTIVITY.ADMIN, title: `${admin.name}: ${summary}`, detail: reason, link: '/admin/log' });
   return entry;
@@ -114,7 +119,14 @@ export async function overview({ days = 30, now = new Date() } = {}) {
     sumSales(prevFrom, from),
     Auction.aggregate([
       { $match: { status: ENDED, winner: { $ne: null }, paymentStatus: AUCTION_PAYMENT.AWAITING } },
-      { $group: { _id: null, total: { $sum: '$currentPrice' }, count: { $sum: 1 } } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$currentPrice' },
+          count: { $sum: 1 },
+          overdue: { $sum: { $cond: [{ $lt: ['$paymentDueAt', now] }, 1, 0] } },
+        },
+      },
     ]),
     Auction.countDocuments({ status: LIVE }),
     Auction.countDocuments({ status: SCHEDULED }),
@@ -201,7 +213,7 @@ export async function overview({ days = 30, now = new Date() } = {}) {
     range: { days, from, to: now },
     kpis: {
       sales: { value: sales.total, previous: prevSales.total, lots: sales.count },
-      awaiting: { value: awaiting[0]?.total ?? 0, lots: awaiting[0]?.count ?? 0 },
+      awaiting: { value: awaiting[0]?.total ?? 0, lots: awaiting[0]?.count ?? 0, overdue: awaiting[0]?.overdue ?? 0 },
       live: { value: live, scheduled },
       bids: { value: bids, previous: prevBids, today: bidsToday },
       newUsers: { value: newUsers, previous: prevNewUsers },
@@ -378,9 +390,17 @@ async function artworkIdsMatching(q) {
   return ids.map((a) => a._id);
 }
 
-export async function listAuctions({ status, q, page, limit }) {
+const OVERDUE_FILTER = () => ({
+  status: ENDED,
+  paymentStatus: AUCTION_PAYMENT.AWAITING,
+  winner: { $ne: null },
+  paymentDueAt: { $lt: new Date() },
+});
+
+export async function listAuctions({ status, q, overdue, page, limit }) {
   const filter = {};
   if (status) filter.status = { $in: status };
+  if (overdue) Object.assign(filter, OVERDUE_FILTER());
   if (q) filter.artwork = { $in: await artworkIdsMatching(q) };
 
   const [items, total, counts] = await Promise.all([
@@ -395,6 +415,7 @@ export async function listAuctions({ status, q, page, limit }) {
     Auction.countDocuments(filter),
     Auction.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
   ]);
+  const overdueCount = await Auction.countDocuments(OVERDUE_FILTER());
 
   return {
     items: items.map((a) => ({
@@ -415,8 +436,14 @@ export async function listAuctions({ status, q, page, limit }) {
       paymentStatus: a.paymentStatus,
       cancelledBy: a.cancelledBy,
       cancelReason: a.cancelReason,
+      paymentDueAt: a.paymentDueAt,
+      overdue: Boolean(isOverdue(a)),
+      remindersSent: a.remindersSent ?? 0,
     })),
-    meta: { ...paginate({ page, limit, total }), counts: Object.fromEntries(counts.map((c) => [c._id, c.count])) },
+    meta: {
+      ...paginate({ page, limit, total }),
+      counts: { ...Object.fromEntries(counts.map((c) => [c._id, c.count])), overdue: overdueCount },
+    },
   };
 }
 
@@ -501,10 +528,13 @@ export async function listUsers({ q, role, active, page, limit }) {
   ]);
 
   const ids = users.map((u) => u._id);
-  const [bidRows, winRows, artworkRows, saleRows] = await Promise.all([
+  const [bidRows, winRows, artworkRows, profileRows, saleRows] = await Promise.all([
     Bid.aggregate([{ $match: { bidder: { $in: ids } } }, { $group: { _id: '$bidder', count: { $sum: 1 } } }]),
     Auction.aggregate([{ $match: { winner: { $in: ids } } }, { $group: { _id: '$winner', count: { $sum: 1 } } }]),
     Artwork.aggregate([{ $match: { artist: { $in: ids } } }, { $group: { _id: '$artist', count: { $sum: 1 } } }]),
+    ArtistProfile.find({ user: { $in: ids } })
+      .select('user isVerified slug')
+      .lean(),
     Auction.aggregate([
       { $match: { artist: { $in: ids }, paymentStatus: AUCTION_PAYMENT.PAID } },
       { $group: { _id: '$artist', count: { $sum: 1 }, total: { $sum: '$currentPrice' } } },
@@ -512,6 +542,7 @@ export async function listUsers({ q, role, active, page, limit }) {
   ]);
   const lookup = (rows) => new Map(rows.map((r) => [String(r._id), r]));
   const [bidMap, winMap, artMap, saleMap] = [bidRows, winRows, artworkRows, saleRows].map(lookup);
+  const profileMap = new Map(profileRows.map((p) => [String(p.user), p]));
 
   return {
     items: users.map((u) => {
@@ -525,6 +556,13 @@ export async function listUsers({ q, role, active, page, limit }) {
         isActive: u.isActive,
         createdAt: u.createdAt,
         lastLoginAt: u.lastLoginAt,
+        profile: profileMap.has(id)
+          ? {
+              id: String(profileMap.get(id)._id),
+              isVerified: Boolean(profileMap.get(id).isVerified),
+              slug: profileMap.get(id).slug,
+            }
+          : null,
         stats:
           u.role === ROLES.ARTIST
             ? { artworks: artMap.get(id)?.count ?? 0, sales: saleMap.get(id)?.count ?? 0, raised: saleMap.get(id)?.total ?? 0 }
@@ -799,4 +837,163 @@ export async function setMessageHandled(admin, messageId, { handled }) {
     summary: `${handled ? 'marked handled' : 'reopened'} the message from ${message.name}`,
   });
   return { id: message.id, handledAt: message.handledAt, handledBy: handled ? admin.name : null };
+}
+
+/* ---------- artists ---------- */
+
+export async function setArtistVerified(admin, profileId, { verified, reason }) {
+  const profile = await ArtistProfile.findById(profileId);
+  if (!profile) throw ApiError.notFound('Artist not found');
+  if (Boolean(profile.isVerified) === verified)
+    throw ApiError.conflict(verified ? 'This artist is already verified' : 'This artist is not verified');
+  profile.isVerified = verified;
+  await profile.save();
+
+  await notify({
+    user: profile.user,
+    type: NOTIFICATION_TYPES.SYSTEM,
+    title: verified ? 'You are now a verified artist' : 'Your verified tick was removed',
+    message: verified ? 'A gold tick now shows next to your name across ArtBid.' : `Reason: ${reason}`,
+    link: `/artists/${profile.slug}`,
+  }).catch(() => {});
+
+  await logAction(admin, {
+    action: verified ? ADMIN_ACTIONS.ARTIST_VERIFIED : ADMIN_ACTIONS.ARTIST_UNVERIFIED,
+    targetType: 'artist',
+    targetId: profile._id,
+    summary: `${verified ? 'verified' : 'removed the verified tick from'} ${profile.displayName}`,
+    reason,
+  });
+  return { id: profile.id, isVerified: profile.isVerified };
+}
+
+/* ---------- unpaid lots ---------- */
+
+const unpaid = { status: ENDED, paymentStatus: AUCTION_PAYMENT.AWAITING, winner: { $ne: null } };
+
+export async function remindAuction(admin, auctionId) {
+  const auction = await Auction.findOne({ _id: auctionId, ...unpaid }).populate('artwork', 'title');
+  if (!auction) throw ApiError.conflict('Only won lots that are still unpaid can get a reminder');
+  const updated = await remindWinner(auction);
+  if (!updated) throw ApiError.conflict("The winner's account no longer exists");
+  await logAction(admin, {
+    action: ADMIN_ACTIONS.PAYMENT_REMINDED,
+    targetType: 'auction',
+    targetId: auction._id,
+    summary: `reminded the winner to pay for "${auction.artwork?.title ?? 'an artwork'}"`,
+  });
+  return { id: String(auction._id), remindersSent: updated.remindersSent, lastReminderAt: updated.lastReminderAt };
+}
+
+/** Reminds every winner whose payment deadline has passed. */
+export async function remindOverdue(admin) {
+  const overdue = await Auction.find({ ...unpaid, paymentDueAt: { $lt: new Date() } })
+    .limit(50)
+    .populate('artwork', 'title');
+  let sent = 0;
+  for (const auction of overdue) if (await remindWinner(auction)) sent += 1;
+  if (sent) {
+    await logAction(admin, {
+      action: ADMIN_ACTIONS.PAYMENT_REMINDED,
+      targetType: 'site',
+      targetId: null,
+      summary: `reminded ${sent} overdue winner${sent === 1 ? '' : 's'} to pay`,
+    });
+  }
+  return { sent };
+}
+
+/**
+ * The winner didn't pay in time: the lot passes to the next-highest bidder (someone else, not
+ * passed over before, still active) at their own bid, with a fresh payment window. One atomic
+ * update decides it, and markPaid only accepts the current winner's payment, so a late payment
+ * from the first winner is refunded automatically.
+ */
+export async function passToRunnerUp(admin, auctionId, reason) {
+  const now = new Date();
+  const auction = await Auction.findById(auctionId).populate('artwork', 'title');
+  if (!auction) throw ApiError.notFound('Auction not found');
+  if (!(auction.status === ENDED && auction.paymentStatus === AUCTION_PAYMENT.AWAITING && auction.winner)) {
+    throw ApiError.conflict('Only won lots that are still unpaid can pass to the runner-up');
+  }
+  if (!(auction.paymentDueAt && auction.paymentDueAt < now))
+    throw ApiError.conflict("The winner's payment window hasn't closed yet");
+
+  const skip = new Set([String(auction.winner), ...auction.passedOver.map(String)]);
+  const bids = await Bid.find({ auction: auction._id }).sort({ amount: -1 }).populate('bidder', 'name email isActive').lean();
+  const next = bids.find((b) => b.bidder?.isActive && !skip.has(String(b.bidder._id)));
+  if (!next) throw ApiError.conflict('There is no other bidder to offer this lot to');
+
+  const previousWinner = auction.winner;
+  const updated = await Auction.findOneAndUpdate(
+    { _id: auction._id, paymentStatus: AUCTION_PAYMENT.AWAITING, winner: previousWinner },
+    {
+      $set: {
+        winner: next.bidder._id,
+        winningBid: next._id,
+        currentPrice: next.amount,
+        paymentDueAt: new Date(now.getTime() + env.paymentWindowHours * 3_600_000),
+        autoReminderSent: false,
+        remindersSent: 0,
+        lastReminderAt: null,
+      },
+      $push: { passedOver: previousWinner },
+    },
+    { new: true }
+  );
+  if (!updated) throw ApiError.conflict('This lot changed a moment ago. Please refresh and try again.');
+
+  // the first winner's open checkout can no longer be used (a payment through it is refunded)
+  await Payment.updateMany({ auction: auction._id, openOrderFor: auction._id }, { $set: { openOrderFor: null } });
+
+  const title = auction.artwork?.title ?? 'an artwork';
+  const payLink = `/me/payments/${auction._id}`;
+  const previous = await User.findById(previousWinner).select('name');
+  await Promise.allSettled([
+    notify({
+      user: next.bidder._id,
+      type: NOTIFICATION_TYPES.AUCTION_WON,
+      title: `"${title}" can be yours`,
+      message: `The winner didn't pay in time, so the lot passes to you at your bid of ${formatRupees(next.amount)}. Please pay within ${env.paymentWindowHours} hours.`,
+      link: payLink,
+    }),
+    sendEmail({
+      to: next.bidder.email,
+      ...runnerUpEmail({
+        name: next.bidder.name,
+        title,
+        amount: next.amount,
+        url: `${env.appUrl}${payLink}`,
+        payWithinHours: env.paymentWindowHours,
+      }),
+    }),
+    notify({
+      user: previousWinner,
+      type: NOTIFICATION_TYPES.SYSTEM,
+      title: 'Your win has passed to another collector',
+      message: `The payment window for "${title}" closed, so the lot was offered to the next bidder.`,
+      link: `/auctions/${auction._id}`,
+    }),
+    notify({
+      user: auction.artist,
+      type: NOTIFICATION_TYPES.SYSTEM,
+      title: 'Your lot has a new buyer',
+      message: `The first winner of "${title}" didn't pay, so it passed to ${next.bidder.name} at ${formatRupees(next.amount)}.`,
+      link: `/auctions/${auction._id}`,
+    }),
+  ]);
+
+  await logAction(admin, {
+    action: ADMIN_ACTIONS.LOT_PASSED_TO_RUNNER_UP,
+    targetType: 'auction',
+    targetId: auction._id,
+    summary: `passed "${title}" from ${previous?.name ?? 'the winner'} to ${next.bidder.name} at ${formatRupees(next.amount)}`,
+    reason,
+  });
+  return {
+    id: String(updated._id),
+    winner: next.bidder.name,
+    currentPrice: updated.currentPrice,
+    paymentDueAt: updated.paymentDueAt,
+  };
 }

@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { EmailFailure } from '../models/index.js';
 
 let transporterPromise = null;
 
@@ -19,7 +20,14 @@ export async function sendEmail({ to, subject, text, html, replyTo }) {
     return { skipped: true };
   }
 
-  const info = await transporter.sendMail({ from: env.mailFrom, to, subject, text, html, ...(replyTo && { replyTo }) });
+  let info;
+  try {
+    info = await transporter.sendMail({ from: env.mailFrom, to, subject, text, html, ...(replyTo && { replyTo }) });
+  } catch (err) {
+    // kept for the admin Health page, then passed on to the caller as before
+    EmailFailure.create({ to, subject, error: String(err?.message ?? err).slice(0, 300) }).catch(() => {});
+    throw err;
+  }
   console.log(`📧 Email sent to ${to} (${info.messageId})`);
   // with an Ethereal test inbox (dev), print a link to see the email as it was received
   if (!env.isProd) {
