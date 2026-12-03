@@ -98,8 +98,16 @@ export const FEED_FILTERS = [
   { key: 'messages', label: 'Messages', types: ['message'] },
 ];
 
-export function filterActivity(items, key) {
-  const types = FEED_FILTERS.find((f) => f.key === key)?.types;
+/** The live floor's filters: its feed is only bids and auctions opening and closing. */
+export const FLOOR_FILTERS = [
+  { key: 'all', label: 'All', types: null },
+  { key: 'bids', label: 'Bids', types: ['bid'] },
+  { key: 'results', label: 'Results', types: ['auction_ended', 'auction_cancelled'] },
+  { key: 'openings', label: 'Openings', types: ['auction_started'] },
+];
+
+export function filterActivity(items, key, filters = FEED_FILTERS) {
+  const types = filters.find((f) => f.key === key)?.types;
   return types ? items.filter((item) => types.includes(item.type)) : items;
 }
 

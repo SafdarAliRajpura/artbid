@@ -49,13 +49,22 @@ export function LiveIndicator() {
  * one quiet line. Chips filter by kind and count today's events. New events drop onto the
  * thread with a ripple.
  */
-export function ActivityTimeline({ items, fresh, status }) {
+export function ActivityTimeline({
+  items,
+  fresh,
+  status,
+  filters = FEED_FILTERS,
+  emptyText = 'Nothing has happened yet.',
+}) {
   const [filter, setFilter] = useState('all');
   const today = useMemo(() => {
     const day = new Date().toDateString();
     return items.filter((item) => new Date(item.at).toDateString() === day);
   }, [items]);
-  const groups = useMemo(() => groupActivity(filterActivity(items, filter).slice(0, 30)), [items, filter]);
+  const groups = useMemo(
+    () => groupActivity(filterActivity(items, filter, filters).slice(0, 30)),
+    [items, filter, filters]
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -64,8 +73,8 @@ export function ActivityTimeline({ items, fresh, status }) {
         aria-label="Show"
         className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {FEED_FILTERS.map((f) => {
-          const count = f.types ? filterActivity(today, f.key).length : null;
+        {filters.map((f) => {
+          const count = f.types ? filterActivity(today, f.key, filters).length : null;
           const on = filter === f.key;
           return (
             <button
@@ -101,7 +110,7 @@ export function ActivityTimeline({ items, fresh, status }) {
           </div>
         ) : !groups.length ? (
           <p className="py-10 text-center text-sm text-fg-subtle">
-            {filter === 'all' ? 'Nothing has happened yet.' : 'Nothing of this kind yet.'}
+            {filter === 'all' ? emptyText : 'Nothing of this kind yet.'}
           </p>
         ) : (
           <div className="relative">

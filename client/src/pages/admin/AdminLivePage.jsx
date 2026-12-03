@@ -7,8 +7,9 @@ import { Alert, Button, Skeleton } from '@/components/ui';
 import { syncServerClock } from '@/lib/clock';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
-import { applyAuctionUpdate } from '@/features/admin/adminMath';
-import { ActivityFeed, CountUp, Panel, Thumb } from '@/features/admin/components';
+import { FLOOR_FILTERS, applyAuctionUpdate } from '@/features/admin/adminMath';
+import { CountUp, Panel, Thumb } from '@/features/admin/components';
+import { ActivityTimeline, LiveIndicator } from '@/features/admin/ActivityTimeline';
 import { LiveFloor } from '@/features/admin/LiveFloor';
 import { useActivityFeed } from '@/features/admin/useActivityFeed';
 import { useAsync } from '@/hooks/useAsync';
@@ -196,14 +197,19 @@ export default function AdminLivePage() {
           )}
         </Panel>
 
-        <Panel eyebrow="Bids and results" title="On the floor" className="flex max-h-[480px] flex-col xl:max-h-[560px]">
-          <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
-            <ActivityFeed
-              items={bidsOnly.slice(0, 30)}
-              freshKeys={feed.fresh}
-              emptyText="Bids will appear here the moment they're placed."
-            />
-          </div>
+        <Panel
+          eyebrow="Bids and results"
+          title="On the floor"
+          action={<LiveIndicator />}
+          className="flex max-h-[480px] flex-col xl:max-h-[560px]"
+        >
+          <ActivityTimeline
+            items={bidsOnly}
+            fresh={feed.fresh}
+            status={feed.status}
+            filters={FLOOR_FILTERS}
+            emptyText="Bids will appear here the moment they're placed."
+          />
         </Panel>
       </div>
     </div>

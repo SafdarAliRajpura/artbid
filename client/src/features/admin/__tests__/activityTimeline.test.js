@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { feedLine, filterActivity, groupActivity } from '../adminMath';
+import { FLOOR_FILTERS, feedLine, filterActivity, groupActivity } from '../adminMath';
 
 const now = new Date(2026, 11, 3, 15, 0); // 3 Dec, 3 pm local
 const ago = (minutes) => new Date(now.getTime() - minutes * 60_000).toISOString();
@@ -35,5 +35,11 @@ describe('activity timeline', () => {
     expect(filterActivity(items, 'all')).toHaveLength(6);
     expect(filterActivity(items, 'sales').map((i) => i.type)).toEqual(['payment', 'auction_ended']);
     expect(filterActivity(items, 'members').map((i) => i.type)).toEqual(['signup']);
+    const floor = ['bid', 'auction_started', 'auction_ended', 'auction_cancelled'].map((type) => ({ type }));
+    expect(filterActivity(floor, 'results', FLOOR_FILTERS).map((i) => i.type)).toEqual([
+      'auction_ended',
+      'auction_cancelled',
+    ]);
+    expect(filterActivity(floor, 'openings', FLOOR_FILTERS)).toHaveLength(1);
   });
 });

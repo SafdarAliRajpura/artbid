@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
-import { formatPrice, formatRelative } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { responsiveImage } from '@/lib/images';
 import { Icon } from './icons';
@@ -196,67 +195,6 @@ export function SearchBox({ value, onChange, placeholder, label }) {
         className="h-10 w-full rounded-full border border-line bg-surface-sunken pl-9 pr-4 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
       />
     </label>
-  );
-}
-
-const ACTIVITY_LOOK = {
-  bid: { icon: 'bid', tone: 'text-accent bg-accent-soft' },
-  signup: { icon: 'signup', tone: 'text-info bg-info/10' },
-  payment: { icon: 'coin', tone: 'text-success bg-success/10' },
-  refund: { icon: 'undo', tone: 'text-warning bg-warning/10' },
-  message: { icon: 'messages', tone: 'text-info bg-info/10' },
-  auction_started: { icon: 'live', tone: 'text-live bg-live/10' },
-  auction_ended: { icon: 'hammer', tone: 'text-accent bg-accent-soft' },
-  auction_cancelled: { icon: 'ban', tone: 'text-danger bg-danger/10' },
-  admin: { icon: 'shield', tone: 'text-fg-muted bg-hover' },
-};
-
-/** The live feed: newest on top; new items slide in with a gold flash. */
-export function ActivityFeed({ items, freshKeys, emptyText = 'Nothing has happened yet.', className }) {
-  if (!items.length) return <p className="py-8 text-center text-sm text-fg-subtle">{emptyText}</p>;
-  return (
-    <ol className={cn('space-y-1', className)} aria-live="polite" aria-relevant="additions">
-      {items.map((item) => {
-        const key = `${item.type}|${item.title}|${item.at}`;
-        const look = ACTIVITY_LOOK[item.type] ?? ACTIVITY_LOOK.admin;
-        const fresh = freshKeys?.has(key);
-        const body = (
-          <>
-            <span className={cn('mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full', look.tone)}>
-              <Icon name={look.icon} className="size-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-fg" title={item.title}>
-                {item.title}
-              </span>
-              <span className="block truncate text-xs text-fg-muted">
-                {item.detail}
-                {item.detail && ' · '}
-                <time dateTime={item.at} className="text-fg-subtle">
-                  {formatRelative(item.at)}
-                </time>
-              </span>
-            </span>
-          </>
-        );
-        const rowClass = cn(
-          'flex items-start gap-3 rounded-lg px-2 py-2 transition-colors',
-          item.link && 'hover:bg-hover',
-          fresh && 'motion-safe:animate-[feed-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both] bg-accent-soft'
-        );
-        return (
-          <li key={key}>
-            {item.link ? (
-              <Link to={item.link} className={rowClass}>
-                {body}
-              </Link>
-            ) : (
-              <div className={rowClass}>{body}</div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
