@@ -89,6 +89,54 @@ export function mergeActivity(list, item, max = 40) {
   return [item, ...list].slice(0, max);
 }
 
+/** The feed's filters: which activity types each chip shows. */
+export const FEED_FILTERS = [
+  { key: 'all', label: 'All', types: null },
+  { key: 'bids', label: 'Bids', types: ['bid'] },
+  { key: 'members', label: 'Members', types: ['signup'] },
+  { key: 'sales', label: 'Sales', types: ['payment', 'refund', 'auction_ended'] },
+  { key: 'messages', label: 'Messages', types: ['message'] },
+];
+
+export function filterActivity(items, key) {
+  const types = FEED_FILTERS.find((f) => f.key === key)?.types;
+  return types ? items.filter((item) => types.includes(item.type)) : items;
+}
+
+/**
+ * How a feed item reads on the timeline: money items lead with their amount, and the rest of
+ * the title loses it ("Neha bid ₹43,000" → ₹43,000 + "Neha bid on "Water Lilies"").
+ */
+export function feedLine(item) {
+  const text = [item.title, item.detail].filter(Boolean).join(' ');
+  if (item.amount == null) return { amount: null, text };
+  const title = item.title.replace(/\s*(for\s+)?₹[\d,]+(\.\d+)?/, '').trim();
+  return { amount: item.amount, text: [title, item.detail].filter(Boolean).join(' ') };
+}
+
+/** Splits the feed (newest first) under "Just now", "Earlier today", "Yesterday" and "Earlier". */
+export function groupActivity(items, now = new Date()) {
+  const day = (d) => new Date(d).toDateString();
+  const today = day(now);
+  const yesterday = day(new Date(new Date(now).getTime() - 86_400_000));
+  const groups = [];
+  for (const item of items) {
+    const at = new Date(item.at);
+    const label =
+      new Date(now) - at < 15 * 60_000
+        ? 'Just now'
+        : day(at) === today
+          ? 'Earlier today'
+          : day(at) === yesterday
+            ? 'Yesterday'
+            : 'Earlier';
+    const last = groups.at(-1);
+    if (last?.label === label) last.items.push(item);
+    else groups.push({ label, items: [item] });
+  }
+  return groups;
+}
+
 /** Applies a live `admin:auction` update to the floor's lots; ended/cancelled lots leave after a moment (caller's job). */
 export function applyAuctionUpdate(lots, update) {
   return lots.map((lot) =>

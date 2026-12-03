@@ -12,7 +12,8 @@ import { adminApi } from '@/features/admin/api';
 import { compactRupees, istDayHour } from '@/features/admin/adminMath';
 import { BidLights, Podium } from '@/features/admin/Overview3D';
 import { HousePlaques } from '@/features/admin/HousePlaques';
-import { ActivityFeed, DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
+import { ActivityTimeline, LiveIndicator } from '@/features/admin/ActivityTimeline';
+import { DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
 import { AreaChart, DayBars, RankBars } from '@/features/admin/charts';
 import { Vault } from '@/features/admin/Vault';
 import { WelcomeSeal } from '@/features/admin/WelcomeSeal';
@@ -205,18 +206,13 @@ export default function AdminOverviewPage() {
             >
               <Vault series={data.series} />
             </Panel>
-            <Panel eyebrow="As it happens" title="Live activity" className="flex max-h-[420px] flex-col xl:max-h-[470px]">
-              <div className="-mx-2 min-h-0 flex-1 overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]">
-                {feed.status === 'loading' ? (
-                  <div className="space-y-2 px-2">
-                    {Array.from({ length: 6 }, (_, i) => (
-                      <Skeleton key={i} className="h-12" />
-                    ))}
-                  </div>
-                ) : (
-                  <ActivityFeed items={feed.items.slice(0, 25)} freshKeys={feed.fresh} />
-                )}
-              </div>
+            <Panel
+              eyebrow="As it happens"
+              title="Live activity"
+              action={<LiveIndicator />}
+              className="flex max-h-[460px] flex-col xl:max-h-[470px]"
+            >
+              <ActivityTimeline items={feed.items} fresh={feed.fresh} status={feed.status} />
             </Panel>
           </div>
 
