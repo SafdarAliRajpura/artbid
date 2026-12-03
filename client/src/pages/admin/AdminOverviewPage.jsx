@@ -11,6 +11,7 @@ import { greeting } from '@/features/studio/insights';
 import { adminApi } from '@/features/admin/api';
 import { compactRupees, istDayHour } from '@/features/admin/adminMath';
 import { BidLights, Podium } from '@/features/admin/Overview3D';
+import { HousePlaques } from '@/features/admin/HousePlaques';
 import { ActivityFeed, DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
 import { AreaChart, DayBars, RankBars } from '@/features/admin/charts';
 import { Vault } from '@/features/admin/Vault';
@@ -292,24 +293,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* the house */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" data-reveal-stagger>
-            {[
-              { label: 'Collectors', value: data.totals.collectors, to: `${paths.adminUsers}?role=bidder` },
-              { label: 'Artists', value: data.totals.artists, to: `${paths.adminUsers}?role=artist` },
-              { label: 'Artworks', value: data.totals.artworks, to: paths.adminArtworks },
-              { label: 'Hidden artworks', value: data.totals.hiddenArtworks, to: `${paths.adminArtworks}?hidden=true` },
-              { label: 'Open messages', value: data.totals.openMessages, to: paths.adminMessages },
-            ].map((t) => (
-              <Link
-                key={t.label}
-                to={t.to}
-                className="rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong"
-              >
-                <p className="text-xs text-fg-subtle">{t.label}</p>
-                <p className="mt-1 font-display text-2xl tabular-nums text-fg">{t.value.toLocaleString('en-IN')}</p>
-              </Link>
-            ))}
-          </div>
+          <HousePlaques totals={data.totals} live={k.live.value} days={days} />
         </>
       ) : null}
     </div>

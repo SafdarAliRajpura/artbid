@@ -188,7 +188,15 @@ export async function overview({ days = 30, now = new Date() } = {}) {
       .populate('artwork', 'title images')
       .populate('profile', PROFILE_FIELDS)
       .lean(),
-    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    User.aggregate([
+      {
+        $group: {
+          _id: '$role',
+          count: { $sum: 1 },
+          joined: { $sum: { $cond: [{ $and: [{ $gte: ['$createdAt', from] }, { $lt: ['$createdAt', now] }] }, 1, 0] } },
+        },
+      },
+    ]),
     Artwork.aggregate([{ $group: { _id: '$hidden', count: { $sum: 1 } } }]),
     ContactMessage.countDocuments({ handledAt: null }),
   ]);
@@ -205,6 +213,7 @@ export async function overview({ days = 30, now = new Date() } = {}) {
   }));
 
   const roles = Object.fromEntries(roleCounts.map((r) => [r._id, r.count]));
+  const joined = Object.fromEntries(roleCounts.map((r) => [r._id, r.joined]));
   const hiddenCount = artworkCounts.find((r) => r._id === true)?.count ?? 0;
   const ended = endedRows[0]?.ended ?? 0;
   const sold = endedRows[0]?.sold ?? 0;
@@ -241,6 +250,8 @@ export async function overview({ days = 30, now = new Date() } = {}) {
       collectors: roles[ROLES.BIDDER] ?? 0,
       artists: roles[ROLES.ARTIST] ?? 0,
       admins: roles[ROLES.ADMIN] ?? 0,
+      newCollectors: joined[ROLES.BIDDER] ?? 0, // joined in this period
+      newArtists: joined[ROLES.ARTIST] ?? 0,
       artworks: artworkCounts.reduce((sum, r) => sum + r.count, 0),
       hiddenArtworks: hiddenCount,
       openMessages,

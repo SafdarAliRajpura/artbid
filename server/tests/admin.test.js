@@ -130,7 +130,7 @@ describe('overview', () => {
     expect(kpis.newUsers.value).toBe(2); // the artist and the buyer: admins don't count
     expect(series).toHaveLength(30);
     expect(series.at(-1).sales).toBe(7000);
-    expect(totals).toMatchObject({ artists: 1, collectors: 1, admins: 1 });
+    expect(totals).toMatchObject({ artists: 1, collectors: 1, admins: 1, newArtists: 1, newCollectors: 1 });
     expect(topArtists[0]).toMatchObject({ total: 7000, count: 1 });
 
     await agent.get('/api/admin/overview?days=12').expect(400);
