@@ -100,7 +100,7 @@ export class AdminScene {
     // sharp enough, without paying for 3× screens: the main cost of a full-width canvas
     const cap = w < 640 ? Math.min(maxPixelRatio, 1.25) : maxPixelRatio;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false); // the canvas fills its box by CSS, so it can shrink with it
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = this.palette.exposure;
@@ -203,7 +203,7 @@ export class AdminScene {
   #resize() {
     const { clientWidth: w, clientHeight: h } = this.container;
     if (!w || !h) return;
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.resized?.(w, h);
