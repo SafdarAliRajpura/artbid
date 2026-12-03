@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forceLayout, helixPoint, hourRange, istDayHour, roseCell, roseLayout } from '../adminMath';
+import { forceLayout, helixPoint, hourRange, istDayHour, lightGrid, lightRadius, nearestLight } from '../adminMath';
 
 describe('3D view layouts', () => {
   it('finds the weekday and hour in Indian time', () => {
@@ -10,22 +10,21 @@ describe('3D view layouts', () => {
     expect(hourRange(23)).toBe('11 pm–12 am');
   });
 
-  it('lays the rose window out like a clock: midnight at the top, Monday at the centre', () => {
-    const rose = roseLayout({ inner: 1, outer: 8, gap: 0.2 });
-    expect(rose.ring).toBe(1);
-    expect(rose.angleOf(12)).toBeCloseTo(Math.PI, 9); // noon at the bottom
-    expect(rose.radiiOf(6)).toEqual([7, 8]);
-    const at = (day, hour) => {
-      const r = 1.5 + day;
-      const a = rose.angleOf(hour + 0.5);
-      return roseCell(rose, Math.sin(a) * r, Math.cos(a) * r);
-    };
-    expect(at(0, 0)).toEqual({ day: 0, hour: 0 });
-    expect(at(6, 23)).toEqual({ day: 6, hour: 23 });
-    expect(at(3, 17)).toEqual({ day: 3, hour: 17 });
-    expect(roseCell(rose, 0, 4)).toBeNull(); // the mullion at midnight
-    expect(roseCell(rose, 0.5, 0)).toBeNull(); // the centre
-    expect(roseCell(rose, 0, -9)).toBeNull(); // past the frame
+  it('lays the bid lights out as a week grid and finds the light under a point', () => {
+    const grid = lightGrid({ dx: 1, dz: 2 });
+    expect(grid.at(0, 0)).toEqual({ x: -11.5, z: -6 }); // Monday, midnight: back left
+    expect(grid.at(6, 23)).toEqual({ x: 11.5, z: 6 }); // Sunday, 11 pm: front right
+    expect(nearestLight(grid, -11.2, -5.4)).toEqual({ day: 0, hour: 0 });
+    expect(nearestLight(grid, 5.6, 0.9)).toEqual({ day: 3, hour: 17 });
+    expect(nearestLight(grid, -13, 0)).toBeNull();
+    expect(nearestLight(grid, 0, 8)).toBeNull();
+  });
+
+  it('sizes a light by its bids: area grows with the count, empty hours are a dot', () => {
+    expect(lightRadius(0, 8)).toBe(0.035);
+    expect(lightRadius(8, 8)).toBeCloseTo(0.23, 9);
+    expect(lightRadius(2, 8)).toBeCloseTo(0.045 + 0.185 * 0.5, 9);
+    expect(lightRadius(3, 0)).toBe(0.035);
   });
 
   it('winds the timeline helix one turn a week, with now at zero', () => {

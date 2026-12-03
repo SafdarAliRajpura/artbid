@@ -6,9 +6,9 @@ import { cn } from '@/lib/cn';
 import { DAY_NAMES, DAY_SHORT, compactRupees, hourRange } from './adminMath';
 import { useAdminScene, useNarrow, useWants3D } from './hooks';
 
-const loadRoseWindow = () =>
-  Promise.all([import('./three/RoseWindowScene'), import('./three/base')]).then(([m, b]) => ({
-    Scene: m.RoseWindowScene,
+const loadBidLights = () =>
+  Promise.all([import('./three/BidLightsScene'), import('./three/base')]).then(([m, b]) => ({
+    Scene: m.BidLightsScene,
     webglAvailable: b.webglAvailable,
   }));
 const loadPodium = () =>
@@ -17,7 +17,7 @@ const loadPodium = () =>
     webglAvailable: b.webglAvailable,
   }));
 
-/* ---------- when people bid: the rose window ---------- */
+/* ---------- when people bid: a week of lights ---------- */
 
 /** The flat version: a 7×24 grid, darker to brighter gold. */
 function Heatmap({ heatmap }) {
@@ -62,17 +62,17 @@ function Heatmap({ heatmap }) {
 }
 
 /**
- * "When people bid" as a 3D stained-glass rose window: hours round the clock, days in rings.
- * `ref.bump(day, hour)` makes that pane flare when a bid arrives.
+ * "When people bid" in 3D: a week of lights, days down the side and hours along the front, bigger
+ * and brighter for more bids. `ref.bump(day, hour)` sparks that light when a bid arrives.
  */
-export const BidRoseWindow = forwardRef(function BidRoseWindow({ heatmap }, ref) {
+export const BidLights = forwardRef(function BidLights({ heatmap }, ref) {
   const wants3D = useWants3D();
   const narrow = useNarrow(640);
   const container = useRef(null);
   const [hover, setHover] = useState(null);
   const { sceneRef, status } = useAdminScene(
     container,
-    loadRoseWindow,
+    loadBidLights,
     { heatmap, onHover: setHover, reducedMotion: !wants3D },
     { enabled: wants3D && !narrow }
   );
@@ -107,21 +107,18 @@ export const BidRoseWindow = forwardRef(function BidRoseWindow({ heatmap }, ref)
         <div className="relative">
           <div
             ref={container}
-            className="h-[400px] overflow-hidden rounded-lg sm:h-[460px]"
+            className="h-[300px] overflow-hidden rounded-lg sm:h-[340px]"
             role="img"
-            aria-label={`Stained-glass rose window of bids by weekday and hour: hours run round like a clock with midnight at the top, days run in rings from Monday at the centre to Sunday at the edge, and busier hours glow brighter; ${heatmap.total} bids. Drag to look round.`}
+            aria-label={`Bids by weekday and hour, one light per hour: days down the side, hours along the front, bigger and brighter for more bids; ${heatmap.total} bids. Drag to turn it.`}
           />
           {status === 'loading' && <div className="absolute inset-0 animate-pulse rounded-lg bg-hover" />}
           {hover && !hover.behind && (
             <div
               role="status"
-              className={cn(
-                'pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur',
-                !hover.below && '-translate-y-full'
-              )}
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur"
               style={{
                 left: Math.min(Math.max(hover.x, 90), (container.current?.clientWidth ?? hover.x + 90) - 90),
-                top: hover.below ? hover.y + 8 : hover.y - 8,
+                top: hover.y - 8,
               }}
             >
               <p className="text-fg-subtle">
@@ -133,8 +130,7 @@ export const BidRoseWindow = forwardRef(function BidRoseWindow({ heatmap }, ref)
             </div>
           )}
           <p className="mt-2 text-xs text-fg-subtle">
-            Hours run round like a clock, midnight at the top; rings run Monday (centre) to Sunday (edge). Move the
-            light across the glass to read an hour, drag to look round.
+            One light per hour of the week: bigger and brighter means more bids. Hover a light for its numbers.
           </p>
         </div>
       )}

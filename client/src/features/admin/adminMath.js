@@ -140,37 +140,27 @@ export function hourRange(hour) {
 }
 
 /**
- * The rose window's layout: 24 hours round the circle like a clock (clockwise, midnight at the
- * top, where a stone mullion leaves a `gap` in radians), 7 rings of glass from Monday (inside,
- * from `inner`) to Sunday (out to `outer`). Angles run clockwise from the top.
+ * The bid lights' layout: a week as a grid on the floor, hours left to right (x), days front to
+ * back from Monday (z), centred on the origin.
  */
-export function roseLayout({ inner = 0.9, outer = 3, gap = 0.26 } = {}) {
-  const span = (Math.PI * 2 - gap) / 24;
-  const ring = (outer - inner) / 7;
-  return {
-    inner,
-    outer,
-    gap,
-    span,
-    ring,
-    /** where hour h starts (h = 0–24; 0 and 24 both border the mullion) */
-    angleOf: (hour) => gap / 2 + hour * span,
-    /** inner and outer radius of a day's ring */
-    radiiOf: (day) => [inner + day * ring, inner + (day + 1) * ring],
-  };
+export function lightGrid({ cols = 24, rows = 7, dx = 0.6, dz = 0.72 } = {}) {
+  const x0 = -((cols - 1) * dx) / 2;
+  const z0 = -((rows - 1) * dz) / 2;
+  return { cols, rows, dx, dz, x0, z0, at: (day, hour) => ({ x: x0 + hour * dx, z: z0 + day * dz }) };
 }
 
-/** Which pane (day, hour) a point on the window falls in, or null (centre, mullion, frame). */
-export function roseCell(layout, x, y) {
-  const r = Math.hypot(x, y);
-  if (r < layout.inner || r >= layout.outer) return null;
-  const angle = (Math.atan2(x, y) + Math.PI * 2) % (Math.PI * 2);
-  const along = angle - layout.gap / 2;
-  if (along < 0 || along >= layout.span * 24) return null;
-  return {
-    day: Math.min(6, Math.floor((r - layout.inner) / layout.ring)),
-    hour: Math.min(23, Math.floor(along / layout.span)),
-  };
+/** The light (day, hour) nearest a point on the floor, or null off the grid. */
+export function nearestLight(grid, x, z) {
+  const hour = Math.round((x - grid.x0) / grid.dx);
+  const day = Math.round((z - grid.z0) / grid.dz);
+  if (hour < 0 || hour >= grid.cols || day < 0 || day >= grid.rows) return null;
+  return { day, hour };
+}
+
+/** A light's radius: its area grows with the bids (square root), empty hours stay a faint dot. */
+export function lightRadius(count, max, { empty = 0.035, min = 0.045, top = 0.23 } = {}) {
+  if (!count || !max) return empty;
+  return min + (top - min) * Math.sqrt(Math.min(1, count / max));
 }
 
 /**

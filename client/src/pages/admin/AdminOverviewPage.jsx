@@ -10,7 +10,7 @@ import { mediumLabel } from '@/lib/media';
 import { greeting } from '@/features/studio/insights';
 import { adminApi } from '@/features/admin/api';
 import { compactRupees, istDayHour } from '@/features/admin/adminMath';
-import { BidRoseWindow, Podium } from '@/features/admin/Overview3D';
+import { BidLights, Podium } from '@/features/admin/Overview3D';
 import { ActivityFeed, DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
 import { AreaChart, DayBars, RankBars } from '@/features/admin/charts';
 import { Vault } from '@/features/admin/Vault';
@@ -49,14 +49,14 @@ export default function AdminOverviewPage() {
 
   // live: bids tick the counters straight away; sales, sign-ups and endings refresh the numbers
   const refreshTimer = useRef(null);
-  const roseRef = useRef(null);
+  const lightsRef = useRef(null);
   const [landDays, setLandDays] = useState(30);
   const heatmap = useAsync((signal) => adminApi.bidHeatmap(landDays, signal), [landDays]);
   const onItem = useCallback(
     (item) => {
       if (item.type === 'bid') {
         const { day, hour } = istDayHour(item.at);
-        roseRef.current?.bump(day, hour);
+        lightsRef.current?.bump(day, hour);
         overview.setData((d) =>
           d
             ? { ...d, kpis: { ...d.kpis, bids: { ...d.kpis.bids, value: d.kpis.bids.value + 1, today: d.kpis.bids.today + 1 } } }
@@ -239,10 +239,10 @@ export default function AdminOverviewPage() {
           {/* when people bid */}
           <Panel
             eyebrow="When people bid"
-            title="The Rose Window"
+            title="Bid hours"
             action={
               <Tabs
-                label="Rose window range"
+                label="Bid hours range"
                 value={landDays}
                 onChange={setLandDays}
                 options={[
@@ -253,9 +253,9 @@ export default function AdminOverviewPage() {
             }
           >
             {heatmap.data ? (
-              <BidRoseWindow ref={roseRef} heatmap={heatmap.data} />
+              <BidLights ref={lightsRef} heatmap={heatmap.data} />
             ) : (
-              <Skeleton className="h-[460px] rounded-lg" />
+              <Skeleton className="h-[340px] rounded-lg" />
             )}
           </Panel>
 
