@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forceLayout, helixPoint, hourRange, istDayHour, terrainHeight } from '../adminMath';
+import { forceLayout, helixPoint, hourRange, istDayHour, roseCell, roseLayout } from '../adminMath';
 
 describe('3D view layouts', () => {
   it('finds the weekday and hour in Indian time', () => {
@@ -10,13 +10,22 @@ describe('3D view layouts', () => {
     expect(hourRange(23)).toBe('11 pm–12 am');
   });
 
-  it('smooths the bid landscape between cells and wraps round midnight', () => {
-    const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
-    grid[2][23] = 10;
-    expect(terrainHeight(grid, 10, 23, 2)).toBe(1);
-    expect(terrainHeight(grid, 10, 23.5, 2)).toBe(0.5); // halfway to midnight
-    expect(terrainHeight(grid, 10, 23, 2.5)).toBe(0.5);
-    expect(terrainHeight(grid, 0, 3, 3)).toBe(0);
+  it('lays the rose window out like a clock: midnight at the top, Monday at the centre', () => {
+    const rose = roseLayout({ inner: 1, outer: 8, gap: 0.2 });
+    expect(rose.ring).toBe(1);
+    expect(rose.angleOf(12)).toBeCloseTo(Math.PI, 9); // noon at the bottom
+    expect(rose.radiiOf(6)).toEqual([7, 8]);
+    const at = (day, hour) => {
+      const r = 1.5 + day;
+      const a = rose.angleOf(hour + 0.5);
+      return roseCell(rose, Math.sin(a) * r, Math.cos(a) * r);
+    };
+    expect(at(0, 0)).toEqual({ day: 0, hour: 0 });
+    expect(at(6, 23)).toEqual({ day: 6, hour: 23 });
+    expect(at(3, 17)).toEqual({ day: 3, hour: 17 });
+    expect(roseCell(rose, 0, 4)).toBeNull(); // the mullion at midnight
+    expect(roseCell(rose, 0.5, 0)).toBeNull(); // the centre
+    expect(roseCell(rose, 0, -9)).toBeNull(); // past the frame
   });
 
   it('winds the timeline helix one turn a week, with now at zero', () => {

@@ -6,9 +6,9 @@ import { cn } from '@/lib/cn';
 import { DAY_NAMES, DAY_SHORT, compactRupees, hourRange } from './adminMath';
 import { useAdminScene, useNarrow, useWants3D } from './hooks';
 
-const loadLandscape = () =>
-  Promise.all([import('./three/LandscapeScene'), import('./three/base')]).then(([m, b]) => ({
-    Scene: m.LandscapeScene,
+const loadRoseWindow = () =>
+  Promise.all([import('./three/RoseWindowScene'), import('./three/base')]).then(([m, b]) => ({
+    Scene: m.RoseWindowScene,
     webglAvailable: b.webglAvailable,
   }));
 const loadPodium = () =>
@@ -17,7 +17,7 @@ const loadPodium = () =>
     webglAvailable: b.webglAvailable,
   }));
 
-/* ---------- bid landscape ---------- */
+/* ---------- when people bid: the rose window ---------- */
 
 /** The flat version: a 7×24 grid, darker to brighter gold. */
 function Heatmap({ heatmap }) {
@@ -61,15 +61,18 @@ function Heatmap({ heatmap }) {
   );
 }
 
-/** "When people bid" in 3D. `ref.bump(day, hour)` lifts an hour when a bid arrives. */
-export const BidLandscape = forwardRef(function BidLandscape({ heatmap }, ref) {
+/**
+ * "When people bid" as a 3D stained-glass rose window: hours round the clock, days in rings.
+ * `ref.bump(day, hour)` makes that pane flare when a bid arrives.
+ */
+export const BidRoseWindow = forwardRef(function BidRoseWindow({ heatmap }, ref) {
   const wants3D = useWants3D();
   const narrow = useNarrow(640);
   const container = useRef(null);
   const [hover, setHover] = useState(null);
   const { sceneRef, status } = useAdminScene(
     container,
-    loadLandscape,
+    loadRoseWindow,
     { heatmap, onHover: setHover, reducedMotion: !wants3D },
     { enabled: wants3D && !narrow }
   );
@@ -104,16 +107,22 @@ export const BidLandscape = forwardRef(function BidLandscape({ heatmap }, ref) {
         <div className="relative">
           <div
             ref={container}
-            className="h-[300px] overflow-hidden rounded-lg sm:h-[340px]"
+            className="h-[400px] overflow-hidden rounded-lg sm:h-[460px]"
             role="img"
-            aria-label={`3D landscape of bids by weekday and hour; ${heatmap.total} bids. Drag to turn it.`}
+            aria-label={`Stained-glass rose window of bids by weekday and hour: hours run round like a clock with midnight at the top, days run in rings from Monday at the centre to Sunday at the edge, and busier hours glow brighter; ${heatmap.total} bids. Drag to look round.`}
           />
           {status === 'loading' && <div className="absolute inset-0 animate-pulse rounded-lg bg-hover" />}
           {hover && !hover.behind && (
             <div
               role="status"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur"
-              style={{ left: hover.x, top: hover.y - 12 }}
+              className={cn(
+                'pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line-strong bg-surface-raised/95 px-3 py-2 text-xs shadow-frame backdrop-blur',
+                !hover.below && '-translate-y-full'
+              )}
+              style={{
+                left: Math.min(Math.max(hover.x, 90), (container.current?.clientWidth ?? hover.x + 90) - 90),
+                top: hover.below ? hover.y + 8 : hover.y - 8,
+              }}
             >
               <p className="text-fg-subtle">
                 {DAY_NAMES[hover.day]}s, {hourRange(hover.hour)}
@@ -123,7 +132,10 @@ export const BidLandscape = forwardRef(function BidLandscape({ heatmap }, ref) {
               </p>
             </div>
           )}
-          <p className="mt-2 text-xs text-fg-subtle">Drag to turn it. Hover the land for that hour.</p>
+          <p className="mt-2 text-xs text-fg-subtle">
+            Hours run round like a clock, midnight at the top; rings run Monday (centre) to Sunday (edge). Move the
+            light across the glass to read an hour, drag to look round.
+          </p>
         </div>
       )}
     </div>

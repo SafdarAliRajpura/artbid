@@ -140,20 +140,37 @@ export function hourRange(hour) {
 }
 
 /**
- * Height (0–1) of the bid landscape at a point between cells: smooth (bilinear) between the
- * 7×24 counts, wrapping round midnight. u: 0–24 (hours), v: 0–6 (days).
+ * The rose window's layout: 24 hours round the circle like a clock (clockwise, midnight at the
+ * top, where a stone mullion leaves a `gap` in radians), 7 rings of glass from Monday (inside,
+ * from `inner`) to Sunday (out to `outer`). Angles run clockwise from the top.
  */
-export function terrainHeight(grid, max, u, v) {
-  if (!max) return 0;
-  const h0 = Math.floor(u);
-  const d0 = Math.min(6, Math.floor(v));
-  const d1 = Math.min(6, d0 + 1);
-  const fu = u - h0;
-  const fv = Math.min(1, v - d0);
-  const at = (d, h) => grid[d][((h % 24) + 24) % 24] / max;
-  const top = at(d0, h0) * (1 - fu) + at(d0, h0 + 1) * fu;
-  const bottom = at(d1, h0) * (1 - fu) + at(d1, h0 + 1) * fu;
-  return top * (1 - fv) + bottom * fv;
+export function roseLayout({ inner = 0.9, outer = 3, gap = 0.26 } = {}) {
+  const span = (Math.PI * 2 - gap) / 24;
+  const ring = (outer - inner) / 7;
+  return {
+    inner,
+    outer,
+    gap,
+    span,
+    ring,
+    /** where hour h starts (h = 0–24; 0 and 24 both border the mullion) */
+    angleOf: (hour) => gap / 2 + hour * span,
+    /** inner and outer radius of a day's ring */
+    radiiOf: (day) => [inner + day * ring, inner + (day + 1) * ring],
+  };
+}
+
+/** Which pane (day, hour) a point on the window falls in, or null (centre, mullion, frame). */
+export function roseCell(layout, x, y) {
+  const r = Math.hypot(x, y);
+  if (r < layout.inner || r >= layout.outer) return null;
+  const angle = (Math.atan2(x, y) + Math.PI * 2) % (Math.PI * 2);
+  const along = angle - layout.gap / 2;
+  if (along < 0 || along >= layout.span * 24) return null;
+  return {
+    day: Math.min(6, Math.floor((r - layout.inner) / layout.ring)),
+    hour: Math.min(23, Math.floor(along / layout.span)),
+  };
 }
 
 /**

@@ -55,7 +55,7 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 324 automated tests.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales rise as gold bars, a landscape shows when people bid, collectors form a constellation of live bids, auctions wind round a timeline spiral, each sale rolls to its artist as a gold coin, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
+    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a stained-glass rose window shows when people bid, collectors form a constellation of live bids, auctions wind round a timeline spiral, each sale rolls to its artist as a gold coin, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
 </table>
 
@@ -117,13 +117,13 @@ A live auction house for original art. Artists hang their work and run timed auc
 </details>
 
 <details>
-<summary><b>Admin dashboard</b>: the 3D views (vault door, bid landscape, podium, constellation, timeline, money flow, gallery lights, inspection), detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
+<summary><b>Admin dashboard</b>: the 3D views (vault door, Brushstroke, rose window, podium, constellation, timeline, money flow, gallery lights, inspection), detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
 <br/>
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/admin-door.jpg" alt="A round gold vault door with a spoked wheel and rivets, swinging open on its hinge toward the viewer" /><p align="center"><sub><b>Vault door</b>: the entrance, once per session</sub></p></td>
-    <td width="50%"><img src="docs/screenshots/admin-landscape.jpg" alt="A gold 3D terrain of bids by weekday and hour, with peaks on the busiest hours, labelled days along the side and hours along the front" /><p align="center"><sub><b>Bid landscape</b>: when people bid, as a terrain</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/admin-rose.jpg" alt="The Rose Window: a stained-glass rose window in a stone wall, with hours round it like a clock and days in rings, busy hours glowing ruby and amber among cobalt glass; one pane is lit, the centre reads 8 bids, 3 to 4 pm, and its coloured light falls on the floor" /><p align="center"><sub><b>The Rose Window</b>: when people bid, in stained glass</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-constellation.jpg" alt="The bid constellation: glowing stars for collectors and small framed artworks for lots, joined by gold lines, beside the live feed of bids" /><p align="center"><sub><b>Constellation</b>: who bids on what, with live streaks</sub></p></td>
@@ -210,14 +210,14 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **System health** (`/admin/health`): API uptime and memory, database response time, live socket connections, the auction scheduler's last run, failed emails (kept for 30 days) and the latest Razorpay webhook events. It refreshes every 15 seconds, with the plain-words gallery wall on top and these numbers in a fold underneath.
 - **Action log:** who did what, when and why. Every change made from the dashboard is recorded with its reason and can't be edited.
 - **The vault door:** the first visit of a session opens on a round gold vault door: the wheel spins, the bolts draw back and the door swings open onto the dashboard (about two seconds; click or Esc skips it, and it never plays with reduced motion).
-- **Bid landscape** (Overview): a 3D terrain of 7 days × 24 hours in Indian time, where the busiest hours rise into gold peaks. Hover for "Fridays, 8–9 pm: 23 bids"; the busiest hour is called out, and live bids lift their hour with a glint. On phones it is a 7×24 heatmap.
+- **The Rose Window** (Overview): when people bid, as a stained-glass rose window in a stone chapel. The 24 hours (Indian time) run round it like a clock, midnight at the top, and the 7 days run in rings from Monday at the centre to Sunday at the edge. Quiet hours are cobalt glass; busy ones burn violet, ruby, amber and gold. The cursor is the sun behind the glass, and the window's coloured light falls on the floor. Hover a pane and it lifts, its day and hour light up in the leading, and the centre medallion shows its bids. The busiest hour is called out, and a live bid makes its pane flare. On phones it is a 7×24 heatmap.
 - **Top artists podium** (Overview): the period's top three on gold, silver and bronze steps, with their portraits, engraved amounts and sparks round the winner. The steps rise again when the range changes.
 - **Bid constellation** (Live floor → Constellation): collectors are stars, lots are framed artworks, and lines join who bid on what; collectors who compete drift together. Live bids streak light from the star to the lot. A red ring marks patterns worth a look (only ever bidding on one artist, or a brand-new account bidding hard). Click a star or a frame to open it. On phones: a list of rivalries and flags.
 - **Auction timeline helix** (Auctions → Timeline): every auction from 60 days back to 30 ahead on a turning spiral, one turn per week, with live lots glowing at the gold "now" ring. Scroll to travel through time; the status tabs dim everything else.
 - **Money flow** (Payments): one row per sale that reads like a sentence: the collector, a spinning gold coin rolling into the artwork's frame, and on to the artist, with the amount on the way. Refunds roll back as red coins. Totals sit on top (paid, sales, refunded, biggest sale); click a row for the payment's details. On phones each row is compact, with the sentence underneath.
 - **Gallery lights** (Health): the system hangs in a small gallery room with a textured wall and floorboards. Each service is a painting in a gilded frame under a brass picture light, and each painting shows its job: data rising through a gold archive (database), ripples with one glowing dot per visitor (live updates), a clock at sunset whose second hand sweeps once per check (auction clock), paper planes crossing a dawn sky (email) and a gold mosaic round a turning coin (payments). A lit painting with dust drifting in the beam is working; a flickering amber light and an "Under inspection" tag mean it needs a look; a dark painting behind a velvet rope is down; an empty space with the nail still on the wall isn't set up yet. A museum label under each work says what it does and how it is doing in plain words, and the title on the wall sums it up ("Everything is running smoothly", or what to look at first). On phones you swipe along the wall. The numbers for developers sit in a "Technical details" fold underneath.
 - **Artwork inspection** (Artworks): click a card to see the work large in a 3D gold frame that turns with the cursor, or zoom right in (drag, scroll or pinch) to check details. Hide or show it from there; the arrow keys move through the list.
-- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Brushstroke, landscape, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
+- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Brushstroke, rose window, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
 
 ### Exploring the art
 
@@ -438,7 +438,7 @@ server/tests  auth · session · bidding · lifecycle · sockets · privacy · r
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: admin (dashboard, panels, search, charts; 3D: Brushstroke, Live floor, seal, vault door,
-                        bid landscape, podium, constellation, timeline helix; gallery lights)
+                        rose window, podium, constellation, timeline helix; gallery lights)
                         site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments
