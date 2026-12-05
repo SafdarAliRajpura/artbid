@@ -426,6 +426,7 @@ The collection is 63 works by eleven artists: Van Gogh, Monet, Hokusai, Hiroshig
 | `npm run refresh-collection --prefix server -- --yes` | Replace only the sample artists' works and auctions, rescheduled from now. Keeps every account; safe for a live database (without `--yes` it only shows what it would do) |
 | `npm test` | Server and client test suites |
 | `npm run make-admin --prefix server -- <email>` | Gives an existing account admin access (`--remove` takes it away) |
+| `npm run set-password --prefix server -- --admins` | Lists the admin accounts; with an email instead, asks for a new password for that account |
 | `npm run race-test --prefix server` | Fires 20 simultaneous bids at a running server and checks consistency |
 | `npm run build` | Production build of the client |
 

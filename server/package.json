@@ -14,6 +14,7 @@
     "refresh-collection": "node src/scripts/refresh-collection.js",
     "race-test": "node src/scripts/race-test.js",
     "make-admin": "node src/scripts/make-admin.js",
+    "set-password": "node src/scripts/set-password.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },
