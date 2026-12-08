@@ -774,3 +774,13 @@ img[data-fade='in'] {
   0%, 100% { transform: rotate(-5deg); }
   50% { transform: rotate(5deg); }
 }
+
+/* admin payments: a receipt's wax seal is pressed on just after the receipt rises in */
+@keyframes stamp-in {
+  0% { opacity: 0; transform: rotate(-14deg) scale(1.9); }
+  60% { opacity: 1; transform: rotate(-14deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-14deg) scale(1); }
+}
+.reveal-ready [data-reveal-stagger] > .is-revealed .receipt-seal {
+  animation: stamp-in 0.55s var(--ease-gallery) calc(var(--reveal-delay, 0ms) + 420ms) backwards;
+}

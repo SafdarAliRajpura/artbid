@@ -62,7 +62,7 @@ function Track({ delay, refund, label, refundLabel }) {
   );
 }
 
-function Frame({ image, title, size = 'size-16' }) {
+export function Frame({ image, title, size = 'size-16' }) {
   return (
     <span
       className={cn(

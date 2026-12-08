@@ -59,57 +59,70 @@ export function housePlaques({ totals, live = 0, days }) {
 }
 
 /**
- * "The house": the site's standing counts as museum plaques. A gold medallion, a number that
- * counts up, the label in small caps under a gold hairline, and a line of context. Plaques that
- * need you (hidden works, unanswered messages) carry an amber dot and "Review".
+ * One museum plaque: a gold medallion, a number that counts up, the label in small caps under a
+ * gold hairline, and a line of context. Plaques that need you carry an amber dot and "Review".
+ * Renders as whatever `as` is (a Link, a button), with the rest of the props passed through;
+ * `still` is for a plaque that goes nowhere: no arrow, and an amber dot without "Review".
  */
+export function Plaque({ icon, value, format, label, context, attention, still = false, className, ...props }) {
+  return (
+    <TiltCard className={cn('flex flex-col text-left', attention && 'border-warning/40', className)} {...props}>
+      {/* a sheen that sweeps across on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-accent/10 to-transparent transition-transform duration-[1100ms] ease-out group-hover:translate-x-[420%] motion-reduce:hidden"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex size-10 items-center justify-center rounded-full border border-accent/35 bg-accent-soft text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] ring-4 ring-accent/5 transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110">
+          <Icon name={icon} className="size-[1.1rem]" />
+        </span>
+        {attention ? (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warning" aria-hidden={still}>
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning/60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-2 rounded-full bg-warning" />
+            </span>
+            {!still && 'Review'}
+          </span>
+        ) : still ? null : (
+          <span
+            aria-hidden="true"
+            className="-translate-x-1 text-accent opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+          >
+            →
+          </span>
+        )}
+      </div>
+      <p className="mt-4 truncate font-display text-3xl leading-none tabular-nums text-fg sm:text-4xl">
+        {value == null ? '—' : <CountUp value={value} format={format} />}
+      </p>
+      <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-fg-subtle">{label}</p>
+      <span
+        aria-hidden="true"
+        className="my-3 block h-px bg-gradient-to-r from-accent/60 via-accent/20 to-transparent"
+      />
+      <p className={cn('text-xs', attention ? 'text-warning' : 'text-fg-muted')}>{context}</p>
+    </TiltCard>
+  );
+}
+
+/** "The house": the site's standing counts as museum plaques, each a link to its list. */
 export function HousePlaques({ totals, live, days }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5" data-reveal-stagger>
       {housePlaques({ totals, live, days }).map((p) => (
-        <TiltCard
+        <Plaque
           key={p.key}
           as={Link}
           to={p.to}
           aria-label={`${p.label}: ${p.value}. ${p.context}`}
-          className={cn('flex flex-col max-sm:last:col-span-2', p.attention && 'border-warning/40')}
-        >
-          {/* a sheen that sweeps across on hover */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-accent/10 to-transparent transition-transform duration-[1100ms] ease-out group-hover:translate-x-[420%] motion-reduce:hidden"
-          />
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex size-10 items-center justify-center rounded-full border border-accent/35 bg-accent-soft text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] ring-4 ring-accent/5 transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110">
-              <Icon name={p.icon} className="size-[1.1rem]" />
-            </span>
-            {p.attention ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-warning">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-warning/60 motion-reduce:hidden" />
-                  <span className="relative inline-flex size-2 rounded-full bg-warning" />
-                </span>
-                Review
-              </span>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="-translate-x-1 text-accent opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-              >
-                →
-              </span>
-            )}
-          </div>
-          <p className="mt-4 font-display text-4xl leading-none tabular-nums text-fg">
-            <CountUp value={p.value} />
-          </p>
-          <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-fg-subtle">{p.label}</p>
-          <span
-            aria-hidden="true"
-            className="my-3 block h-px bg-gradient-to-r from-accent/60 via-accent/20 to-transparent"
-          />
-          <p className={cn('text-xs', p.attention ? 'text-warning' : 'text-fg-muted')}>{p.context}</p>
-        </TiltCard>
+          icon={p.icon}
+          value={p.value}
+          label={p.label}
+          context={p.context}
+          attention={p.attention}
+          className="max-sm:last:col-span-2"
+        />
       ))}
     </div>
   );

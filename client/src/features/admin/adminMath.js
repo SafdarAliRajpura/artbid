@@ -301,3 +301,89 @@ export function forceLayout(nodes, links, { iterations = 180, size = 7, seed = 7
   }
   return pos;
 }
+
+/* ---------- payments: receipts by period ---------- */
+
+/** A payment that brought money in (not a failed checkout, not a duplicate that was auto-refunded). */
+export const isSale = (p) => p.status !== 'failed' && !p.duplicate;
+
+const MONTH = new Intl.DateTimeFormat('en-IN', { month: 'long' });
+const MONTH_YEAR = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' });
+
+/**
+ * Groups payments (newest first) by when they were paid, or started for failed ones: "Today",
+ * "Yesterday", "Last 7 days", then by month. Each group carries its takings, number of sales and
+ * how much of that went back in refunds.
+ */
+export function groupPaymentsByPeriod(payments, now = new Date()) {
+  const today = new Date(now);
+  const midnight = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const DAY = 86_400_000;
+  const groups = [];
+  for (const p of payments) {
+    const at = new Date(p.paidAt ?? p.createdAt);
+    let key;
+    let label;
+    if (at >= midnight) [key, label] = ['today', 'Today'];
+    else if (at >= midnight - DAY) [key, label] = ['yesterday', 'Yesterday'];
+    else if (at >= midnight - 7 * DAY) [key, label] = ['week', 'Last 7 days'];
+    else {
+      key = `${at.getFullYear()}-${at.getMonth()}`;
+      label = (at.getFullYear() === today.getFullYear() ? MONTH : MONTH_YEAR).format(at);
+    }
+    let group = groups.find((g) => g.key === key);
+    if (!group) {
+      group = { key, label, items: [], total: 0, sales: 0, refunded: 0 };
+      groups.push(group);
+    }
+    group.items.push(p);
+    if (isSale(p)) {
+      group.total += p.amount;
+      group.sales += 1;
+      group.refunded += p.amountRefunded ?? 0;
+    }
+  }
+  return groups;
+}
+
+/** The Payments page's plaques, from the listing's totals. */
+export function paymentPlaques(totals, format) {
+  const { paid = 0, refunded = 0, count = 0, failed = 0 } = totals ?? {};
+  const sales = `${count} sale${count === 1 ? '' : 's'}`;
+  return [
+    {
+      key: 'paid',
+      label: 'Paid in',
+      icon: 'coin',
+      value: paid,
+      money: true,
+      context: count ? `${sales} · ${format(Math.round(paid / count))} on average` : 'No sales yet',
+    },
+    {
+      key: 'refunded',
+      label: 'Refunded',
+      icon: 'undo',
+      value: refunded,
+      money: true,
+      context: refunded ? `${Math.max(1, Math.round((refunded / paid) * 100))}% of takings returned` : 'Nothing refunded',
+    },
+    {
+      key: 'kept',
+      label: 'Kept',
+      icon: 'payments',
+      value: paid - refunded,
+      money: true,
+      context: 'Paid in, less refunds',
+    },
+    {
+      key: 'failed',
+      label: 'Failed checkouts',
+      icon: 'ban',
+      value: failed,
+      context: failed
+        ? `${failed} checkout${failed === 1 ? '' : 's'} didn't go through`
+        : 'Every checkout went through',
+      attention: failed > 0,
+    },
+  ];
+}
