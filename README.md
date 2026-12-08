@@ -10,7 +10,7 @@ A live auction house for original art. Artists hang their work and run timed auc
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-324_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-347_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,10 +52,10 @@ A live auction house for original art. Artists hang their work and run timed auc
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 324 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 347 automated tests.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
+    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, auction lots stand round a brass clock at the hour they close, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
 </table>
 
@@ -117,7 +117,7 @@ A live auction house for original art. Artists hang their work and run timed auc
 </details>
 
 <details>
-<summary><b>Admin dashboard</b>: the 3D views (vault door, Brushstroke, bid hours, podium, constellation, money flow, gallery lights, inspection), sale receipts, detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
+<summary><b>Admin dashboard</b>: the 3D views (vault door, Brushstroke, bid hours, podium, constellation, auction clock, money flow, gallery lights, inspection), sale receipts, detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
 <br/>
 
 <table>
@@ -128,6 +128,9 @@ A live auction house for original art. Artists hang their work and run timed auc
   <tr>
     <td><img src="docs/screenshots/admin-constellation.jpg" alt="The bid constellation: glowing stars for collectors and small framed artworks for lots, joined by gold lines, beside the live feed of bids" /><p align="center"><sub><b>Constellation</b>: who bids on what, with live streaks</sub></p></td>
     <td><img src="docs/screenshots/admin-receipts.jpg" alt="Payments as receipt cards grouped under Last 7 days and November with each group's total: a gilt-framed artwork, the artist and buyer, the total in gold below a dashed tear-off line, and a round gold wax seal stamped Paid" /><p align="center"><sub><b>Sale receipts</b>: every payment, with a wax seal for paid, refunded or failed</sub></p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/admin-clock.jpg" alt="The auction clock: a brass 24-hour dial lying in 3D with Midnight at the top and Noon at the bottom, small framed artworks standing on gold pins round three rings, a glowing gold hand pointing at Now 8:24 am with a beam of light sweeping ahead of it, and a tooltip over one lot reading Poplars by Claude Monet, opens in 1d 11h, Wed 9, 8:09 pm, starts at 22,000 rupees" /><p align="center"><sub><b>Auction clock</b>: every lot at the hour it closes; the hand points at now and the soonest glow warmest</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-moneyflow.jpg" alt="Money flow: totals for money paid, sales, refunds and the biggest sale above rows that each show a collector, a gold coin rolling to a framed artwork, and on to the artist" /><p align="center"><sub><b>Money flow</b>: each sale as a gold coin rolling to the artist</sub></p></td>
@@ -195,6 +198,7 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Live activity:** bids, sign-ups, payments, refunds, messages and auction results arrive as they happen over a private admin channel, sliding in with a gold flash.
 - **Live floor** (`/admin/live`): every live auction on a lit plinth in 3D. A bid sends a ring of light up the plinth and rolls the price; lots warm from cool white to amber as their clocks run down; a closing lot dims and a SOLD tag drops on. Click a lot to open its room.
 - **Auctions:** every auction as a sale catalogue: the work in a gilt frame, its price in gold and bids, and a last line that says where it stands (a ticking countdown, when it opens, or who won and whether they paid). Plaques on top count what's live, upcoming, ended and overdue, and filter the catalogue when clicked. Search by title, and **cancel a scheduled or live one** with a reason. The artist and every bidder are told, the artwork is freed, and a bid placed at the same moment can never slip through (one atomic status change decides).
+- **Auction clock** (Auctions): a brass 24-hour dial lying in 3D, in Indian time with midnight at the top. Every live and upcoming lot stands round it as a small framed work on a gold pin, at the hour it closes (or opens): the next 24 hours on the middle ring, later this week outside, and the last day's closed lots inside, with a red dot on the ones that sold. A glowing hand points at now, a beam of light sweeps ahead of it through the coming day, and live lots glow warmer the sooner they close. Hover a lot for its time and price, click it for the details panel, or drag to turn the dial. On phones: three short lists.
 - **Users:** search by name or email, filter by role or status, see each member's bids, wins or sales, and **deactivate or reactivate** an account. Deactivation signs them out everywhere at once.
 - **Artworks:** **hide** an artwork that breaks the rules. It disappears from the gallery, search, artist pages and auction lists, can't be auctioned, and its artist sees the reason in their studio.
 - **Payments:** plaques for money paid in, refunded and kept, and failed checkouts; every Razorpay payment as a receipt (grouped by today, yesterday, the last 7 days and then by month, with each group's total) stamped with a wax seal for paid, refunded or failed; and **refunds in full or in part**. Razorpay returns the money; the buyer and the artist are told.
@@ -438,7 +442,7 @@ server/tests  auth · session · bidding · lifecycle · sockets · privacy · r
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: admin (dashboard, panels, search, charts; 3D: Brushstroke, Live floor, seal, vault door,
-                        bid hours, podium, constellation; gallery lights)
+                        bid hours, podium, constellation, auction clock; gallery lights)
                         site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments

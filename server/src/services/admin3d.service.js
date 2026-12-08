@@ -1,9 +1,9 @@
 import { Auction, Bid, Payment, User } from '../models/index.js';
-import { PAYMENT_STATUS } from '../config/constants.js';
+import { AUCTION_STATUS, PAYMENT_STATUS } from '../config/constants.js';
 
 /**
- * Data for the dashboard's 3D views: the bid constellation, the bid lights (when people bid) and
- * the money flow. Shapes are small and ready to draw.
+ * Data for the dashboard's 3D views: the bid constellation, the bid lights (when people bid), the
+ * auction clock and the money flow. Shapes are small and ready to draw.
  */
 
 const DAY_MS = 86_400_000;
@@ -133,6 +133,43 @@ export async function bidHeatmap({ days = 30, now = new Date() } = {}) {
     })
   );
   return { days, grid, max: busiest?.count ?? 0, total, busiest };
+}
+
+/* ---------- auction clock ---------- */
+
+/**
+ * The lots the auction clock shows: every live one, those opening within `ahead` days, and those
+ * that closed in the last `back` days. Cancelled lots stay off the clock.
+ */
+export async function auctionClock({ back = 1, ahead = 7, now = new Date(), limit = 90 } = {}) {
+  const auctions = await Auction.find({
+    $or: [
+      { status: AUCTION_STATUS.LIVE },
+      { status: AUCTION_STATUS.SCHEDULED, startTime: { $lte: new Date(now.getTime() + ahead * DAY_MS) } },
+      { status: AUCTION_STATUS.ENDED, endTime: { $gte: new Date(now.getTime() - back * DAY_MS) } },
+    ],
+  })
+    .sort({ endTime: 1 })
+    .limit(limit)
+    .select('artwork profile status startTime endTime startingPrice currentPrice bidCount winner')
+    .populate('artwork', 'title images')
+    .populate('profile', 'displayName')
+    .lean();
+  return {
+    now,
+    items: auctions.map((a) => ({
+      id: String(a._id),
+      title: a.artwork?.title ?? 'Artwork',
+      image: imageOf(a.artwork),
+      artist: a.profile?.displayName ?? '',
+      status: a.status,
+      startTime: a.startTime,
+      endTime: a.endTime,
+      price: a.status === AUCTION_STATUS.SCHEDULED ? a.startingPrice : a.currentPrice,
+      bids: a.bidCount,
+      sold: a.status === AUCTION_STATUS.ENDED && Boolean(a.winner),
+    })),
+  };
 }
 
 /* ---------- money flow: collectors → artworks → artists ---------- */

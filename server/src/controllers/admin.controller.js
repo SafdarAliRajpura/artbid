@@ -70,4 +70,5 @@ export async function exportList(req, res) {
 
 export const constellation = async (req, res) => ok(res, await threeD.constellation({ days: req.valid.query.days }));
 export const bidHeatmap = async (req, res) => ok(res, await threeD.bidHeatmap({ days: req.valid.query.days }));
+export const auctionClock = async (_req, res) => ok(res, await threeD.auctionClock());
 export const moneyFlow = async (req, res) => ok(res, await threeD.moneyFlow({ days: req.valid.query.days }));

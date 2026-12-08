@@ -13,6 +13,7 @@ import { ReasonDialog, SearchBox, Tabs } from '@/features/admin/components';
 import { PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 import { Plaque } from '@/features/admin/HousePlaques';
 import { LotCatalogue } from '@/features/admin/LotCatalogue';
+import { AuctionClock } from '@/features/admin/AuctionClock';
 
 const STATUSES = [
   { value: '', label: 'All' },
@@ -113,6 +114,8 @@ export default function AdminAuctionsPage() {
           />
         ))}
       </div>
+
+      <AuctionClock onOpen={(id) => open('auction', id)} />
 
       <Toolbar>
         <Tabs

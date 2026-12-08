@@ -436,3 +436,91 @@ export function shortLeft(ms) {
   if (h) return `${h}h ${m}m`;
   return `${m}m ${String(s % 60).padStart(2, '0')}s`;
 }
+
+/* ---------- the auction clock ---------- */
+
+const IST_OFFSET_MS = 5.5 * 3_600_000; // India has no daylight saving
+
+/** How far through the day a moment is in Indian time: 0 at midnight, 0.5 at noon. */
+export function istDayFraction(date) {
+  const ms = new Date(date).getTime() + IST_OFFSET_MS;
+  return (((ms % 86_400_000) + 86_400_000) % 86_400_000) / 86_400_000;
+}
+
+/** The clock's three rings, inside out: just closed, the next 24 hours, later this week. */
+export const CLOCK_RINGS = {
+  past: { radius: 1.55, size: 0.42 },
+  next: { radius: 2.6, size: 0.6 },
+  later: { radius: 3.5, size: 0.5 },
+};
+
+/** Spreads angles (sorted, radians) so neighbours sit at least `gap` apart round the circle. */
+export function spreadAngles(angles, gap) {
+  const n = angles.length;
+  if (n < 2) return [...angles];
+  const g = Math.min(gap, (2 * Math.PI) / n);
+  const out = [...angles];
+  for (let pass = 0; pass < 60; pass += 1) {
+    let moved = false;
+    for (let i = 0; i < n; i += 1) {
+      const j = (i + 1) % n;
+      const next = j === 0 ? out[j] + 2 * Math.PI : out[j];
+      const overlap = g - (next - out[i]);
+      if (overlap > 1e-6) {
+        out[i] -= overlap / 2;
+        out[j] += overlap / 2;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return out;
+}
+
+/**
+ * Where each lot sits on the auction clock, a 24-hour dial in Indian time with midnight at the
+ * top: its angle is the time of day it closes (or opens, for one that hasn't started), and its
+ * ring says when: closed in the last day (inside), within the next 24 hours, or later. Lots too
+ * close together are spread apart; `trueAngle` keeps the exact time.
+ */
+export function clockLayout(items, now = Date.now()) {
+  const t = new Date(now).getTime();
+  const lots = items.map((item) => {
+    const at = new Date(item.status === 'scheduled' ? item.startTime : item.endTime).getTime();
+    const ring = item.status === 'ended' ? 'past' : at - t <= 86_400_000 ? 'next' : 'later';
+    return { ...item, at, ring, trueAngle: istDayFraction(at) * 2 * Math.PI };
+  });
+  for (const [ring, { radius, size }] of Object.entries(CLOCK_RINGS)) {
+    const members = lots.filter((l) => l.ring === ring).sort((a, b) => a.trueAngle - b.trueAngle || a.at - b.at);
+    const spread = spreadAngles(
+      members.map((l) => l.trueAngle),
+      (size * 1.3) / radius
+    );
+    members.forEach((l, i) => Object.assign(l, { angle: spread[i], radius }));
+  }
+  return { lots, nowAngle: istDayFraction(t) * 2 * Math.PI };
+}
+
+const IST_CLOCK = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+const IST_DATE = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric' });
+
+/**
+ * A lot's moment on the auction clock, in words: "Closes in 2h 14m · 6:00 pm",
+ * "Opens in 1d 4h · Thu 10, 9:00 am", "Closed 3h 5m ago · 9:00 am". Times are Indian time,
+ * with the day added when it isn't today.
+ */
+export function clockWhen(lot, now = Date.now()) {
+  const at = new Date(lot.status === 'scheduled' ? lot.startTime : lot.endTime);
+  const ms = at.getTime() - new Date(now).getTime();
+  const time = IST_CLOCK.format(at).toLowerCase();
+  const day = IST_DATE.format(at) === IST_DATE.format(new Date(now)) ? '' : `${IST_DATE.format(at)}, `;
+  const when = `${day}${time}`;
+  if (lot.status === 'scheduled') return ms > 0 ? `Opens in ${shortLeft(ms)} · ${when}` : `Opening · ${when}`;
+  if (lot.status === 'live') return ms > 0 ? `Closes in ${shortLeft(ms)} · ${when}` : `Closing · ${when}`;
+  return `Closed ${shortLeft(-ms)} ago · ${when}`;
+}

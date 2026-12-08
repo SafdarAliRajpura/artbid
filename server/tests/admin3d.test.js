@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { Bid, Payment, User } from '../src/models/index.js';
+import { Auction, Bid, Payment, User } from '../src/models/index.js';
 import { app, createAuctionDoc, createUser, loginAgent } from './helpers.js';
 
 async function adminAgent() {
@@ -13,7 +13,7 @@ describe('3D view data', () => {
     await request(app).get('/api/admin/constellation').expect(401);
     const { user } = await createUser();
     const agent = await loginAgent(user);
-    for (const path of ['/api/admin/constellation', '/api/admin/bid-heatmap', '/api/admin/money-flow']) {
+    for (const path of ['/api/admin/constellation', '/api/admin/bid-heatmap', '/api/admin/auction-clock', '/api/admin/money-flow']) {
       await agent.get(path).expect(403);
     }
   });
@@ -76,6 +76,37 @@ describe('3D view data', () => {
     const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(expected.find((p) => p.type === 'weekday').value);
     const hour = Number(expected.find((p) => p.type === 'hour').value);
     expect(h.busiest).toEqual({ day, hour, count: 2 });
+  });
+
+  it('puts live, soon-opening and just-closed lots on the auction clock', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const { user: buyer } = await createUser();
+    const { auction: live } = await createAuctionDoc({ artist, profile, status: 'live', endsInMs: 3_600_000 });
+    const { auction: sold } = await createAuctionDoc({
+      artist,
+      profile,
+      status: 'ended',
+      startedAgoMs: 2 * 86_400_000,
+      endsInMs: -3_600_000,
+    });
+    await Auction.updateOne({ _id: sold._id }, { $set: { winner: buyer._id } });
+    const { auction: soon } = await createAuctionDoc({
+      artist,
+      profile,
+      status: 'scheduled',
+      startedAgoMs: -2 * 86_400_000,
+      endsInMs: 3 * 86_400_000,
+    });
+    // too far ahead, too long ago, and cancelled: all off the clock
+    await createAuctionDoc({ artist, profile, status: 'scheduled', startedAgoMs: -20 * 86_400_000, endsInMs: 21 * 86_400_000 });
+    await createAuctionDoc({ artist, profile, status: 'ended', startedAgoMs: 6 * 86_400_000, endsInMs: -5 * 86_400_000 });
+    await createAuctionDoc({ artist, profile, status: 'cancelled', endsInMs: 3_600_000 });
+
+    const agent = await adminAgent();
+    const clock = (await agent.get('/api/admin/auction-clock').expect(200)).body.data;
+    expect(clock.items.map((x) => x.id).sort()).toEqual([live, sold, soon].map((a) => String(a._id)).sort());
+    expect(clock.items.find((x) => x.id === String(sold._id))).toMatchObject({ status: 'ended', sold: true });
+    expect(clock.items.find((x) => x.id === String(live._id))).toMatchObject({ status: 'live', sold: false });
   });
 
   it('shows where the money flows, with refunds', async () => {
