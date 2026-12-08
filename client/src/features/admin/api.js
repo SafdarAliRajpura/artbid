@@ -47,7 +47,6 @@ export const adminApi = {
   // 3D views
   constellation: (days, signal) => api.get('/admin/constellation', { params: { days }, signal }).then(unwrap),
   bidHeatmap: (days, signal) => api.get('/admin/bid-heatmap', { params: { days }, signal }).then(unwrap),
-  timeline: (signal) => api.get('/admin/timeline', { signal }).then(unwrap),
   moneyFlow: (days, signal) => api.get('/admin/money-flow', { params: { days }, signal }).then(unwrap),
   /** A plain link (the browser downloads it with the session cookie). */
   exportUrl: (kind, params = {}) => {

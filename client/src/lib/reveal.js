@@ -31,6 +31,7 @@ export function startReveal(root = document.body) {
   const targets = scrollTimeline ? TARGETS : FALLBACK_TARGETS;
 
   const seen = new WeakSet();
+  const revealed = new WeakSet();
   const io = new IntersectionObserver(
     (entries) => {
       let n = 0;
@@ -39,6 +40,7 @@ export function startReveal(root = document.body) {
         const el = entry.target;
         el.style.setProperty('--reveal-delay', `${revealDelay(n++)}ms`);
         el.classList.add('is-revealed');
+        revealed.add(el);
         io.unobserve(el);
       }
     },
@@ -67,12 +69,22 @@ export function startReveal(root = document.body) {
     for (const img of root.querySelectorAll('img:not([data-fade])')) fadeImage(img);
   };
 
-  // pages render and load data after this starts: rescan (once per frame at most) as the DOM grows
+  // pages render and load data after this starts: rescan (once per frame at most) as the DOM grows.
+  // React rewrites `class` when an element's className changes (a card turning amber once its data
+  // arrives), which drops is-revealed and would hide it again: put it back, without replaying.
   let queued = 0;
-  const mo = new MutationObserver(() => {
-    if (!queued) queued = requestAnimationFrame(() => ((queued = 0), scan()));
+  const mo = new MutationObserver((records) => {
+    let grew = false;
+    for (const { type, target } of records) {
+      if (type === 'childList') grew = true;
+      else if (revealed.has(target) && !target.classList.contains('is-revealed')) {
+        target.style.animation = 'none';
+        target.classList.add('is-revealed');
+      }
+    }
+    if (grew && !queued) queued = requestAnimationFrame(() => ((queued = 0), scan()));
   });
-  mo.observe(root, { childList: true, subtree: true });
+  mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   scan();
 
   return () => {

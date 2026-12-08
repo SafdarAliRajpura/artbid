@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { Auction, Bid, Payment, User } from '../src/models/index.js';
+import { Bid, Payment, User } from '../src/models/index.js';
 import { app, createAuctionDoc, createUser, loginAgent } from './helpers.js';
 
 async function adminAgent() {
@@ -13,7 +13,7 @@ describe('3D view data', () => {
     await request(app).get('/api/admin/constellation').expect(401);
     const { user } = await createUser();
     const agent = await loginAgent(user);
-    for (const path of ['/api/admin/constellation', '/api/admin/bid-heatmap', '/api/admin/timeline', '/api/admin/money-flow']) {
+    for (const path of ['/api/admin/constellation', '/api/admin/bid-heatmap', '/api/admin/money-flow']) {
       await agent.get(path).expect(403);
     }
   });
@@ -76,27 +76,6 @@ describe('3D view data', () => {
     const day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(expected.find((p) => p.type === 'weekday').value);
     const hour = Number(expected.find((p) => p.type === 'hour').value);
     expect(h.busiest).toEqual({ day, hour, count: 2 });
-  });
-
-  it('lists auctions for the timeline, with overdue ones marked', async () => {
-    const { user: artist, profile } = await createUser({ role: 'artist' });
-    const { user: buyer } = await createUser();
-    const { auction } = await createAuctionDoc({
-      artist,
-      profile,
-      status: 'ended',
-      startedAgoMs: 5 * 86_400_000,
-      endsInMs: -3 * 86_400_000,
-    });
-    await Auction.updateOne(
-      { _id: auction._id },
-      { $set: { winner: buyer._id, paymentStatus: 'awaiting', paymentDueAt: new Date(Date.now() - 86_400_000) } }
-    );
-    await createAuctionDoc({ artist, profile, status: 'scheduled', startedAgoMs: -86_400_000, endsInMs: 3 * 86_400_000 });
-    const agent = await adminAgent();
-    const t = (await agent.get('/api/admin/timeline').expect(200)).body.data;
-    expect(t.items).toHaveLength(2);
-    expect(t.items.find((x) => x.id === String(auction._id))).toMatchObject({ sold: true, overdue: true });
   });
 
   it('shows where the money flows, with refunds', async () => {

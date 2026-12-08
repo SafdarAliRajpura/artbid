@@ -55,7 +55,7 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 324 automated tests.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, auctions wind round a timeline spiral, each sale rolls to its artist as a gold coin, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
+    <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
 </table>
 
@@ -117,7 +117,7 @@ A live auction house for original art. Artists hang their work and run timed auc
 </details>
 
 <details>
-<summary><b>Admin dashboard</b>: the 3D views (vault door, Brushstroke, bid hours, podium, constellation, timeline, money flow, gallery lights, inspection), detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
+<summary><b>Admin dashboard</b>: the 3D views (vault door, Brushstroke, bid hours, podium, constellation, money flow, gallery lights, inspection), sale receipts, detail panels, search, time-lapse, homepage curation, health, banner, and every list</summary>
 <br/>
 
 <table>
@@ -127,7 +127,7 @@ A live auction house for original art. Artists hang their work and run timed auc
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-constellation.jpg" alt="The bid constellation: glowing stars for collectors and small framed artworks for lots, joined by gold lines, beside the live feed of bids" /><p align="center"><sub><b>Constellation</b>: who bids on what, with live streaks</sub></p></td>
-    <td><img src="docs/screenshots/admin-helix.jpg" alt="Auctions on a gold 3D spiral with a bright ring marking now, ended lots below and upcoming ones above, with week dates" /><p align="center"><sub><b>Timeline helix</b>: one turn per week, now at the gold ring</sub></p></td>
+    <td><img src="docs/screenshots/admin-receipts.jpg" alt="Payments as receipt cards grouped under Last 7 days and November with each group's total: a gilt-framed artwork, the artist and buyer, the total in gold below a dashed tear-off line, and a round gold wax seal stamped Paid" /><p align="center"><sub><b>Sale receipts</b>: every payment, with a wax seal for paid, refunded or failed</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-moneyflow.jpg" alt="Money flow: totals for money paid, sales, refunds and the biggest sale above rows that each show a collector, a gold coin rolling to a framed artwork, and on to the artist" /><p align="center"><sub><b>Money flow</b>: each sale as a gold coin rolling to the artist</sub></p></td>
@@ -150,12 +150,12 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td><img src="docs/screenshots/admin-banner.jpg" alt="The public homepage with a celebration banner across the top announcing an exhibition, with a link and a close button" /><p align="center"><sub><b>Announcement</b>: a banner across the site, closable by visitors</sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/admin-auctions.jpg" alt="Admin auctions page: status tabs with counts, a search box and a table of lots with status, price, bids, leader, end time, payment status and Cancel buttons on live and upcoming auctions" /><p align="center"><sub><b>Auctions</b>: every lot, and a Cancel button for live and upcoming ones</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/admin-auctions.jpg" alt="Admin auctions as a sale catalogue: plaques for 2 live, 0 upcoming, 50 ended and 6 overdue (marked Review), status tabs and a search box above cards with each artwork in a gilt frame, its artist, title, closing price in gold and bids" /><p align="center"><sub><b>Auctions</b>: a sale catalogue, with plaques that filter it and Cancel on live and upcoming lots</sub></p></td>
     <td width="50%"><img src="docs/screenshots/admin-users.jpg" alt="Admin users page: role and status tabs, a search box and a table of members with role, bids and wins or artworks and sales, join date and a Deactivate button" /><p align="center"><sub><b>Users</b>: activity at a glance; deactivate signs them out everywhere</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-artworks.jpg" alt="Admin artworks page: a grid of artwork cards with title, artist, medium and status, each with a Hide button" /><p align="center"><sub><b>Artworks</b>: hide one from every public page, with a reason</sub></p></td>
-    <td><img src="docs/screenshots/admin-payments.jpg" alt="Admin payments page: totals for money paid in, refunded, payments and failed attempts above a table of payments with buyer, amount, method, status, Razorpay ID and a Refund button" /><p align="center"><sub><b>Payments</b>: totals, every Razorpay payment, refunds in full or in part</sub></p></td>
+    <td><img src="docs/screenshots/admin-payments.jpg" alt="Admin payments page: gold plaques for money paid in, refunded and kept and for failed checkouts, each with a line of context, above the Money flow panel" /><p align="center"><sub><b>Payments</b>: plaques for the totals, then money flow and the receipts</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin-messages.jpg" alt="Admin messages page: open contact-form messages with the sender, topic, reference and text, a Reply by email button and Mark handled" /><p align="center"><sub><b>Messages</b>: the contact inbox; reply by email, then mark it handled</sub></p></td>
@@ -194,10 +194,10 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Charts and rankings:** bids and new members per day, sales by medium, top artists and top lots, each with a hover tooltip and a hidden table for screen readers.
 - **Live activity:** bids, sign-ups, payments, refunds, messages and auction results arrive as they happen over a private admin channel, sliding in with a gold flash.
 - **Live floor** (`/admin/live`): every live auction on a lit plinth in 3D. A bid sends a ring of light up the plinth and rolls the price; lots warm from cool white to amber as their clocks run down; a closing lot dims and a SOLD tag drops on. Click a lot to open its room.
-- **Auctions:** filter and search every auction; **cancel a scheduled or live one** with a reason. The artist and every bidder are told, the artwork is freed, and a bid placed at the same moment can never slip through (one atomic status change decides).
+- **Auctions:** every auction as a sale catalogue: the work in a gilt frame, its price in gold and bids, and a last line that says where it stands (a ticking countdown, when it opens, or who won and whether they paid). Plaques on top count what's live, upcoming, ended and overdue, and filter the catalogue when clicked. Search by title, and **cancel a scheduled or live one** with a reason. The artist and every bidder are told, the artwork is freed, and a bid placed at the same moment can never slip through (one atomic status change decides).
 - **Users:** search by name or email, filter by role or status, see each member's bids, wins or sales, and **deactivate or reactivate** an account. Deactivation signs them out everywhere at once.
 - **Artworks:** **hide** an artwork that breaks the rules. It disappears from the gallery, search, artist pages and auction lists, can't be auctioned, and its artist sees the reason in their studio.
-- **Payments:** every Razorpay payment with totals, and **refunds in full or in part**. Razorpay returns the money; the buyer and the artist are told.
+- **Payments:** plaques for money paid in, refunded and kept, and failed checkouts; every Razorpay payment as a receipt (grouped by today, yesterday, the last 7 days and then by month, with each group's total) stamped with a wax seal for paid, refunded or failed; and **refunds in full or in part**. Razorpay returns the money; the buyer and the artist are told.
 - **Messages:** the contact form's inbox with one-click replies by email; mark each one handled.
 - **Detail panels:** click any member, auction or payment and a panel slides in with its whole story: a member's bids, wins, payments, messages and admin history; an auction's bid timeline and payment; a payment's refunds and Razorpay webhook events. Panels link to each other and live in the address, so a link reopens them.
 - **Search everything** (`Ctrl K` or `/`): one box finds members by name or email, lots and artworks by title, payments by `pay_…` or `order_…` ID and contact messages, and jumps to any page. It works from the keyboard.
@@ -213,11 +213,10 @@ The dashboard at `/admin` has its own full-screen layout, follows the light/dark
 - **Bid hours** (Overview): when people bid, as a week of lights on a dark table: days down the side, hours (Indian time) along the front, one light per hour. The more bids, the bigger and brighter it glows; empty hours are faint dots. Hover a light and it rises, its day and hour light up with guide lines across the table, and a tooltip gives "Wednesdays, 3–4 pm: 8 bids". The busiest hour is called out and gently breathes, and a live bid sparks its light. On phones it is a 7×24 heatmap.
 - **Top artists podium** (Overview): the period's top three on gold, silver and bronze steps, with their portraits, engraved amounts and sparks round the winner. The steps rise again when the range changes.
 - **Bid constellation** (Live floor → Constellation): collectors are stars, lots are framed artworks, and lines join who bid on what; collectors who compete drift together. Live bids streak light from the star to the lot. A red ring marks patterns worth a look (only ever bidding on one artist, or a brand-new account bidding hard). Click a star or a frame to open it. On phones: a list of rivalries and flags.
-- **Auction timeline helix** (Auctions → Timeline): every auction from 60 days back to 30 ahead on a turning spiral, one turn per week, with live lots glowing at the gold "now" ring. Scroll to travel through time; the status tabs dim everything else.
 - **Money flow** (Payments): one row per sale that reads like a sentence: the collector, a spinning gold coin rolling into the artwork's frame, and on to the artist, with the amount on the way. Refunds roll back as red coins. Totals sit on top (paid, sales, refunded, biggest sale); click a row for the payment's details. On phones each row is compact, with the sentence underneath.
 - **Gallery lights** (Health): the system hangs in a small gallery room with a textured wall and floorboards. Each service is a painting in a gilded frame under a brass picture light, and each painting shows its job: data rising through a gold archive (database), ripples with one glowing dot per visitor (live updates), a clock at sunset whose second hand sweeps once per check (auction clock), paper planes crossing a dawn sky (email) and a gold mosaic round a turning coin (payments). A lit painting with dust drifting in the beam is working; a flickering amber light and an "Under inspection" tag mean it needs a look; a dark painting behind a velvet rope is down; an empty space with the nail still on the wall isn't set up yet. A museum label under each work says what it does and how it is doing in plain words, and the title on the wall sums it up ("Everything is running smoothly", or what to look at first). On phones you swipe along the wall. The numbers for developers sit in a "Technical details" fold underneath.
 - **Artwork inspection** (Artworks): click a card to see the work large in a 3D gold frame that turns with the cursor, or zoom right in (drag, scroll or pinch) to check details. Hide or show it from there; the arrow keys move through the list.
-- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Brushstroke, bid hours, podium, constellation and timeline alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
+- **Smooth:** the 3D scenes render only while on screen, cap the pixel ratio and never re-render React. On a laptop's integrated graphics every scene runs at about 140–144 fps (the Brushstroke, bid hours, podium and constellation alike). Phones, reduced motion and browsers without WebGL get flat charts and lists with the same numbers.
 
 ### Exploring the art
 
@@ -439,7 +438,7 @@ server/tests  auth · session · bidding · lifecycle · sockets · privacy · r
               payments · contact · admin
 client/src    components/ui (design system) · layouts · context · hooks · lib
               features: admin (dashboard, panels, search, charts; 3D: Brushstroke, Live floor, seal, vault door,
-                        bid hours, podium, constellation, timeline helix; gallery lights)
+                        bid hours, podium, constellation; gallery lights)
                         site (announcement banner, homepage curation) · artworks · auctions · artists
                         auth (sign-in scenes drawn in code) · exhibitions
                         contact · gallery · home · journey (how it works, 3D walk) · notifications · payments

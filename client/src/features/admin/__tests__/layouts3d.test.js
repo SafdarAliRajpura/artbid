@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forceLayout, helixPoint, hourRange, istDayHour, lightGrid, lightRadius, nearestLight } from '../adminMath';
+import { forceLayout, hourRange, istDayHour, lightGrid, lightRadius, nearestLight } from '../adminMath';
 
 describe('3D view layouts', () => {
   it('finds the weekday and hour in Indian time', () => {
@@ -27,14 +27,6 @@ describe('3D view layouts', () => {
     expect(lightRadius(3, 0)).toBe(0.035);
   });
 
-  it('winds the timeline helix one turn a week, with now at zero', () => {
-    const now = Date.parse('2026-12-02T00:00:00Z');
-    expect(helixPoint(now, now)).toMatchObject({ y: 0, turns: 0 });
-    const week = helixPoint(now + 7 * 86_400_000, now, { risePerTurn: 2 });
-    expect(week.y).toBe(2);
-    expect(week.x).toBeCloseTo(0, 6);
-    expect(helixPoint(now - 3.5 * 86_400_000, now).z).toBeCloseTo(-6, 6);
-  });
 
   it('lays out the constellation the same way every time, linked nodes closer', () => {
     const nodes = ['a', 'b', 'c', 'd'].map((id) => ({ id }));

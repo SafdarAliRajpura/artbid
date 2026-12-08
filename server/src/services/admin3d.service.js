@@ -1,9 +1,9 @@
 import { Auction, Bid, Payment, User } from '../models/index.js';
-import { AUCTION_PAYMENT, AUCTION_STATUS, PAYMENT_STATUS } from '../config/constants.js';
+import { PAYMENT_STATUS } from '../config/constants.js';
 
 /**
- * Data for the dashboard's 3D views: the bid constellation, the bid landscape (when people bid),
- * the auction timeline helix and the money flow. Shapes are small and ready to draw.
+ * Data for the dashboard's 3D views: the bid constellation, the bid lights (when people bid) and
+ * the money flow. Shapes are small and ready to draw.
  */
 
 const DAY_MS = 86_400_000;
@@ -133,43 +133,6 @@ export async function bidHeatmap({ days = 30, now = new Date() } = {}) {
     })
   );
   return { days, grid, max: busiest?.count ?? 0, total, busiest };
-}
-
-/* ---------- auction timeline ---------- */
-
-export async function timeline({ back = 60, ahead = 30, now = new Date() } = {}) {
-  const from = new Date(now.getTime() - back * DAY_MS);
-  const to = new Date(now.getTime() + ahead * DAY_MS);
-  const auctions = await Auction.find({ endTime: { $gte: from }, startTime: { $lte: to } })
-    .sort({ startTime: 1 })
-    .limit(400)
-    .select('artwork profile status startTime endTime currentPrice bidCount paymentStatus paymentDueAt winner cancelledBy')
-    .populate('artwork', 'title images')
-    .populate('profile', 'displayName')
-    .lean();
-  return {
-    from,
-    to,
-    now,
-    items: auctions.map((a) => ({
-      id: String(a._id),
-      title: a.artwork?.title ?? 'Artwork',
-      image: imageOf(a.artwork),
-      artist: a.profile?.displayName ?? '',
-      status: a.status,
-      startTime: a.startTime,
-      endTime: a.endTime,
-      price: a.currentPrice,
-      bids: a.bidCount,
-      sold: a.status === AUCTION_STATUS.ENDED && Boolean(a.winner),
-      overdue:
-        a.status === AUCTION_STATUS.ENDED &&
-        a.paymentStatus === AUCTION_PAYMENT.AWAITING &&
-        a.paymentDueAt &&
-        a.paymentDueAt < now,
-      paymentStatus: a.paymentStatus,
-    })),
-  };
 }
 
 /* ---------- money flow: collectors → artworks → artists ---------- */

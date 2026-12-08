@@ -3,15 +3,16 @@ import { useSearchParams } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
-import { AuctionStatusBadge, Badge, Button, Skeleton } from '@/components/ui';
-import { formatDateTime, formatPrice } from '@/lib/format';
+import { Button } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { adminApi } from '@/features/admin/api';
+import { auctionPlaques } from '@/features/admin/adminMath';
 import { usePanel } from '@/features/admin/panels';
 import { Icon } from '@/features/admin/icons';
-import { ReasonDialog, SearchBox, Tabs, Thumb } from '@/features/admin/components';
-import { DataTable, PageHeader, PaymentBadge, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
-import { TimelineHelix, useCan3D } from '@/features/admin/Pages3D';
-import { useAsync } from '@/hooks/useAsync';
+import { ReasonDialog, SearchBox, Tabs } from '@/features/admin/components';
+import { PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
+import { Plaque } from '@/features/admin/HousePlaques';
+import { LotCatalogue } from '@/features/admin/LotCatalogue';
 
 const STATUSES = [
   { value: '', label: 'All' },
@@ -22,18 +23,7 @@ const STATUSES = [
   { value: 'overdue', label: 'Overdue' },
 ];
 
-const COLUMNS = [
-  { key: 'lot', label: 'Lot' },
-  { key: 'status', label: 'Status' },
-  { key: 'price', label: 'Price', className: 'text-right' },
-  { key: 'bids', label: 'Bids', className: 'text-right' },
-  { key: 'leader', label: 'Leader / winner' },
-  { key: 'when', label: 'Ends' },
-  { key: 'payment', label: 'Payment' },
-  { key: 'actions', label: '', className: 'text-right' },
-];
-
-/** /admin/auctions — every auction, with a way to stop one that shouldn't run. */
+/** /admin/auctions — every auction as a catalogue of lots, with a way to stop one that shouldn't run. */
 export default function AdminAuctionsPage() {
   usePageMeta({ title: 'Auctions' });
   const toast = useToast();
@@ -41,12 +31,6 @@ export default function AdminAuctionsPage() {
   const overdue = params.get('overdue') === 'true';
   const status = overdue ? '' : (params.get('status') ?? '');
   const tab = overdue ? 'overdue' : status;
-  const [view, setView] = useQueryFilter('view', 'table');
-  const can3D = useCan3D(768);
-  const timeline = useAsync(
-    (signal) => (view === 'timeline' && can3D ? adminApi.timeline(signal) : Promise.resolve(null)),
-    [view, can3D]
-  );
   const setTab = (value) =>
     setParams(
       (current) => {
@@ -68,8 +52,8 @@ export default function AdminAuctionsPage() {
     [status, overdue, q]
   );
   useReloadOn('auctions', list.reload);
-  const counts = list.meta?.counts ?? {};
-  const all = ['scheduled', 'live', 'ended', 'cancelled'].reduce((sum, k) => sum + (counts[k] ?? 0), 0);
+  const counts = list.meta?.counts;
+  const all = ['scheduled', 'live', 'ended', 'cancelled'].reduce((sum, k) => sum + (counts?.[k] ?? 0), 0);
 
   async function remindAll() {
     setReminding(true);
@@ -92,7 +76,7 @@ export default function AdminAuctionsPage() {
       <PageHeader
         eyebrow="Manage"
         title="Auctions"
-        description="Every auction on ArtBid. Click a row for its bid timeline and payment. Cancel one that breaks the rules; remind winners who haven't paid, or offer an overdue lot to the runner‑up."
+        description="Every auction on ArtBid, as a sale catalogue. Click a lot for its bid timeline and payment. Cancel one that breaks the rules; remind winners who haven't paid, or offer an overdue lot to the runner‑up."
       >
         <div className="flex flex-wrap gap-2">
           {overdue && list.items.length > 0 && (
@@ -111,101 +95,41 @@ export default function AdminAuctionsPage() {
           </Button>
         </div>
       </PageHeader>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-reveal-stagger>
+        {auctionPlaques(counts).map((p) => (
+          <Plaque
+            key={p.key}
+            as="button"
+            type="button"
+            aria-pressed={tab === p.key}
+            onClick={() => setTab(tab === p.key ? '' : p.key)}
+            icon={p.icon}
+            value={counts ? p.value : null}
+            label={p.label}
+            context={counts ? p.context : ' '}
+            attention={p.attention}
+            className={cn(tab === p.key && 'border-accent/60 shadow-glow')}
+          />
+        ))}
+      </div>
+
       <Toolbar>
         <Tabs
           label="Filter by status"
           value={tab}
           onChange={setTab}
-          options={STATUSES.map((s) => ({ ...s, count: s.value ? (counts[s.value] ?? 0) : all || undefined }))}
+          options={STATUSES.map((s) => ({ ...s, count: s.value ? (counts?.[s.value] ?? 0) : all || undefined }))}
         />
-        <div className="flex flex-wrap items-center gap-2">
-          {can3D && (
-            <Tabs
-              label="View"
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'table', label: 'Table' },
-                { value: 'timeline', label: 'Timeline' },
-              ]}
-            />
-          )}
-          {view !== 'timeline' && (
-            <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
-          )}
-        </div>
+        <SearchBox value={q} onChange={setQ} placeholder="Search by artwork title" label="Search auctions" />
       </Toolbar>
 
-      {view === 'timeline' && can3D ? (
-        timeline.data ? (
-          <TimelineHelix data={timeline.data} filter={tab || 'all'} />
-        ) : (
-          <Skeleton className="h-[520px] rounded-xl" />
-        )
-      ) : (
-        <DataTable
-          list={list}
-          columns={COLUMNS}
-          empty={overdue ? 'No overdue payments. Every winner has paid on time.' : 'No auctions match.'}
-          onRowClick={(a) => open('auction', a.id)}
-          row={(a) => [
-            <span key="lot" className="group flex items-center gap-3">
-              <Thumb image={a.image} />
-              <span className="min-w-0">
-                <span className="block max-w-56 truncate text-fg group-hover:text-accent">{a.title}</span>
-                <span className="block text-xs text-fg-subtle">
-                  {a.artist}
-                  {a.artworkHidden && (
-                    <Badge tone="warning" className="ml-2">
-                      Hidden
-                    </Badge>
-                  )}
-                </span>
-              </span>
-            </span>,
-            <span key="s">
-              <AuctionStatusBadge status={a.status} />
-              {a.status === 'cancelled' && a.cancelledBy === 'admin' && (
-                <span className="mt-1 block max-w-40 truncate text-xs text-fg-subtle" title={a.cancelReason}>
-                  By an admin: {a.cancelReason}
-                </span>
-              )}
-            </span>,
-            <span key="p" className="tabular-nums text-fg">
-              {formatPrice(a.currentPrice)}
-            </span>,
-            <span key="b" className="tabular-nums">
-              {a.bidCount}
-            </span>,
-            <span key="l" className="text-fg-muted">
-              {a.leader ?? '—'}
-            </span>,
-            <span key="w" className="whitespace-nowrap text-xs text-fg-muted">
-              {formatDateTime(a.status === 'scheduled' ? a.startTime : a.endTime)}
-              {a.status === 'scheduled' && <span className="block text-fg-subtle">opens</span>}
-            </span>,
-            a.overdue ? (
-              <Badge key="pay" tone="danger">
-                Overdue
-              </Badge>
-            ) : (
-              <span key="pay">
-                {a.status !== 'ended' ? null : a.leader ? (
-                  // lots won before payments were tracked can still be paid: they're awaiting too
-                  <PaymentBadge status={a.paymentStatus === 'none' ? 'awaiting' : a.paymentStatus} />
-                ) : (
-                  <span className="text-xs text-fg-subtle">No sale</span>
-                )}
-              </span>
-            ),
-            ['scheduled', 'live'].includes(a.status) ? (
-              <Button key="x" size="sm" variant="ghost-danger" onClick={() => setCancelling(a)}>
-                Cancel
-              </Button>
-            ) : null,
-          ]}
-        />
-      )}
+      <LotCatalogue
+        list={list}
+        empty={overdue ? 'No overdue payments. Every winner has paid on time.' : 'No auctions match.'}
+        onOpen={(a) => open('auction', a.id)}
+        onCancel={setCancelling}
+      />
 
       <ReasonDialog
         open={Boolean(cancelling)}
@@ -221,7 +145,11 @@ export default function AdminAuctionsPage() {
         onConfirm={async ({ reason }) => {
           const result = await adminApi.cancelAuction(cancelling.id, reason);
           list.updateItem(cancelling.id, (item) => ({ ...item, ...result }));
-          toast.show({ tone: 'success', title: 'Auction cancelled', message: 'The artist and bidders have been told.' });
+          toast.show({
+            tone: 'success',
+            title: 'Auction cancelled',
+            message: 'The artist and bidders have been told.',
+          });
         }}
       />
     </div>

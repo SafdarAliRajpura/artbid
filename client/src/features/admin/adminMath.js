@@ -219,15 +219,6 @@ export function lightRadius(count, max, { empty = 0.035, min = 0.045, top = 0.23
   return min + (top - min) * Math.sqrt(Math.min(1, count / max));
 }
 
-/**
- * Where a moment sits on the auction timeline helix: one turn per week, rising with time,
- * "now" at height 0 and angle 0.
- */
-export function helixPoint(time, now, { radius = 6, turnMs = 7 * 86_400_000, risePerTurn = 2.2 } = {}) {
-  const turns = (new Date(time).getTime() - new Date(now).getTime()) / turnMs;
-  const angle = turns * Math.PI * 2;
-  return { x: Math.sin(angle) * radius, y: turns * risePerTurn, z: Math.cos(angle) * radius, angle, turns };
-}
 
 /** A small seeded random generator, so layouts come out the same every time. */
 function seeded(seed) {
@@ -386,4 +377,62 @@ export function paymentPlaques(totals, format) {
       attention: failed > 0,
     },
   ];
+}
+
+/* ---------- auctions: the lot catalogue ---------- */
+
+/** The Auctions page's plaques, from the listing's counts by status; each one filters the catalogue. */
+export function auctionPlaques(counts = {}) {
+  const n = (key) => counts[key] ?? 0;
+  const lots = (k) => `${k} lot${k === 1 ? '' : 's'}`;
+  return [
+    {
+      key: 'live',
+      label: 'Live now',
+      icon: 'live',
+      value: n('live'),
+      context: n('live') ? 'Taking bids right now' : 'Nothing running',
+    },
+    {
+      key: 'scheduled',
+      label: 'Upcoming',
+      icon: 'clock',
+      value: n('scheduled'),
+      context: n('scheduled') ? 'Waiting to open' : 'None scheduled',
+    },
+    {
+      key: 'ended',
+      label: 'Ended',
+      icon: 'hammer',
+      value: n('ended'),
+      context: n('cancelled') ? `${lots(n('cancelled'))} cancelled as well` : 'None cancelled',
+    },
+    {
+      key: 'overdue',
+      label: 'Overdue',
+      icon: 'coin',
+      value: n('overdue'),
+      context: n('overdue') ? "Winners who haven't paid in time" : 'Every winner has paid',
+      attention: n('overdue') > 0,
+    },
+  ];
+}
+
+/** What a lot card says above its price, and which price it shows. */
+export function lotPrice(a) {
+  if (a.status === 'scheduled') return { label: 'Starting at', amount: a.startingPrice ?? a.currentPrice };
+  if (a.status === 'live') return { label: a.bidCount ? 'Current bid' : 'Starting at', amount: a.currentPrice };
+  if (a.status === 'cancelled') return { label: 'Stopped at', amount: a.currentPrice };
+  return { label: a.leader ? 'Sold for' : 'Closed at', amount: a.currentPrice };
+}
+
+/** A short "time left": 2d 4h, 3h 12m, 14m 05s. */
+export function shortLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(s / 86_400);
+  const h = Math.floor((s % 86_400) / 3_600);
+  const m = Math.floor((s % 3_600) / 60);
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${m}m`;
+  return `${m}m ${String(s % 60).padStart(2, '0')}s`;
 }

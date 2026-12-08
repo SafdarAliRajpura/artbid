@@ -18,7 +18,6 @@ router.get('/search', validate({ query: s.searchQuery }), c.search);
 router.get('/health', c.health);
 router.get('/constellation', validate({ query: s.constellationQuery }), c.constellation);
 router.get('/bid-heatmap', validate({ query: s.heatmapQuery }), c.bidHeatmap);
-router.get('/timeline', c.timeline);
 router.get('/money-flow', validate({ query: s.flowQuery }), c.moneyFlow);
 router.get('/export/:kind', validate({ params: s.exportParams, query: s.exportQuery }), c.exportList);
 

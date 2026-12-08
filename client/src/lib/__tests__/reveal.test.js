@@ -66,6 +66,23 @@ describe('site-wide reveal', () => {
     expect(document.documentElement.classList.contains('reveal-ready')).toBe(false);
   });
 
+  it('keeps a revealed element shown when its class is rewritten, without replaying the entrance', async () => {
+    const { IO, fire } = fakeObserver();
+    vi.stubGlobal('IntersectionObserver', IO);
+    document.body.innerHTML = '<div data-reveal-stagger><button id="card" class="plaque"></button></div>';
+    const stop = startReveal();
+    const card = document.getElementById('card');
+    fire([card]);
+
+    // what React does when the card's className changes after its data arrives
+    card.className = 'plaque border-warning';
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(card.classList.contains('is-revealed')).toBe(true);
+    expect(card.classList.contains('border-warning')).toBe(true);
+    expect(card.style.animation).toBe('none');
+    stop();
+  });
+
   it('fades images in once they load', () => {
     const { IO } = fakeObserver();
     vi.stubGlobal('IntersectionObserver', IO);
