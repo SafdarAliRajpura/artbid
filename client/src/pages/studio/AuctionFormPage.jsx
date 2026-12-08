@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
+import { PriceGuide } from '@/features/ai/PriceGuide';
 import { artistsApi } from '@/features/artists/api';
 import { auctionsApi } from '@/features/auctions/api';
 import { Alert, Button, Card, EmptyState, Input, PageLoader, Price } from '@/components/ui';
@@ -257,6 +258,13 @@ export default function AuctionFormPage() {
               hint={form.startingPrice ? `Opening bid: ${formatPrice(form.startingPrice)}` : 'The first bid must be at least this amount.'}
               required
             />
+            {selected && (
+              <PriceGuide
+                medium={selected.medium}
+                current={form.startingPrice}
+                onUse={(value) => set('startingPrice', value)}
+              />
+            )}
             <div className="space-y-3">
               <p className="text-sm font-medium text-fg">Minimum increment</p>
               <div className="flex flex-wrap gap-2">

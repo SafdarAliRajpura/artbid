@@ -12,7 +12,11 @@ export function loadSite() {
   const promise = api
     .get('/site')
     .then(unwrap)
-    .catch(() => ({ announcement: null, curation: { featuredAuctionId: null, spotlightSlug: null, pinnedArtworkIds: [] } }));
+    .catch(() => ({
+      announcement: null,
+      curation: { featuredAuctionId: null, spotlightSlug: null, pinnedArtworkIds: [] },
+      ai: false,
+    }));
   cache = { at: Date.now(), promise };
   return promise;
 }

@@ -9,6 +9,8 @@ import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { MEDIUMS, mediumLabel, parseTags } from '@/lib/media';
 import { responsiveImage } from '@/lib/images';
+import { AiDraftPanel } from '@/features/ai/AiDraftPanel';
+import { useAiEnabled } from '@/features/ai/useAiEnabled';
 
 const CURRENT_YEAR = new Date().getFullYear();
 const EMPTY = { title: '', medium: '', year: '', description: '', tags: '', width: '', height: '' };
@@ -46,6 +48,7 @@ export default function ArtworkFormPage() {
   const isEdit = Boolean(artworkId);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const ai = useAiEnabled();
 
   const existing = useAsync(
     (signal) => (isEdit ? artworksApi.get(artworkId, signal) : Promise.resolve(null)),
@@ -183,6 +186,17 @@ export default function ArtworkFormPage() {
         <section className="space-y-5">
           <h2 className="eyebrow text-fg-subtle">Details</h2>
           {formError && <Alert>{formError}</Alert>}
+
+          {ai && !isEdit && (
+            <AiDraftPanel
+              file={files[0]}
+              form={form}
+              setForm={setForm}
+              clearErrors={(fields) =>
+                setErrors((current) => ({ ...current, ...Object.fromEntries(fields.map((f) => [f, undefined])) }))
+              }
+            />
+          )}
 
           <Input label="Title" value={form.title} onChange={update('title')} error={errors.title} required maxLength={120} />
 

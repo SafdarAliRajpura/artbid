@@ -1,0 +1,257 @@
+import { Artwork, Auction } from '../../models/index.js';
+import { AUCTION_STATUS, MEDIUMS } from '../../config/constants.js';
+import { PROFILE_PUBLIC_FIELDS } from '../artwork.service.js';
+import { askJson } from './claude.js';
+
+/**
+ * "Ask the gallery": a sentence ("a calm blue seascape under ₹30k, ending today") becomes
+ * filters (Claude reads it), then the server ranks the public artworks against them: words in
+ * the title, tags, description, artist and curator's keywords, the work's main colour, its
+ * price and when its auction ends.
+ */
+
+const STATUSES = ['available', 'in_auction', 'sold'];
+const SORTS = ['relevance', 'price_low', 'price_high', 'ending_soon', 'newest'];
+
+const PLAN_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['summary', 'keywords', 'mediums', 'colors', 'status', 'minPrice', 'maxPrice', 'endingWithinHours', 'sort'],
+  properties: {
+    summary: { type: 'string', description: 'What is being looked for, in under 12 words' },
+    keywords: { type: 'array', items: { type: 'string' } },
+    mediums: { type: 'array', items: { type: 'string', enum: MEDIUMS } },
+    colors: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'hex'],
+        properties: { name: { type: 'string' }, hex: { type: 'string' } },
+      },
+    },
+    status: { anyOf: [{ type: 'string', enum: STATUSES }, { type: 'null' }] },
+    minPrice: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+    maxPrice: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+    endingWithinHours: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
+    sort: { type: 'string', enum: SORTS },
+  },
+};
+
+const PLAN_SYSTEM = `You turn a collector's request into search filters for ArtBid, an online art auction house in India (prices in rupees). Reply with:
+- summary: what they're looking for, under 12 words, sentence case, no full stop ("Calm blue seascapes under ₹30,000, closing today").
+- keywords: 4-12 single lowercase words to match against titles, tags, descriptions and artist names: the subjects, places, styles, moods and artist surnames asked for, each with close synonyms (a "seascape" also gives sea, ocean, waves, coast, beach). Leave out words already covered by the other filters (colours, prices, mediums, "art", "painting").
+- mediums: any of ${MEDIUMS.join(', ')} the request names or clearly implies ("oil" means painting, "woodblock" means printmaking); otherwise none.
+- colors: up to 3 colours asked for, each with a typical hex code.
+- status: "in_auction" for anything that can be bid on now or soon, "available" for works not yet offered, "sold" for past sales; null if not said.
+- minPrice / maxPrice: whole rupees ("30k" = 30000, "1.5 lakh" = 150000); null if not said.
+- endingWithinHours: for "ending today/tonight/soon" (24), "this week" (168) and similar; null otherwise.
+- sort: relevance unless they ask for cheapest (price_low), most expensive (price_high), ending soonest (ending_soon) or newest.
+If the request is not about finding art, return empty filters and a summary of "Everything in the gallery".`;
+
+/* ---------- reading the request (kept for a while: the same words give the same filters) ---------- */
+
+const plans = new Map();
+const PLAN_TTL_MS = 30 * 60_000;
+
+const word = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}-]/gu, '');
+
+/** Claude's reading of the request, made safe: known values only, sensible ranges. */
+function tidyPlan(raw) {
+  const price = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : null);
+  let minPrice = price(raw.minPrice);
+  let maxPrice = price(raw.maxPrice);
+  if (minPrice && maxPrice && minPrice > maxPrice) [minPrice, maxPrice] = [maxPrice, minPrice];
+  const hours = Number.isFinite(raw.endingWithinHours) ? Math.min(Math.max(raw.endingWithinHours, 1), 24 * 30) : null;
+  return {
+    summary:
+      String(raw.summary ?? '')
+        .trim()
+        .slice(0, 100) || 'Everything in the gallery',
+    keywords: [...new Set((raw.keywords ?? []).map(word).filter((w) => w.length >= 2))].slice(0, 16),
+    mediums: [...new Set((raw.mediums ?? []).filter((m) => MEDIUMS.includes(m)))],
+    colors: (raw.colors ?? [])
+      .filter((c) => /^#[0-9a-f]{6}$/i.test(c?.hex ?? ''))
+      .slice(0, 3)
+      .map((c) => ({
+        name: String(c.name ?? '')
+          .toLowerCase()
+          .trim()
+          .slice(0, 30),
+        hex: c.hex.toLowerCase(),
+      })),
+    status: STATUSES.includes(raw.status) ? raw.status : hours ? 'in_auction' : null,
+    minPrice,
+    maxPrice,
+    endingWithinHours: hours,
+    sort: SORTS.includes(raw.sort) ? raw.sort : 'relevance',
+  };
+}
+
+export async function readRequest(q) {
+  const key = q.toLowerCase().replace(/\s+/g, ' ').trim();
+  const kept = plans.get(key);
+  if (kept && Date.now() - kept.at < PLAN_TTL_MS) return kept.plan;
+  const raw = await askJson({
+    label: 'search',
+    system: PLAN_SYSTEM,
+    content: [{ type: 'text', text: q }],
+    schema: PLAN_SCHEMA,
+    effort: 'low',
+    maxTokens: 2000,
+  });
+  const plan = tidyPlan(raw);
+  plans.set(key, { plan, at: Date.now() });
+  if (plans.size > 300) plans.delete(plans.keys().next().value);
+  return plan;
+}
+
+/* ---------- ranking ---------- */
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+/** Colour → OKLab, where straight-line distance is close to how different two colours look. */
+export function oklab(hex) {
+  const lin = rgb(hex).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = lin;
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787995 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+export function colourDistance(a, b) {
+  const [la, aa, ba] = oklab(a);
+  const [lb, ab, bb] = oklab(b);
+  // lightness matters less than hue here: "blue" means any blue, dark or light
+  return Math.hypot((la - lb) * 0.5, aa - ab, ba - bb);
+}
+
+const COLOUR_MATCH = 0.16;
+
+/** How well one artwork matches: a score and the reasons, or null if it doesn't. */
+export function scoreArtwork(work, plan) {
+  const fields = [
+    [work.title, 3],
+    [work.profile?.displayName, 3],
+    [(work.curatorNote?.keywords ?? []).join(' '), 2.5],
+    [(work.tags ?? []).join(' '), 2],
+    [work.description, 1],
+  ].map(([text, weight]) => [String(text ?? '').toLowerCase(), weight]);
+
+  let score = 0;
+  const matched = [];
+  for (const kw of plan.keywords) {
+    // a word's start, plurals folded in: "waves" finds "Wave", "sea" finds "seascape"
+    const stem = kw.length > 4 ? kw.replace(/(es|s)$/, '') : kw;
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${stem.replace(/[-]/g, '\\-')}`, 'u');
+    const best = Math.max(0, ...fields.filter(([text]) => pattern.test(text)).map(([, w]) => w));
+    if (best) {
+      score += best;
+      matched.push(kw);
+    }
+  }
+
+  // its main colours: the curator's palette when there is one, else the colour of the image
+  const tones = [...(work.curatorNote?.palette ?? []).map((c) => c.hex), work.images?.[0]?.color].filter(Boolean);
+  const colours = [];
+  for (const colour of plan.colors) {
+    const nearest = Math.min(...tones.map((t) => colourDistance(t, colour.hex)));
+    if (nearest < COLOUR_MATCH) {
+      score += 3 * (1 - nearest / COLOUR_MATCH);
+      colours.push(colour.name);
+    }
+  }
+
+  const wanted = plan.keywords.length + plan.colors.length;
+  if (wanted && !score) return null;
+  return { score, matched, colours };
+}
+
+/** The price a collector would see: the live bid, the opening bid, or what it sold for. */
+const priceOf = (lot) =>
+  lot ? (lot.status === AUCTION_STATUS.SCHEDULED ? lot.startingPrice : lot.currentPrice) : null;
+
+/** Runs a plan against the gallery: the best 24 public artworks, with why each one matched. */
+export async function runPlan(plan, { now = new Date(), limit = 24 } = {}) {
+  const filter = { hidden: { $ne: true } };
+  if (plan.mediums.length) filter.medium = { $in: plan.mediums };
+  if (plan.status) filter.status = plan.status;
+
+  const works = await Artwork.find(filter)
+    .select('+curatorNote')
+    .sort({ createdAt: -1 })
+    .limit(1000)
+    .populate('profile', PROFILE_PUBLIC_FIELDS);
+
+  const lots = await Auction.aggregate([
+    { $match: { artwork: { $in: works.map((w) => w._id) }, status: { $ne: AUCTION_STATUS.CANCELLED } } },
+    { $sort: { createdAt: -1 } },
+    {
+      $group: {
+        _id: '$artwork',
+        id: { $first: '$_id' },
+        status: { $first: '$status' },
+        startingPrice: { $first: '$startingPrice' },
+        currentPrice: { $first: '$currentPrice' },
+        endTime: { $first: '$endTime' },
+      },
+    },
+  ]);
+  const lotOf = new Map(lots.map((l) => [String(l._id), l]));
+  const until = plan.endingWithinHours ? new Date(now.getTime() + plan.endingWithinHours * 3_600_000) : null;
+
+  const hits = [];
+  for (const work of works) {
+    const lot = lotOf.get(String(work._id));
+    const price = priceOf(lot);
+    if ((plan.minPrice || plan.maxPrice) && price == null) continue;
+    if (plan.minPrice && price < plan.minPrice) continue;
+    if (plan.maxPrice && price > plan.maxPrice) continue;
+    if (until && !(lot?.status === AUCTION_STATUS.LIVE && lot.endTime > now && lot.endTime <= until)) continue;
+    const match = scoreArtwork(work, plan);
+    if (!match) continue;
+    hits.push({ work, lot, price, ...match });
+  }
+
+  const by = {
+    relevance: (a, b) => b.score - a.score,
+    price_low: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
+    price_high: (a, b) => (b.price ?? -1) - (a.price ?? -1),
+    ending_soon: (a, b) => (a.lot?.endTime ?? Infinity) - (b.lot?.endTime ?? Infinity),
+    newest: (a, b) => b.work.createdAt - a.work.createdAt,
+  };
+  hits.sort((a, b) => by[plan.sort](a, b) || b.score - a.score);
+
+  return {
+    total: hits.length,
+    items: hits.slice(0, limit).map(({ work, lot, price, matched, colours }) => {
+      const { curatorNote, ...json } = work.toJSON();
+      return {
+        ...json,
+        match: {
+          words: matched.slice(0, 4),
+          colours,
+          mood: curatorNote?.mood ?? '',
+          price,
+          auction: lot ? { id: String(lot.id), status: lot.status, endTime: lot.endTime } : null,
+        },
+      };
+    }),
+  };
+}
+
+/** POST /api/ai/search */
+export async function askTheGallery(q) {
+  const plan = await readRequest(q);
+  const { items, total } = await runPlan(plan);
+  return { query: q, plan, total, items };
+}

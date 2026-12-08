@@ -56,6 +56,25 @@ const artworkSchema = new Schema(
     hidden: { type: Boolean, default: false, index: true },
     hiddenReason: { type: String, trim: true, maxlength: 300, default: '' },
     hiddenAt: { type: Date, default: null },
+    // the AI curator's note (written once, then kept); left out of queries unless asked for
+    curatorNote: {
+      type: new Schema(
+        {
+          text: { type: String, trim: true, maxlength: 1200 },
+          mood: { type: String, trim: true, maxlength: 60 },
+          palette: {
+            type: [{ _id: false, name: { type: String, maxlength: 30 }, hex: { type: String, match: /^#[0-9a-f]{6}$/i } }],
+            default: [],
+          },
+          keywords: { type: [{ type: String, lowercase: true, trim: true, maxlength: 30 }], default: [] },
+          model: { type: String, default: '' },
+          generatedAt: { type: Date, default: Date.now },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+      select: false,
+    },
   },
   { timestamps: true }
 );

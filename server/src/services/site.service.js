@@ -3,6 +3,7 @@ import { ArtistProfile, Artwork, Auction, siteSettings } from '../models/index.j
 import { ADMIN_ACTIONS, AUCTION_STATUS } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logAction } from './admin.service.js';
+import { aiEnabled } from './ai/claude.js';
 
 /**
  * Site-wide choices: the announcement banner and the homepage's featured lot, artist of the week
@@ -53,6 +54,8 @@ export async function publicSite() {
       spotlightSlug: spotlight?.slug ?? null,
       pinnedArtworkIds: s.pinnedArtworks.map(String).filter((id) => visible.has(id)), // in the admin's order
     },
+    // the AI curator and Ask the gallery are on (the site hides them when they're not)
+    ai: aiEnabled(),
   };
 }
 

@@ -5,6 +5,8 @@ import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { saveImages, deleteImage } from '../services/storage/index.js';
 import { BIDDER_PUBLIC_FIELDS, publicAuction } from '../utils/bidderAlias.js';
+import { aiEnabled } from '../services/ai/claude.js';
+import { noteInBackground } from '../services/ai/curator.js';
 
 async function findOwnedArtwork(req) {
   const artwork = await Artwork.findById(req.valid.params.id);
@@ -92,6 +94,8 @@ export async function createArtwork(req, res) {
 
     await artwork.populate('profile', PROFILE_PUBLIC_FIELDS);
     created(res, artwork);
+    // the curator writes its note now, so the artwork's page has one ready
+    if (aiEnabled()) noteInBackground(artwork._id);
   } catch (err) {
     await Promise.allSettled(images.map((img) => deleteImage(img.publicId)));
     throw err;

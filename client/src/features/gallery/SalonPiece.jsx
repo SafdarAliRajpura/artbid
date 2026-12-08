@@ -9,7 +9,7 @@ import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 const DEPTHS = [0.55, -0.35, 0.9, -0.7, 0.25, -0.9, 0.7, -0.15, 0.4, -0.55, 1, -0.4];
 
 /** A frameless, art-first tile with a museum-style wall label. Clicking the image opens quick view. */
-export function SalonPiece({ artwork, index = 0, onQuickView }) {
+export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
   const cover = artwork.coverImage ?? artwork.images?.[0];
   const artist = artwork.profile?.displayName;
   const inAuction = artwork.status === 'in_auction';
@@ -72,6 +72,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView }) {
             <p className="mt-1 truncate text-[0.625rem] uppercase tracking-[0.14em] text-fg-subtle sm:text-[0.6875rem]">
               {mediumLabel(artwork.medium)}
             </p>
+            {note && <p className="mt-1 truncate text-xs text-accent">{note}</p>}
           </div>
           {sold && (
             // The gallery convention: a red dot on the label means the work has sold.

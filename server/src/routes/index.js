@@ -13,6 +13,7 @@ import paymentRoutes from './payment.routes.js';
 import contactRoutes from './contact.routes.js';
 import adminRoutes from './admin.routes.js';
 import siteRoutes from './site.routes.js';
+import aiRoutes from './ai.routes.js';
 
 const router = Router();
 
@@ -27,6 +28,7 @@ router.use('/payments', paymentRoutes);
 router.use('/contact', contactRoutes);
 router.use('/admin', adminRoutes);
 router.use('/site', siteRoutes);
+router.use('/ai', aiRoutes);
 
 // Dev-only endpoints to verify role guards
 if (!env.isProd) {

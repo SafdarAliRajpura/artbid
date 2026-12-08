@@ -87,3 +87,28 @@ export const paymentLimiter = rateLimit({
     error: { message: 'Too many payment attempts. Please wait a moment and try again.' },
   },
 });
+
+/** 20 AI drafts per hour per artist: each reads a photo, so they're the dearest AI call. */
+export const aiDraftLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => `ai-draft:${req.user._id}`,
+  message: {
+    success: false,
+    error: { message: "You've asked the AI for a lot of drafts this hour. Please try again a little later." },
+  },
+});
+
+/** 30 gallery questions per 15 minutes per network. */
+export const aiSearchLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: { message: "You've asked the gallery a lot of questions. Please wait a few minutes and try again." },
+  },
+});

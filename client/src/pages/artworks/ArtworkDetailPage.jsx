@@ -4,6 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { artworksApi } from '@/features/artworks/api';
 import { ArtworkAuctionPanel } from '@/features/artworks/ArtworkAuctionPanel';
+import { CuratorNote } from '@/features/ai/CuratorNote';
+import { useAiEnabled } from '@/features/ai/useAiEnabled';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
 import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
@@ -35,6 +37,7 @@ export default function ArtworkDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const ai = useAiEnabled();
   const { status, data: artwork, error, reload } = useAsync(
     (signal) => artworksApi.get(artworkId, signal),
     [artworkId]
@@ -205,6 +208,8 @@ export default function ArtworkDetailPage() {
               <p className="mt-3 whitespace-pre-line leading-relaxed text-fg-muted">{artwork.description}</p>
             </section>
           )}
+
+          {ai && !artwork.hidden && <CuratorNote artworkId={artwork.id} />}
 
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-sm">
             {details.map(([label, value]) => (
