@@ -29,6 +29,9 @@ export function AskTheGallery({ ask, result, onAsk, onClear }) {
   const narrow = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches;
   const thinking = Boolean(ask) && result.status === 'loading';
   const plan = result.data?.plan;
+  // filters the AI guessed that matched nothing, so the search set them aside
+  const used = new Set(planChips(plan).map((c) => c.key));
+  const setAside = planChips(result.data?.asked).filter((c) => !used.has(c.key));
 
   return (
     <section aria-label="Ask the gallery" className="space-y-3">
@@ -106,6 +109,11 @@ export function AskTheGallery({ ask, result, onAsk, onClear }) {
                   </li>
                 ))}
               </ul>
+              {setAside.length > 0 && (
+                <p className="order-last basis-full text-xs text-fg-subtle">
+                  Nothing matched all of that, so this leaves out: {setAside.map((c) => c.label).join(' · ')}
+                </p>
+              )}
             </>
           )}
           <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={onClear}>

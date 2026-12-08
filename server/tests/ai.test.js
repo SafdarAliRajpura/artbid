@@ -6,7 +6,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Artwork, Auction } from '../src/models/index.js';
 import { UPLOAD_DIR } from '../src/config/paths.js';
 import { setAiClient } from '../src/services/ai/model.js';
-import { colourDistance, scoreArtwork } from '../src/services/ai/search.js';
+import { colourCloseness, colourDistance, scoreArtwork } from '../src/services/ai/search.js';
 import { app, createAuctionDoc, createUser, loginAgent } from './helpers.js';
 
 /** A stand-in for Gemini: answers each kind of request with a fixed JSON reply. */
@@ -236,11 +236,60 @@ describe('Ask the gallery', () => {
     expect(res.body.data.items.map((w) => w.id)).toEqual([String(soon._id), String(later._id)]);
   });
 
-  it('compares colours the way eyes do', () => {
+  it('sets aside the filters it guessed when nothing matches them all', async () => {
+    replies.search = {
+      summary: 'Calm blue seascapes under ₹45,000',
+      keywords: ['sea', 'ocean', 'black-and-white'],
+      mediums: ['painting'], // guessed from "seascapes"
+      colors: [{ name: 'blue', hex: '#0000ff' }], // a screen blue, not a painting's
+      status: 'in_auction', // never asked for
+      minPrice: null,
+      maxPrice: 45000,
+      endingWithinHours: null,
+      sort: 'relevance',
+    };
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    // a muted blue print that isn't on auction: matches the words, the colour and the price
+    const { artwork: print } = await createAuctionDoc({
+      artist,
+      profile,
+      startingPrice: 20000,
+      status: 'scheduled',
+      startedAgoMs: -86_400_000,
+      endsInMs: 2 * 86_400_000,
+    });
+    await Artwork.updateOne(
+      { _id: print._id },
+      {
+        title: 'Evening Sea',
+        medium: 'printmaking',
+        status: 'available',
+        images: [{ url: 'https://example.com/s.webp', width: 8, height: 6, color: '#4a6a8a' }],
+      }
+    );
+
+    const res = await request(app).post('/api/ai/search').send({ q: 'calm blue seascapes under 45k' }).expect(200);
+    const { asked, plan, items } = res.body.data;
+    expect(asked).toMatchObject({ status: 'in_auction', mediums: ['painting'] });
+    expect(plan).toMatchObject({ status: null, mediums: [], maxPrice: 45000, colors: [{ name: 'blue' }] });
+    expect(items.map((w) => w.id)).toEqual([String(print._id)]);
+    expect(items[0].match).toMatchObject({ words: ['sea'], colours: ['blue'], price: 20000 });
+  });
+
+  it('matches colour names by hue, and words by their start', () => {
+    expect(colourCloseness('#4a6a8a', '#0000ff')).toBeGreaterThan(0.3); // a muted blue is still blue
+    expect(colourCloseness('#1f3a6b', '#0000ff')).toBeGreaterThan(0.8);
+    for (const other of ['#c8963c', '#808080', '#2f7f7f', '#6a4a9a']) expect(colourCloseness(other, '#0000ff')).toBe(0);
+    expect(colourCloseness('#c8963c', '#d4a017')).toBeGreaterThan(0.5); // ochre is gold enough
+    expect(colourCloseness('#1a1a1a', '#000000')).toBeGreaterThan(0.3);
+    expect(colourCloseness('#f5f5f0', '#000000')).toBe(0);
     expect(colourDistance('#2a5bd7', '#3a62c9')).toBeLessThan(0.1);
-    expect(colourDistance('#2a5bd7', '#e0a040')).toBeGreaterThan(0.2);
-    const plan = { keywords: ['harbour'], colors: [] };
+
+    const plan = { keywords: ['harbour', 'black-and-white'], colors: [] };
     expect(scoreArtwork({ title: 'Harbourside', tags: [] }, plan)).toMatchObject({ matched: ['harbour'] });
+    expect(scoreArtwork({ title: 'Mountain', tags: ['black-and-white'] }, plan)).toMatchObject({
+      matched: ['black-and-white'],
+    });
     expect(scoreArtwork({ title: 'Mountain', tags: [] }, plan)).toBeNull();
   });
 });

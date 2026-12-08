@@ -41,9 +41,9 @@ const PLAN_SCHEMA = {
 const PLAN_SYSTEM = `You turn a collector's request into search filters for ArtBid, an online art auction house in India (prices in rupees). Reply with:
 - summary: what they're looking for, under 12 words, sentence case, no full stop ("Calm blue seascapes under ₹30,000, closing today").
 - keywords: 4-12 single lowercase words to match against titles, tags, descriptions and artist names: the subjects, places, styles, moods and artist surnames asked for, each with close synonyms (a "seascape" also gives sea, ocean, waves, coast, beach). Leave out words already covered by the other filters (colours, prices, mediums, "art", "painting").
-- mediums: any of ${MEDIUMS.join(', ')} the request names or clearly implies ("oil" means painting, "woodblock" means printmaking); otherwise none.
-- colors: up to 3 colours asked for, each with a typical hex code.
-- status: "in_auction" for anything that can be bid on now or soon, "available" for works not yet offered, "sold" for past sales; null if not said.
+- mediums: any of ${MEDIUMS.join(', ')} only when the request names a medium or technique ("oil" or "watercolour" means painting, "photo" means photography, "woodblock" or "etching" means printmaking). A subject is not a medium: seascapes, portraits and landscapes can be any medium, so leave mediums empty for them.
+- colors: up to 3 colours asked for, each with the hex of how that colour typically looks in a painting (a muted, natural shade, not a pure screen colour like #0000ff).
+- status: only when they ask about it: "in_auction" for "on auction", "live", "can bid now", "available to bid"; "available" for works not yet offered; "sold" for past sales. Otherwise null.
 - minPrice / maxPrice: whole rupees ("30k" = 30000, "1.5 lakh" = 150000); null if not said.
 - endingWithinHours: for "ending today/tonight/soon" (24), "this week" (168) and similar; null otherwise.
 - sort: relevance unless they ask for cheapest (price_low), most expensive (price_high), ending soonest (ending_soon) or newest.
@@ -128,14 +128,35 @@ export function oklab(hex) {
   ];
 }
 
+/** Colour → [lightness, chroma, hue in degrees] (OKLCh). */
+export function oklch(hex) {
+  const [l, a, b] = oklab(hex);
+  return [l, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
+}
+
+const NEUTRAL = 0.04; // below this chroma a colour reads as grey, black or white
+const HUE_SPAN = 32; // degrees either side that still read as the same colour name
+
+/**
+ * How closely a work's tone matches a wanted colour, 0 (not at all) to 1. Colour names are
+ * hues: "blue" is any clearly blue tone, muted or bright, dark or light. Black, white and grey
+ * match on lightness among the near-greys.
+ */
+export function colourCloseness(tone, wanted) {
+  const [lt, ct, ht] = oklch(tone);
+  const [lw, cw, hw] = oklch(wanted);
+  if (cw < NEUTRAL) return ct < NEUTRAL * 1.75 ? Math.max(0, 1 - Math.abs(lt - lw) / 0.4) : 0;
+  if (ct < NEUTRAL * 0.75) return 0;
+  const apart = Math.min(Math.abs(ht - hw), 360 - Math.abs(ht - hw));
+  return Math.max(0, 1 - apart / HUE_SPAN);
+}
+
 export function colourDistance(a, b) {
   const [la, aa, ba] = oklab(a);
   const [lb, ab, bb] = oklab(b);
   // lightness matters less than hue here: "blue" means any blue, dark or light
   return Math.hypot((la - lb) * 0.5, aa - ab, ba - bb);
 }
-
-const COLOUR_MATCH = 0.16;
 
 /** How well one artwork matches: a score and the reasons, or null if it doesn't. */
 export function scoreArtwork(work, plan) {
@@ -152,7 +173,8 @@ export function scoreArtwork(work, plan) {
   for (const kw of plan.keywords) {
     // a word's start, plurals folded in: "waves" finds "Wave", "sea" finds "seascape"
     const stem = kw.length > 4 ? kw.replace(/(es|s)$/, '') : kw;
-    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${stem.replace(/[-]/g, '\\-')}`, 'u');
+    // keywords are letters, digits and hyphens only (see word()), so they're safe in a pattern
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${stem}`, 'u');
     const best = Math.max(0, ...fields.filter(([text]) => pattern.test(text)).map(([, w]) => w));
     if (best) {
       score += best;
@@ -164,9 +186,9 @@ export function scoreArtwork(work, plan) {
   const tones = [...(work.curatorNote?.palette ?? []).map((c) => c.hex), work.images?.[0]?.color].filter(Boolean);
   const colours = [];
   for (const colour of plan.colors) {
-    const nearest = Math.min(...tones.map((t) => colourDistance(t, colour.hex)));
-    if (nearest < COLOUR_MATCH) {
-      score += 3 * (1 - nearest / COLOUR_MATCH);
+    const closest = Math.max(0, ...tones.map((t) => colourCloseness(t, colour.hex)));
+    if (closest > 0) {
+      score += 1 + 2 * closest;
       colours.push(colour.name);
     }
   }
@@ -249,9 +271,28 @@ export async function runPlan(plan, { now = new Date(), limit = 24 } = {}) {
   };
 }
 
-/** POST /api/ai/search */
+/**
+ * Filters the AI may have guessed rather than been given, set aside one at a time (in this
+ * order) when nothing matches everything. Words and prices are what people actually typed, so
+ * those stay.
+ */
+const LOOSEN = [
+  (p) => (p.status && !p.endingWithinHours ? { ...p, status: null } : null),
+  (p) => (p.mediums.length ? { ...p, mediums: [] } : null),
+  (p) => (p.colors.length && p.keywords.length ? { ...p, colors: [] } : null),
+];
+
+/** POST /api/ai/search. `asked` is the AI's full reading; `plan` is what was used. */
 export async function askTheGallery(q) {
-  const plan = await readRequest(q);
-  const { items, total } = await runPlan(plan);
-  return { query: q, plan, total, items };
+  const asked = await readRequest(q);
+  let plan = asked;
+  let found = await runPlan(plan);
+  for (const loosen of LOOSEN) {
+    if (found.total) break;
+    const looser = loosen(plan);
+    if (!looser) continue;
+    plan = looser;
+    found = await runPlan(plan);
+  }
+  return { query: q, asked, plan, total: found.total, items: found.items };
 }
