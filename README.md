@@ -10,7 +10,7 @@ A live auction house for original art. Artists hang their work and run timed auc
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-368_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-371_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,7 +52,7 @@ A live auction house for original art. Artists hang their work and run timed auc
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 368 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 371 automated tests.</td>
   </tr>
   <tr>
     <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, auction lots stand round a brass clock at the hour they close, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
@@ -412,6 +412,7 @@ npm run dev                             # API :5000 · client :5173
 | `SMTP_URL`, `MAIL_FROM` | Sending email. Without them, emails are printed to the console as previews. |
 | `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
 | `GEMINI_API_KEY` (free from [Google AI Studio](https://aistudio.google.com/apikey); optionally `AI_MODEL`, default `gemini-3.5-flash-lite`) | The AI curator: drafting from a photo, curator's notes and Ask the gallery. Without it those stay hidden. |
+| `AI_RELAY_URL`, `AI_RELAY_SECRET` | Only if Google answers "User location is not supported" from your server's data centre: Gemini calls then go through the Vercel function in Mumbai (`client/api/gemini-relay.js`). Set `AI_RELAY_URL` to `https://<your-site>.vercel.app/api/gemini` and the same random `AI_RELAY_SECRET` on both Render and Vercel. |
 | `PAYMENT_REMINDER_HOURS` | When unpaid winners get their automatic reminder (default 24 hours after winning; `0` turns it off) |
 
 **Sample accounts** on a local database (password `Password@123`)

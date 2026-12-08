@@ -21,10 +21,11 @@ export const aiEnabled = () => Boolean(client || env.ai.apiKey);
 function gemini() {
   if (client) return client;
   if (!env.ai.apiKey) throw new ApiError(503, 'The AI features are not switched on');
+  const relay = env.ai.relayUrl ? { baseUrl: env.ai.relayUrl, headers: { 'x-relay-secret': env.ai.relaySecret } } : {};
   client = new GoogleGenAI({
     apiKey: env.ai.apiKey,
     // one quick retry at most: a visitor is waiting, and free-tier limits don't clear in seconds
-    httpOptions: { timeout: 60_000, retryOptions: { attempts: 2 } },
+    httpOptions: { timeout: 60_000, retryOptions: { attempts: 2 }, ...relay },
   });
   return client;
 }

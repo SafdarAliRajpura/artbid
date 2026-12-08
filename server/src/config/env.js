@@ -87,5 +87,9 @@ export const env = Object.freeze({
   ai: Object.freeze({
     apiKey: process.env.GEMINI_API_KEY || '',
     model: process.env.AI_MODEL || 'gemini-3.5-flash-lite',
+    // Google refuses Gemini calls from some data centres; then they go through the Vercel relay
+    // (client/api/gemini-relay.js), e.g. https://artbid-tau.vercel.app/api/gemini
+    relayUrl: (process.env.AI_RELAY_URL || '').replace(/\/$/, ''),
+    relaySecret: process.env.AI_RELAY_SECRET || '',
   }),
 });

@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "functions": { "api/gemini-relay.js": { "maxDuration": 60 } },
   "rewrites": [
     {
       "source": "/:type(artworks|auctions|artists)/:id",
@@ -13,6 +15,7 @@
       "destination": "/api/share?type=:type&id=:id"
     },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/api/gemini/:path*", "destination": "/api/gemini-relay?path=:path*" },
     { "source": "/api/:path*", "destination": "https://artbid-api.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://artbid-api.onrender.com/uploads/:path*" },
     { "source": "/auctions/:id?", "destination": "/index.html" },

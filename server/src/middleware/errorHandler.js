@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import multer from 'multer';
 import { env } from '../config/env.js';
 import { LIMITS } from '../config/constants.js';
+import { ApiError } from '../utils/ApiError.js';
 
 const MULTER_MESSAGES = {
   LIMIT_FILE_SIZE: `Each image must be ${env.maxUploadMb} MB or smaller`,
@@ -37,7 +38,8 @@ export function errorHandler(err, _req, res, _next) {
 
   if (status >= 500) console.error('✖ Unhandled error:', err);
 
-  const hideInternals = status >= 500 && env.isProd;
+  // messages we wrote ourselves (ApiError) are meant for people; anything else stays hidden
+  const hideInternals = status >= 500 && env.isProd && !(err instanceof ApiError);
 
   res.status(status).json({
     success: false,
