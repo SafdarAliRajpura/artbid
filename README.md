@@ -85,6 +85,14 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td colspan="2"><img src="docs/screenshots/about.jpg" alt="About page: the first of five framed works on a gallery wall, in a gold frame beside the caption 01, Why we built it: Art deserves a moment, with chapter marks along the top and a velvet rope on the floor" /><p align="center"><sub><b>About</b>: scroll down to walk sideways along a gallery wall, one framed work per chapter</sub></p></td>
   </tr>
   <tr>
+    <td><img src="docs/screenshots/ai-ask.jpg" alt="Ask the gallery: the question calm blue seascapes under 45000 read as Calm blue seascapes under ₹45,000 with blue and Under ₹45,000 chips, above eight matching works led by The Great Wave off Kanagawa, each with a gold line saying why it matched" /><p align="center"><sub><b>Ask the gallery</b>: search in plain English, see why each work matched</sub></p></td>
+    <td><img src="docs/screenshots/ai-note.jpg" alt="Curator's note on The Great Wave off Kanagawa: a short AI-written reading of the claw-like crests and deep Prussian blues, with four palette swatches and the mood dramatic, tense" /><p align="center"><sub><b>Curator's note</b>: what to look at, its palette and mood</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ai-draft.jpg" alt="Upload form after Draft from my image: title ideas Three Tall Poplars, Azure River Bank and Pink Morning Trees, with the title, medium, description and tags filled in from the photo of a poplar painting" /><p align="center"><sub><b>AI draft</b>: title ideas, description, medium and tags from the photo</sub></p></td>
+    <td><img src="docs/screenshots/ai-price.jpg" alt="Auction form with a price guide: from 15 painting sales, most sold for ₹21,500 to ₹31,000, middle ₹26,000, suggesting an opening bid of ₹17,000 with a Use ₹17,000 button" /><p align="center"><sub><b>Price guide</b>: an opening bid from what similar works sold for</sub></p></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/admin.jpg" alt="Admin dashboard: The Brushstroke, daily sales painted as one stroke of thick gold paint on a dark linen canvas under a brass picture light, with pencilled dates and amounts, beside a live activity feed" /><p align="center"><sub><b>Admin dashboard</b>: daily sales painted as one gold brushstroke</sub></p></td>
     <td><img src="docs/screenshots/admin-live.jpg" alt="Admin live floor: three live auctions as framed artworks on lit plinths in 3D with their prices and bid counts, a tooltip over one lot, and a feed of recent bids" /><p align="center"><sub><b>Live floor</b>: every live auction on a plinth that pulses with each bid</sub></p></td>
   </tr>
