@@ -142,7 +142,7 @@ export function SaleReceipts({ list, empty, onOpen, onRefund }) {
 
   if (list.status === 'loading' && !list.items.length) {
     return (
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-44 rounded-xl" />
         ))}
@@ -184,7 +184,7 @@ export function SaleReceipts({ list, empty, onOpen, onRefund }) {
               )}
             </p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2" data-reveal-stagger>
+          <div className="grid gap-4 *:min-w-0 lg:grid-cols-2" data-reveal-stagger>
             {group.items.map((p) => (
               <Receipt key={p.id} payment={p} onOpen={onOpen} onRefund={onRefund} />
             ))}

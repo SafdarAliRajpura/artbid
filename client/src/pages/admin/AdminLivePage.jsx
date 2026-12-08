@@ -155,7 +155,7 @@ export default function AdminLivePage() {
         )}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 *:min-w-0 xl:grid-cols-[1fr_22rem]">
         <Panel className={view === 'constellation' ? '' : 'p-2 sm:p-2'}>
           {view === 'constellation' ? (
             stars.data ? (

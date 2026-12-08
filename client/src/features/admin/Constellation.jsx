@@ -38,7 +38,7 @@ function RivalryList({ data }) {
   const list = useMemo(() => rivalries(data).slice(0, 10), [data]);
   const flagged = data.collectors.filter((c) => c.flags.length);
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-6 *:min-w-0 md:grid-cols-2">
       <div>
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">Rivalries</h3>
         {list.length ? (

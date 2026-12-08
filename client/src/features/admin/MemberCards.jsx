@@ -179,7 +179,7 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
 export function MemberCards({ list, empty, me, onOpen, onToggleActive, onToggleVerified }) {
   if (list.status === 'loading' && !list.items.length) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-64 rounded-xl" />
         ))}
@@ -203,7 +203,7 @@ export function MemberCards({ list, empty, me, onOpen, onToggleActive, onToggleV
   }
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
         {list.items.map((u) => (
           <MemberCard
             key={u.id}

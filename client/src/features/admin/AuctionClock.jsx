@@ -85,7 +85,7 @@ function Legend({ counts }) {
 function ClockLists({ lots, onOpen }) {
   const now = useNow(30_000);
   return (
-    <div className="grid gap-5 md:grid-cols-3">
+    <div className="grid gap-5 *:min-w-0 md:grid-cols-3">
       {RINGS.map((r) => {
         const members = lots
           .filter((l) => l.ring === r.key)

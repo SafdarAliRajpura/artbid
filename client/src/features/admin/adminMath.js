@@ -61,13 +61,22 @@ export function strokeLayout(series, { left = -6, right = 6, base = -2, rise = 4
 export function floorLayout(count, { perRow = 5, spacing = 2.3, rowDepth = 2.6, arc = 0.14 } = {}) {
   const out = [];
   const rows = Math.ceil(count / perRow);
+  const size = (row) => (row === rows - 1 ? count - row * perRow : perRow);
+  // a row that would line up behind the one in front sits half a step aside, like theatre seats,
+  // so its lots and their price labels show between the front ones instead of behind them
+  const shifts = [0];
+  for (let row = 1; row < rows; row += 1) {
+    const aligned = (size(row) - size(row - 1)) % 2 === 0 && shifts[row - 1] === 0;
+    shifts.push(aligned ? spacing / 2 : 0);
+  }
   for (let i = 0; i < count; i += 1) {
     const row = Math.floor(i / perRow);
-    const inRow = row === rows - 1 ? count - row * perRow : perRow;
+    const inRow = size(row);
     const col = i - row * perRow;
     const centred = col - (inRow - 1) / 2;
     out.push({
-      x: centred * spacing,
+      row,
+      x: centred * spacing + shifts[row],
       z: -row * rowDepth - Math.abs(centred) * spacing * arc,
       rotationY: -centred * arc * 0.9,
     });

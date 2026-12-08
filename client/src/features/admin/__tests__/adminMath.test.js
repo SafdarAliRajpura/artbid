@@ -53,7 +53,11 @@ describe('3D layouts', () => {
     expect(floorLayout(1)[0]).toMatchObject({ x: 0, z: -0 });
     const six = floorLayout(6, { perRow: 5 });
     expect(six).toHaveLength(6);
-    expect(six[5].x).toBe(0); // the lone second-row lot is centred
+    expect(six[5].x).toBeCloseTo(1.15); // half a step aside, between two front lots
+    // ten in two rows: the back row is staggered, so no lot stands right behind another
+    const ten = floorLayout(10, { perRow: 5 });
+    const front = ten.slice(0, 5).map((p) => p.x);
+    ten.slice(5).forEach((p) => front.forEach((x) => expect(Math.abs(p.x - x)).toBeGreaterThan(1)));
     expect(six[5].z).toBeLessThan(six[2].z);
   });
 

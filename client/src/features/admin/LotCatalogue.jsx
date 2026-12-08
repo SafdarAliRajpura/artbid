@@ -162,7 +162,7 @@ function LotCard({ lot: a, onOpen, onCancel }) {
 export function LotCatalogue({ list, empty, onOpen, onCancel }) {
   if (list.status === 'loading' && !list.items.length) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-96 rounded-xl" />
         ))}
@@ -186,7 +186,7 @@ export function LotCatalogue({ list, empty, onOpen, onCancel }) {
   }
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
         {list.items.map((a) => (
           <LotCard key={a.id} lot={a} onOpen={onOpen} onCancel={onCancel} />
         ))}

@@ -89,7 +89,7 @@ export default function AdminHealthPage() {
           The API didn't answer. It may be waking up (the free plan sleeps after a while); try again in a moment.
         </Alert>
       ) : !h ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 *:min-w-0 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-48 rounded-xl" />
           ))}
@@ -105,7 +105,7 @@ export default function AdminHealthPage() {
               </span>
             </summary>
             <div className="space-y-6 px-4">
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
+              <div className="grid gap-4 *:min-w-0 md:grid-cols-2 xl:grid-cols-3" data-reveal-stagger>
                 <Check title="API" ok status="Running">
                   <dl>
                     <Row label="Up for">{uptime(h.api.uptimeSeconds)}</Row>

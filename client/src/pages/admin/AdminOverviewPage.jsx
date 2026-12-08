@@ -31,7 +31,7 @@ const pct = (n) => `${Math.round(n)}%`;
 function OverviewSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 *:min-w-0 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
           <Skeleton key={i} className="h-36 rounded-xl" />
         ))}
@@ -197,7 +197,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* the vault + live feed */}
-          <div className="grid gap-6 xl:grid-cols-3">
+          <div className="grid gap-6 *:min-w-0 xl:grid-cols-3">
             <Panel
               className="xl:col-span-2"
               eyebrow="Sales by day"
@@ -217,7 +217,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* trends */}
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 *:min-w-0 lg:grid-cols-2">
             <Panel eyebrow="Per day" title="Bids">
               <AreaChart series={data.series} field="bids" label="Bids per day" />
             </Panel>
@@ -257,7 +257,7 @@ export default function AdminOverviewPage() {
           </Panel>
 
           {/* who and what sells */}
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 *:min-w-0 lg:grid-cols-3">
             <Panel eyebrow="Paid sales" title="By medium">
               <RankBars rows={mediums} />
             </Panel>

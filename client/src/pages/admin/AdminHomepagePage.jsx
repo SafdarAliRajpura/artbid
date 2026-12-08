@@ -133,7 +133,7 @@ function AnnouncementCard({ site, onSaved }) {
           required
           placeholder="New exhibition opens Friday at 7 pm"
         />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
           <Input label="Link (optional)" value={form.link} onChange={set('link')} placeholder="/exhibitions or https://…" />
           <Input label="Link text" value={form.linkLabel} onChange={set('linkLabel')} maxLength={40} placeholder="See the show" />
         </div>
@@ -141,7 +141,7 @@ function AnnouncementCard({ site, onSaved }) {
           <p className="mb-2 text-sm font-medium text-fg">Look</p>
           <Tabs label="Tone" value={form.tone} onChange={(tone) => setForm((f) => ({ ...f, tone }))} options={TONES} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
           <Input
             label="Starts (optional)"
             type="datetime-local"
@@ -257,7 +257,7 @@ function CurationCard({ site, onSaved }) {
         </div>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 *:min-w-0 lg:grid-cols-2">
         <div className="min-w-0">
           <h3 className="mb-2 font-display text-xl text-fg">Featured lot</h3>
           <p className="mb-3 text-sm text-fg-muted">
@@ -274,11 +274,15 @@ function CurationCard({ site, onSaved }) {
                 <Thumb image={a.image} className="size-9" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-fg">{a.title}</span>
-                  <span className="text-xs text-fg-subtle">
+                  {/* the status leads the second line, so the title keeps the whole width on phones */}
+                  <span className="block truncate text-xs text-fg-subtle">
+                    <span className={cn('font-semibold', a.status === 'live' ? 'text-live' : 'text-info')}>
+                      {a.status === 'live' ? 'Live' : 'Upcoming'}
+                    </span>
+                    {' · '}
                     {a.artist} · {formatPrice(a.currentPrice)}
                   </span>
                 </span>
-                <Badge tone={a.status === 'live' ? 'live' : 'info'}>{a.status === 'live' ? 'Live' : 'Upcoming'}</Badge>
               </Choice>
             ))}
           </div>
@@ -296,9 +300,13 @@ function CurationCard({ site, onSaved }) {
             {artistProfiles.map((u) => (
               <Choice key={u.id} selected={spotlight === u.profile.id} onClick={() => setSpotlight(u.profile.id)}>
                 <Avatar name={u.name} src={u.avatarUrl} size="sm" />
-                <span className="flex-1 truncate text-fg">{u.name}</span>
-                {u.profile.isVerified && <Badge tone="accent">Verified</Badge>}
-                <span className="text-xs text-fg-subtle">{u.stats.artworks} works</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-fg">{u.name}</span>
+                  <span className="block truncate text-xs text-fg-subtle">
+                    {u.profile.isVerified && <span className="font-semibold text-accent">Verified · </span>}
+                    {u.stats.artworks} work{u.stats.artworks === 1 ? '' : 's'}
+                  </span>
+                </span>
               </Choice>
             ))}
           </div>

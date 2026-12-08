@@ -7,8 +7,14 @@ const PLINTH_H = 1.05;
 const PLINTH_W = 0.9;
 const ART_MAX = 1.15; // longest side of an artwork, in scene units
 const PULSE_S = 1.6;
+const RISE = 1.25; // each row further back stands one step higher, like gallery seating
 const MAX_PULSES = 24;
 
+/** The steps: between the floor and the plinths, so they read as a stand without stealing the eye. */
+const stepColor = (p) =>
+  p.plinth > p.floor // day: plinths are paler than the floor, so the step goes a shade darker instead
+    ? new THREE.Color(p.floor).lerp(new THREE.Color(p.goldDeep), 0.5)
+    : new THREE.Color(p.floor).lerp(new THREE.Color(p.plinth), 0.45);
 const formatINR = (n) => `₹${Number(n ?? 0).toLocaleString('en-IN')}`;
 
 /**
@@ -58,6 +64,9 @@ export class LiveFloorScene extends AdminScene {
     this.plinthMat = this.track(
       new THREE.MeshStandardMaterial({ color: p.plinth, roughness: 0.75, metalness: 0, envMapIntensity: 0.4 })
     );
+    this.stepMat = this.track(
+      new THREE.MeshStandardMaterial({ color: stepColor(p), roughness: 0.7, metalness: 0.05, envMapIntensity: 0.2 })
+    );
     this.plinthGeo = this.track(new THREE.BoxGeometry(PLINTH_W, PLINTH_H, PLINTH_W));
     this.plinthGeo.translate(0, PLINTH_H / 2, 0);
     this.frameMat = this.track(new THREE.MeshStandardMaterial({ color: p.gold, metalness: 0.85, roughness: 0.3 }));
@@ -80,6 +89,7 @@ export class LiveFloorScene extends AdminScene {
   }
 
   applyTheme(p) {
+    this.stepMat.color.copy(stepColor(p));
     this.floorMat.color.set(p.floor);
     this.wallMat.color.set(p.wall);
     this.frameMat.color.set(p.gold);
@@ -99,9 +109,16 @@ export class LiveFloorScene extends AdminScene {
     list.forEach((data, i) => {
       const lot = this.lots.get(data.auctionId) ?? this.#create(data);
       lot.data = { ...lot.data, ...data };
-      lot.target = positions[i];
+      lot.target = { ...positions[i], y: positions[i].row * this.#rise() };
       this.#drawLabel(lot);
     });
+    this.#buildSteps(positions);
+    // with more than one row, smaller labels leave room between the rows
+    const labelScale = list.length > this.#grid().perRow ? 0.8 : 1;
+    for (const lot of this.lots.values()) {
+      const [w, h] = this.compact ? [1.45, 0.46] : [1.9, 0.6];
+      lot.sprite.scale.set(w * labelScale, h * labelScale, 1);
+    }
     this.#frameCamera(list.length);
     this.wake();
   }
@@ -216,7 +233,40 @@ export class LiveFloorScene extends AdminScene {
 
   /** Phones: up to 3 lots a row, closer together; wider screens: up to 5. */
   #grid() {
-    return this.compact ? { perRow: 3, spacing: 1.6 } : { perRow: 5, spacing: 2.3 };
+    // rows stand well apart, so the back row's price labels clear the front row's
+    return this.compact ? { perRow: 3, spacing: 1.6, rowDepth: 3.2 } : { perRow: 5, spacing: 2.3, rowDepth: 3.6 };
+  }
+
+  #rise() {
+    return this.compact ? RISE * 0.8 : RISE;
+  }
+
+  /** A step under each row behind the first, so the rows rise away from you like a stand. */
+  #buildSteps(positions) {
+    const rows = positions.reduce((n, p) => Math.max(n, p.row + 1), 0);
+    this.steps ??= [];
+    while (this.steps.length > Math.max(0, rows - 1)) {
+      const step = this.steps.pop();
+      this.scene.remove(step);
+      step.geometry.dispose();
+    }
+    for (let row = 1; row < rows; row += 1) {
+      const inRow = positions.filter((p) => p.row === row);
+      const xs = inRow.map((p) => p.x);
+      const zs = inRow.map((p) => p.z);
+      const width = Math.max(...xs) - Math.min(...xs) + PLINTH_W * 3;
+      const front = Math.max(...zs) + PLINTH_W * 1.1;
+      const back = Math.min(...zs) - PLINTH_W * 1.6;
+      const height = row * this.#rise();
+      let step = this.steps[row - 1];
+      if (!step) {
+        step = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), this.stepMat);
+        this.steps.push(step);
+        this.scene.add(step);
+      }
+      step.scale.set(width, height, front - back);
+      step.position.set((Math.max(...xs) + Math.min(...xs)) / 2, height / 2, (front + back) / 2);
+    }
   }
 
   #frameCamera(count) {
@@ -224,13 +274,13 @@ export class LiveFloorScene extends AdminScene {
     const { perRow, spacing } = this.#grid();
     const across = Math.min(Math.max(count, 1), perRow);
     const rows = Math.max(1, Math.ceil(count / perRow));
-    const spanX = across * spacing + 1;
+    const spanX = across * spacing + 1 + (rows > 1 ? spacing / 2 : 0); // the back row sits half a step aside
     const fit = spanX / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / (w / h || 1.5);
     this.distance = THREE.MathUtils.clamp(fit * 0.92 + (rows - 1) * 1.6, 4.2, 18);
     // with several rows the camera rises, so the back rows show above the front ones
-    this.cameraY = 2.55 + (rows - 1) * 1.6;
-    this.lookY = 1.55;
-    this.lookZ = -(rows - 1) * 1.3;
+    this.cameraY = 2.55 + (rows - 1) * (1.6 + this.#rise());
+    this.lookY = 1.55 + (rows - 1) * this.#rise() * 0.5;
+    this.lookZ = -(rows - 1) * 1.8;
   }
 
   resized() {
@@ -336,6 +386,7 @@ export class LiveFloorScene extends AdminScene {
       const g = lot.group;
       g.position.x += (target.x - g.position.x) * Math.min(1, dt * 4);
       g.position.z += (target.z - g.position.z) * Math.min(1, dt * 4);
+      g.position.y += ((target.y ?? 0) - g.position.y) * Math.min(1, dt * 4);
       g.rotation.y += (target.rotationY - g.rotation.y) * Math.min(1, dt * 4);
       const grow = this.reducedMotion ? 1 : easeOutBack(THREE.MathUtils.clamp((t - lot.born) / 0.8, 0, 1));
       const sink =

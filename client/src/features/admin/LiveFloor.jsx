@@ -13,7 +13,7 @@ import { useAdminScene, useWants3D } from './hooks';
 function FloorCards({ lots, flashes }) {
   const now = useNow(1000);
   return (
-    <ul className="grid gap-3 md:grid-cols-2" data-reveal-stagger>
+    <ul className="grid gap-3 *:min-w-0 md:grid-cols-2" data-reveal-stagger>
       {lots.map((lot) => {
         const left = new Date(lot.endTime).getTime() - now;
         const warmth = lot.status === 'live' ? heat(lot.endTime, now) : 0;

@@ -68,11 +68,7 @@ export function ActivityTimeline({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div
-        role="radiogroup"
-        aria-label="Show"
-        className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
+      <div role="radiogroup" aria-label="Show" className="mb-3 flex flex-wrap gap-1">
         {filters.map((f) => {
           const count = f.types ? filterActivity(today, f.key, filters).length : null;
           const on = filter === f.key;
