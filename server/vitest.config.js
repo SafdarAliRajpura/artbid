@@ -19,6 +19,10 @@ export default defineConfig({
       RAZORPAY_KEY_SECRET: 'unit-key-secret',
       RAZORPAY_WEBHOOK_SECRET: 'unit-webhook-secret',
       CONTACT_INBOX: 'inbox@artbid.test',
+      // never a real AI key from server/.env: the AI tests use a stand-in Gemini
+      GEMINI_API_KEY: '',
+      AI_RELAY_URL: '',
+      AI_RELAY_SECRET: '',
     },
   },
 });

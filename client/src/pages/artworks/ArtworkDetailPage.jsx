@@ -6,6 +6,9 @@ import { artworksApi } from '@/features/artworks/api';
 import { ArtworkAuctionPanel } from '@/features/artworks/ArtworkAuctionPanel';
 import { CuratorNote } from '@/features/ai/CuratorNote';
 import { useAiEnabled } from '@/features/ai/useAiEnabled';
+import { AskAboutWork } from '@/features/ai/AskAboutWork';
+import { ReadIn, useReadingLanguage } from '@/features/ai/ReadIn';
+import { aiApi } from '@/features/ai/api';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
 import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
@@ -42,6 +45,14 @@ export default function ArtworkDetailPage() {
     (signal) => artworksApi.get(artworkId, signal),
     [artworkId]
   );
+  // "Read it in Hindi": the description and curator's note in the reader's language
+  const [lang, setLang] = useReadingLanguage();
+  const reading = ai && lang !== 'en' && artwork && !artwork.hidden;
+  const translated = useAsync(
+    (signal) => (reading ? aiApi.translation(artworkId, lang, signal) : Promise.resolve(null)),
+    [artworkId, lang, reading]
+  );
+  const translation = reading && translated.status === 'success' ? translated.data : null;
   usePageMeta({
     title: artwork ? `${artwork.title}${artwork.profile ? ` by ${artwork.profile.displayName}` : ''}` : undefined,
     description: artwork?.description,
@@ -202,14 +213,23 @@ export default function ArtworkDetailPage() {
 
           <ArtworkAuctionPanel artwork={artwork} isOwner={isOwner} />
 
+          {ai && !artwork.hidden && <ReadIn lang={lang} onChange={setLang} status={translated.status} />}
+
           {artwork.description && (
             <section>
               <h2 className="eyebrow text-fg-subtle">About this work</h2>
-              <p className="mt-3 whitespace-pre-line leading-relaxed text-fg-muted">{artwork.description}</p>
+              <p
+                lang={translation?.description ? lang : undefined}
+                className="mt-3 whitespace-pre-line leading-relaxed text-fg-muted"
+              >
+                {translation?.description || artwork.description}
+              </p>
             </section>
           )}
 
-          {ai && !artwork.hidden && <CuratorNote artworkId={artwork.id} />}
+          {ai && !artwork.hidden && <CuratorNote artworkId={artwork.id} translated={translation} />}
+
+          {ai && !artwork.hidden && <AskAboutWork artworkId={artwork.id} />}
 
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-sm">
             {details.map(([label, value]) => (

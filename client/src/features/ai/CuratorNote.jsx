@@ -12,7 +12,7 @@ const ask = (words) => `${paths.gallery}?ask=${encodeURIComponent(words)}`;
  * Each colour and the mood lead to Ask the gallery for more like it. Written once per artwork;
  * the first visitor may wait a few seconds. Shows nothing if the AI is off or fails.
  */
-export function CuratorNote({ artworkId }) {
+export function CuratorNote({ artworkId, translated }) {
   const note = useAsync((signal) => aiApi.curatorNote(artworkId, signal), [artworkId]);
 
   if (note.status === 'error') return null;
@@ -30,12 +30,16 @@ export function CuratorNote({ artworkId }) {
   }
 
   const { text, mood, palette = [], keywords = [] } = note.data;
+  // in another language when the reader chose one; the links still search in English
+  const inLang = translated?.note ? translated.lang : undefined;
   return (
     <section className="relative rounded-xl border border-accent/25 bg-accent-soft/30 p-5">
       <h2 className="eyebrow flex items-center gap-2 text-accent">
         <Sparkle className="size-3.5" /> Curator's note
       </h2>
-      <p className="mt-3 font-display text-lg leading-relaxed text-fg">{text}</p>
+      <p lang={inLang} className="mt-3 font-display text-lg leading-relaxed text-fg">
+        {translated?.note || text}
+      </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         {palette.length > 0 && (
@@ -59,7 +63,11 @@ export function CuratorNote({ artworkId }) {
             to={ask(`${mood} ${keywords.slice(0, 3).join(' ')}`)}
             className="text-sm text-fg-muted transition-colors hover:text-accent"
           >
-            Mood: <span className="text-fg">{mood}</span> · more like this →
+            Mood:{' '}
+            <span lang={inLang} className="text-fg">
+              {(inLang && translated.mood) || mood}
+            </span>{' '}
+            · more like this →
           </Link>
         )}
       </div>

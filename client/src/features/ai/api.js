@@ -14,4 +14,10 @@ export const aiApi = {
     api.get(`/artworks/${artworkId}/curator-note`, { signal, timeout: AI_TIMEOUT }).then(unwrap),
   priceGuide: (medium, signal) => api.get('/ai/price-guide', { params: { medium }, signal }).then(unwrap),
   search: (q, signal) => api.post('/ai/search', { q }, { signal, timeout: AI_TIMEOUT }).then(unwrap),
+  /** "Ask about this work": an answer and 2-3 follow-up questions. `history` is the last few turns. */
+  ask: (artworkId, question, history) =>
+    api.post(`/artworks/${artworkId}/ask`, { question, history }, { timeout: AI_TIMEOUT }).then(unwrap),
+  /** The description and curator's note in another language (made once, then kept). */
+  translation: (artworkId, lang, signal) =>
+    api.get(`/artworks/${artworkId}/translation`, { params: { lang }, signal, timeout: AI_TIMEOUT }).then(unwrap),
 };

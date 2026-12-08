@@ -10,7 +10,7 @@ A live auction house for original art. Artists hang their work and run timed auc
 
 [![Live demo](https://img.shields.io/badge/Live_demo-artbid--tau.vercel.app-c9a24d?style=for-the-badge)](https://artbid-tau.vercel.app)
 
-![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-372_passing-2e7d32)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb) ![Vite](https://img.shields.io/badge/Vite_6-1e1e2e?logo=vite&logoColor=ffd62e) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8) ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node_20+-1b2b1b?logo=nodedotjs&logoColor=5fa04e) ![Express](https://img.shields.io/badge/Express_5-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-10261b?logo=mongodb&logoColor=47a248) ![Socket.IO](https://img.shields.io/badge/Socket.IO-111111?logo=socketdotio&logoColor=white) ![Razorpay](https://img.shields.io/badge/Razorpay-0c2451?logo=razorpay&logoColor=3395ff) ![Tests](https://img.shields.io/badge/tests-381_passing-2e7d32)
 
 [Live demo](https://artbid-tau.vercel.app) · [Highlights](#highlights) · [Screenshots](#screenshots) · [Run it locally](#getting-started)
 
@@ -52,13 +52,13 @@ A live auction house for original art. Artists hang their work and run timed auc
   <tr>
     <td valign="top"><b>Designed like a museum</b><br/>The Night Gallery homepage, sign-in scenes animated in code, a light-switch theme toggle, gallery-door transitions and smooth motion on every page.</td>
     <td valign="top"><b>Win, pay, done</b><br/>Winners pay through Razorpay Checkout. Signatures are checked on the server, webhooks confirm it, and buyer and artist are told the moment it's paid.</td>
-    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 372 automated tests.</td>
+    <td valign="top"><b>Production-minded</b><br/>Session revocation, private emails, rate limits, CSP, a spam-proof contact form, fast loads on slow networks and 381 automated tests.</td>
   </tr>
   <tr>
     <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, auction lots stand round a brass clock at the hour they close, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An AI curator</b><br/>Powered by Google Gemini. Upload a photo and it drafts title ideas, a description, the medium and tags for you to edit. Every artwork gets a curator's note on what to look at, with its palette and mood. Collectors can ask the gallery in plain English ("calm blue seascapes under ₹30,000, closing today") and see what it understood and why each work matched. Artists get a price guide from what similar works really sold for.</td>
+    <td colspan="3" valign="top"><b>An AI curator</b><br/>Powered by Google Gemini. Upload a photo and it drafts title ideas, a description, the medium and tags for you to edit. Every artwork gets a curator's note on what to look at, with its palette and mood. Collectors can ask the gallery in plain English ("calm blue seascapes under ₹30,000, closing today") and see what it understood and why each work matched. On every artwork, collectors can ask the AI guide questions about it in their own language, and read its description and note in Hindi, Gujarati, Marathi, Tamil or Bengali. Artists get a price guide from what similar works really sold for.</td>
   </tr>
 </table>
 
@@ -91,6 +91,10 @@ A live auction house for original art. Artists hang their work and run timed auc
   <tr>
     <td><img src="docs/screenshots/ai-draft.jpg" alt="Upload form after Draft from my image: title ideas Three Tall Poplars, Azure River Bank and Pink Morning Trees, with the title, medium, description and tags filled in from the photo of a poplar painting" /><p align="center"><sub><b>AI draft</b>: title ideas, description, medium and tags from the photo</sub></p></td>
     <td><img src="docs/screenshots/ai-price.jpg" alt="Auction form with a price guide: from 15 painting sales, most sold for ₹21,500 to ₹31,000, middle ₹26,000, suggesting an opening bid of ₹17,000 with a Use ₹17,000 button" /><p align="center"><sub><b>Price guide</b>: an opening bid from what similar works sold for</sub></p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/ai-ask-work.jpg" alt="Ask about this work on The Great Wave off Kanagawa: the question Where would it look good at home? answered by the AI guide with ideas for walls and light, and three follow-up questions to tap" /><p align="center"><sub><b>Ask about this work</b>: a chat with an AI guide that has looked at the piece</sub></p></td>
+    <td><img src="docs/screenshots/ai-hindi.jpg" alt="The Great Wave's page read in Hindi: a Read in switch with English, Hindi, Gujarati, Marathi, Tamil and Bengali, and the description and curator's note shown in Hindi" /><p align="center"><sub><b>Read it in Hindi</b>: description and note in five Indian languages</sub></p></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/admin.jpg" alt="Admin dashboard: The Brushstroke, daily sales painted as one stroke of thick gold paint on a dark linen canvas under a brass picture light, with pencilled dates and amounts, beside a live activity feed" /><p align="center"><sub><b>Admin dashboard</b>: daily sales painted as one gold brushstroke</sub></p></td>

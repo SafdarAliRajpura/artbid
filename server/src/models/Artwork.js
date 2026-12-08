@@ -75,6 +75,23 @@ const artworkSchema = new Schema(
       default: undefined,
       select: false,
     },
+    // the description and curator's note in other languages, made once each by the AI and kept;
+    // `source` fingerprints the English they came from, so an edited description is translated again
+    translations: {
+      type: [
+        {
+          _id: false,
+          lang: { type: String, required: true, maxlength: 5 },
+          description: { type: String, default: '', maxlength: 6000 },
+          note: { type: String, default: '', maxlength: 3000 },
+          mood: { type: String, default: '', maxlength: 120 },
+          source: { type: String, required: true },
+          generatedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: undefined,
+      select: false,
+    },
   },
   { timestamps: true }
 );

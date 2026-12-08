@@ -56,6 +56,10 @@ export async function askJson({ label, system, content, schema, effort = 'low', 
     if (err?.status === 429) {
       throw new ApiError(429, 'The AI is busy right now. Please try again in a little while.');
     }
+    if (err?.status === 503) {
+      // Google's "high demand": it passes in moments
+      throw new ApiError(503, 'The AI is very busy right now. Please try again in a moment.');
+    }
     console.error(`✖ AI ${label} failed:`, err?.status ?? '', err?.message ?? err);
     throw new ApiError(502, "The AI couldn't answer just now. Please try again.");
   }

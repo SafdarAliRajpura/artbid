@@ -51,6 +51,20 @@ describe('api client resilience', () => {
     expect(error.message).toBe(MESSAGES.waking);
   });
 
+  it("shows the API's own message for a 503 it explains, and 'waking up' only when it doesn't", async () => {
+    script([503]);
+    const ours = await api.post('/artworks/x/ask', {}).catch((e) => e);
+    expect(ours.message).toBe('server said 503');
+    expect(ours.transient).toBe(true);
+
+    api.defaults.adapter = async (config) => {
+      const response = { data: '<html>Service Unavailable</html>', status: 503, statusText: '', headers: {}, config };
+      throw new AxiosError('Request failed with status code 503', 'ERR_BAD_RESPONSE', config, null, response);
+    };
+    const host = await api.post('/artworks/x/ask', {}).catch((e) => e);
+    expect(host.message).toBe(MESSAGES.waking);
+  });
+
   it('respects retry: false', async () => {
     const calls = script(['timeout']);
     await api.get('/auth/me', { retry: false }).catch(() => {});

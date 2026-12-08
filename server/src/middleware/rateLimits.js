@@ -101,6 +101,30 @@ export const aiDraftLimiter = rateLimit({
   },
 });
 
+/** 20 questions about artworks per 15 minutes per network. */
+export const aiAskLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: { message: "You've asked a lot of questions. Please wait a few minutes and ask again." },
+  },
+});
+
+/** 60 translations per 15 minutes per network (saved ones are instant, but still counted). */
+export const aiTranslateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: { message: 'Too many translations at once. Please wait a few minutes.' },
+  },
+});
+
 /** 30 gallery questions per 15 minutes per network. */
 export const aiSearchLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

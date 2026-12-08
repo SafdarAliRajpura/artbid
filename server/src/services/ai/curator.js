@@ -12,7 +12,7 @@ import { askJson, imageBlock } from './model.js';
  * writes the short curator's note shown on each artwork page. Notes are written once and kept.
  */
 
-const MEDIUM_NAMES = {
+export const MEDIUM_NAMES = {
   'digital-painting': 'digital painting',
   painting: 'painting (physical: oil, acrylic, watercolour, gouache...)',
   printmaking: 'printmaking (woodblock, etching, screen print...)',
@@ -25,7 +25,7 @@ const MEDIUM_NAMES = {
   other: 'other',
 };
 
-const clean = (s, max) =>
+export const clean = (s, max) =>
   String(s ?? '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -109,7 +109,7 @@ Also give:
 Write in plain British English.`;
 
 /** The artwork's cover image as bytes: from the uploads folder, or fetched from the image host. */
-async function coverBytes(artwork) {
+export async function coverBytes(artwork) {
   const url = artwork.images?.[0]?.url;
   if (!url) throw ApiError.notFound('This artwork has no image');
   if (url.startsWith('/uploads/')) {

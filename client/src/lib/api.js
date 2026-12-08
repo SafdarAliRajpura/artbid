@@ -66,7 +66,12 @@ api.interceptors.response.use(
     }
 
     const payload = error.response?.data?.error;
-    const message = transient ? MESSAGES.waking : status >= 500 ? payload?.message || MESSAGES.server : payload?.message;
+    // A cold start comes from the host with no message of ours; when our API explains itself, show that
+    const message = transient
+      ? payload?.message || MESSAGES.waking
+      : status >= 500
+        ? payload?.message || MESSAGES.server
+        : payload?.message;
     const normalised = new Error(message || 'Something went wrong');
     normalised.status = status;
     normalised.transient = transient;
