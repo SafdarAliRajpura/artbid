@@ -518,16 +518,22 @@ export async function cancelAuction(admin, auctionId, reason) {
 
 /* ---------- users ---------- */
 
-export async function listUsers({ q, role, active, page, limit }) {
+export async function listUsers({ q, role, active, verified, page, limit }) {
   // admin accounts are personal: they never appear in the members list (or its counts)
-  const filter = { role: role ?? { $ne: ROLES.ADMIN } };
+  const members = { role: { $ne: ROLES.ADMIN } };
+  const filter = { role: role ?? members.role };
   if (q) {
     const pattern = { $regex: escapeRegex(q), $options: 'i' };
     filter.$or = [{ name: pattern }, { email: pattern }];
   }
   if (active !== undefined) filter.isActive = active;
+  if (verified !== undefined) {
+    const ticked = await ArtistProfile.distinct('user', { isVerified: true });
+    filter.role = ROLES.ARTIST;
+    filter._id = verified ? { $in: ticked } : { $nin: ticked };
+  }
 
-  const [users, total, roleCounts] = await Promise.all([
+  const [users, total, roleCounts, deactivated, verifiedCount] = await Promise.all([
     User.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
@@ -535,7 +541,9 @@ export async function listUsers({ q, role, active, page, limit }) {
       .select('name email role avatarUrl isActive createdAt lastLoginAt')
       .lean(),
     User.countDocuments(filter),
-    User.aggregate([{ $match: { role: { $ne: ROLES.ADMIN } } }, { $group: { _id: '$role', count: { $sum: 1 } } }]),
+    User.aggregate([{ $match: members }, { $group: { _id: '$role', count: { $sum: 1 } } }]),
+    User.countDocuments({ ...members, isActive: false }),
+    ArtistProfile.countDocuments({ isVerified: true }),
   ]);
 
   const ids = users.map((u) => u._id);
@@ -554,12 +562,23 @@ export async function listUsers({ q, role, active, page, limit }) {
   const lookup = (rows) => new Map(rows.map((r) => [String(r._id), r]));
   const [bidMap, winMap, artMap, saleMap] = [bidRows, winRows, artworkRows, saleRows].map(lookup);
   const profileMap = new Map(profileRows.map((p) => [String(p.user), p]));
+  // the membership number: the order they joined in (admins aside), so the first member is No. 1
+  const memberNos = await Promise.all(
+    users.map(
+      (u) =>
+        User.countDocuments({
+          ...members,
+          $or: [{ createdAt: { $lt: u.createdAt } }, { createdAt: u.createdAt, _id: { $lt: u._id } }],
+        }).then((before) => before + 1)
+    )
+  );
 
   return {
-    items: users.map((u) => {
+    items: users.map((u, i) => {
       const id = String(u._id);
       return {
         id,
+        memberNo: memberNos[i],
         name: u.name,
         email: u.email,
         role: u.role,
@@ -580,7 +599,10 @@ export async function listUsers({ q, role, active, page, limit }) {
             : { bids: bidMap.get(id)?.count ?? 0, wins: winMap.get(id)?.count ?? 0 },
       };
     }),
-    meta: { ...paginate({ page, limit, total }), counts: Object.fromEntries(roleCounts.map((c) => [c._id, c.count])) },
+    meta: {
+      ...paginate({ page, limit, total }),
+      counts: { ...Object.fromEntries(roleCounts.map((c) => [c._id, c.count])), deactivated, verified: verifiedCount },
+    },
   };
 }
 

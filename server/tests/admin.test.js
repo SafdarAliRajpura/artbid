@@ -170,6 +170,27 @@ describe('users', () => {
     await userAgent.get('/api/auth/me').expect(200);
   });
 
+  it('numbers members in the order they joined, counts the plaques and filters verified artists', async () => {
+    const { agent } = await adminAgent();
+    const { user: first } = await createUser({ name: 'First Collector' });
+    const { profile } = await createUser({ role: 'artist', name: 'Ticked Artist' });
+    await createUser({ role: 'artist', name: 'Plain Artist' });
+    const { user: gone } = await createUser({ name: 'Gone Collector' });
+    await ArtistProfile.updateOne({ _id: profile._id }, { isVerified: true });
+    await User.updateOne({ _id: gone._id }, { isActive: false });
+
+    const { body } = await agent.get('/api/admin/users').expect(200);
+    expect(body.meta.counts).toMatchObject({ bidder: 2, artist: 2, deactivated: 1, verified: 1 });
+    const no = Object.fromEntries(body.data.map((u) => [u.name, u.memberNo]));
+    expect(no).toEqual({ 'First Collector': 1, 'Ticked Artist': 2, 'Plain Artist': 3, 'Gone Collector': 4 });
+    expect(String(first._id)).toBe(body.data.find((u) => u.memberNo === 1).id);
+
+    const ticked = (await agent.get('/api/admin/users?verified=true').expect(200)).body.data;
+    expect(ticked.map((u) => u.name)).toEqual(['Ticked Artist']);
+    const plain = (await agent.get('/api/admin/users?verified=false').expect(200)).body.data;
+    expect(plain.map((u) => u.name)).toEqual(['Plain Artist']);
+  });
+
   it("won't deactivate yourself or another admin", async () => {
     const { agent, admin } = await adminAgent();
     const { user: other } = await createUser({ role: 'admin', name: 'Other Admin' });

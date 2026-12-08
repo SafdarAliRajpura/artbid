@@ -524,3 +524,60 @@ export function clockWhen(lot, now = Date.now()) {
   if (lot.status === 'live') return ms > 0 ? `Closes in ${shortLeft(ms)} · ${when}` : `Closing · ${when}`;
   return `Closed ${shortLeft(-ms)} ago · ${when}`;
 }
+
+/* ---------- members ---------- */
+
+/** The Users page plaques: collectors, artists, verified artists and deactivated accounts. */
+export function userPlaques(counts = {}) {
+  const n = (key) => counts[key] ?? 0;
+  const share = n('artist') ? Math.round((n('verified') / n('artist')) * 100) : 0;
+  return [
+    {
+      key: 'bidder',
+      label: 'Collectors',
+      icon: 'users',
+      value: n('bidder'),
+      context: n('bidder') ? 'Members who bid and buy' : 'No collectors yet',
+    },
+    {
+      key: 'artist',
+      label: 'Artists',
+      icon: 'brush',
+      value: n('artist'),
+      context: n('artist') ? 'Members who sell their work' : 'No artists yet',
+    },
+    {
+      key: 'verified',
+      label: 'Verified artists',
+      icon: 'check',
+      value: n('verified'),
+      context: n('verified') ? `${share}% of artists carry the gold tick` : 'No one verified yet',
+    },
+    {
+      key: 'deactivated',
+      label: 'Deactivated',
+      icon: 'ban',
+      value: n('deactivated'),
+      context: n('deactivated') ? 'Signed out until reactivated' : 'Everyone can sign in',
+    },
+  ];
+}
+
+/** The big numbers on a membership card: bids and wins, or works, sales and money raised. */
+export function memberFigures(member) {
+  const s = member.stats ?? {};
+  if (member.role === 'artist') {
+    return [
+      { label: s.artworks === 1 ? 'work' : 'works', value: String(s.artworks ?? 0) },
+      { label: 'sold', value: String(s.sales ?? 0) },
+      ...(s.raised ? [{ label: 'raised', value: compactRupees(s.raised) }] : []),
+    ];
+  }
+  return [
+    { label: s.bids === 1 ? 'bid' : 'bids', value: String(s.bids ?? 0) },
+    { label: 'won', value: String(s.wins ?? 0) },
+  ];
+}
+
+/** 42 → "No. 0042" */
+export const memberNumber = (n) => (n ? `No. ${String(n).padStart(4, '0')}` : '');

@@ -35,6 +35,7 @@ export const usersQuery = z.object({
   q: searchText.optional(),
   role: z.enum([ROLES.ARTIST, ROLES.BIDDER]).optional(),
   active: flag.optional(),
+  verified: flag.optional(), // artists with (or without) the verified tick
   page,
   limit: limit(50, 20),
 });
