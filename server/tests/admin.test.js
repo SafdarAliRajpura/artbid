@@ -295,6 +295,38 @@ describe('artworks', () => {
     await request(app).get(`/api/artworks/${artwork._id}`).expect(200);
   });
 
+  it('counts the plaques, filters by status and puts each work’s latest lot on its label', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const image = [{ url: 'https://example.com/a.webp', width: 800, height: 1000 }];
+    await Artwork.create([
+      { artist: artist._id, profile: profile._id, title: 'Quiet Field', medium: 'painting', images: image, year: 2024 },
+      { artist: artist._id, profile: profile._id, title: 'Copied', medium: 'painting', images: image, hidden: true },
+    ]);
+    const { artwork: live } = await createAuctionDoc({ artist, profile, startingPrice: 1500 });
+    const { artwork: sold, auction: sale } = await createAuctionDoc({
+      artist,
+      profile,
+      status: 'ended',
+      endsInMs: -1000,
+    });
+    await Artwork.updateOne({ _id: sold._id }, { status: 'sold' });
+    await Auction.updateOne({ _id: sale._id }, { winner: artist._id, currentPrice: 2600 });
+    const { agent } = await adminAgent();
+
+    const all = (await agent.get('/api/admin/artworks').expect(200)).body;
+    expect(all.meta.counts).toEqual({ onShow: 3, available: 1, inAuction: 1, sold: 1, hidden: 1 });
+    const byTitle = Object.fromEntries(all.data.map((w) => [w.title, w]));
+    expect(byTitle['Quiet Field']).toMatchObject({ year: 2024, lot: null });
+    expect(all.data.find((w) => w.id === String(live._id)).lot).toMatchObject({ status: 'live', price: 1500, sold: false });
+    expect(all.data.find((w) => w.id === String(sold._id)).lot).toMatchObject({ status: 'ended', price: 2600, sold: true });
+
+    const selling = (await agent.get('/api/admin/artworks?status=sold').expect(200)).body;
+    expect(selling.data.map((w) => w.id)).toEqual([String(sold._id)]);
+    // the counts stay whole whatever the filter
+    expect(selling.meta.counts.onShow).toBe(3);
+    await agent.get('/api/admin/artworks?status=lost').expect(400);
+  });
+
   it('asks for the auction to be cancelled before hiding a live lot, and hides ended lots from lists', async () => {
     const { user: artist, profile } = await createUser({ role: 'artist' });
     const { artwork } = await createAuctionDoc({ artist, profile });

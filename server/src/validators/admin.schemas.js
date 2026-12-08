@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AUCTION_STATUS, LIMITS, PAYMENT_STATUS, ROLES } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_STATUS, LIMITS, PAYMENT_STATUS, ROLES } from '../config/constants.js';
 import { csvOf, limit, objectId, optionalUrl, page, searchText } from './common.js';
 
 const reason = z
@@ -41,7 +41,13 @@ export const usersQuery = z.object({
 });
 export const userActiveBody = z.object({ active: z.boolean(), reason });
 
-export const artworksQuery = z.object({ q: searchText.optional(), hidden: flag.optional(), page, limit: limit(50, 20) });
+export const artworksQuery = z.object({
+  q: searchText.optional(),
+  hidden: flag.optional(),
+  status: z.enum(Object.values(ARTWORK_STATUS)).optional(),
+  page,
+  limit: limit(50, 20),
+});
 export const artworkHiddenBody = z.object({ hidden: z.boolean(), reason });
 
 export const paymentsQuery = z.object({ status: csvOf(Object.values(PAYMENT_STATUS)).optional(), page, limit: limit(50, 20) });

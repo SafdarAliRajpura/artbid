@@ -590,3 +590,69 @@ export function memberFigures(member) {
 
 /** 42 → "No. 0042" */
 export const memberNumber = (n) => (n ? `No. ${String(n).padStart(4, '0')}` : '');
+
+/* ---------- artworks: the gallery wall ---------- */
+
+/** The artworks page's plaques, from the list's `meta.counts`; each one filters the wall. */
+export function artworkPlaques(counts = {}) {
+  const n = (key) => counts[key] ?? 0;
+  return [
+    {
+      key: 'onShow',
+      label: 'On show',
+      icon: 'eye',
+      value: n('onShow'),
+      context: n('onShow') ? `${n('available')} free to auction` : 'Nothing on the walls yet',
+    },
+    {
+      key: 'inAuction',
+      label: 'In auction',
+      icon: 'hammer',
+      value: n('inAuction'),
+      context: n('inAuction') ? 'Live or opening soon' : 'Nothing up for auction',
+    },
+    {
+      key: 'sold',
+      label: 'Sold',
+      icon: 'coin',
+      value: n('sold'),
+      context: n('sold') ? 'Gone to a collector' : 'Nothing sold yet',
+    },
+    {
+      key: 'hidden',
+      label: 'Hidden',
+      icon: 'eyeOff',
+      value: n('hidden'),
+      context: n('hidden') ? 'Turned to face the wall' : 'Everything on show',
+      attention: n('hidden') > 0,
+    },
+  ];
+}
+
+/** A work's shape on the wall: width ÷ height of its first image, kept between tall and wide. */
+export function frameRatio(image) {
+  const ratio = image?.width && image?.height ? image.width / image.height : 0.8;
+  return clamp(Math.round(ratio * 100) / 100, 0.65, 1.8);
+}
+
+/**
+ * The last line of a work's wall label: where it stands, from its status and its latest lot.
+ * `tone` is one of sold (the gallery's red dot), hidden, live, scheduled or available.
+ */
+export function wallStatus(work, price = (v) => `₹${v}`) {
+  const lot = work.lot;
+  if (work.status === 'sold') {
+    return { tone: 'sold', text: lot?.sold ? `Sold for ${price(lot.price)}` : 'Sold' };
+  }
+  if (work.hidden) return { tone: 'hidden', text: "Off the site, can't be auctioned" };
+  if (work.status === 'in_auction') {
+    if (lot?.status === 'scheduled') {
+      return { tone: 'scheduled', text: `Opening bid ${price(lot.price)}` };
+    }
+    if (lot?.status === 'live') {
+      return { tone: 'live', text: `Live · ${price(lot.price)} · ${lot.bids} bid${lot.bids === 1 ? '' : 's'}` };
+    }
+    return { tone: 'live', text: 'In auction' };
+  }
+  return { tone: 'available', text: lot && !lot.sold ? 'Available · went unsold' : 'Available' };
+}

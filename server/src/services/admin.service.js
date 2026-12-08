@@ -630,12 +630,13 @@ export async function setUserActive(admin, userId, { active, reason }) {
 
 /* ---------- artworks ---------- */
 
-export async function listArtworks({ q, hidden, page, limit }) {
+export async function listArtworks({ q, hidden, status, page, limit }) {
   const filter = {};
   if (q) filter.title = { $regex: escapeRegex(q), $options: 'i' };
   if (hidden !== undefined) filter.hidden = hidden;
+  if (status) filter.status = status;
 
-  const [items, total, hiddenTotal] = await Promise.all([
+  const [items, total, groups] = await Promise.all([
     Artwork.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
@@ -643,25 +644,66 @@ export async function listArtworks({ q, hidden, page, limit }) {
       .populate('profile', PROFILE_FIELDS)
       .lean(),
     Artwork.countDocuments(filter),
-    Artwork.countDocuments({ hidden: true }),
+    Artwork.aggregate([{ $group: { _id: { status: '$status', hidden: '$hidden' }, count: { $sum: 1 } } }]),
   ]);
 
+  // the plaques: how many are on show, in auction, sold and hidden (whatever the filters)
+  const counts = { onShow: 0, available: 0, inAuction: 0, sold: 0, hidden: 0 };
+  for (const g of groups) {
+    if (g._id.hidden) counts.hidden += g.count;
+    else counts.onShow += g.count;
+    if (g._id.status === ARTWORK_STATUS.SOLD) counts.sold += g.count;
+    else if (g._id.status === ARTWORK_STATUS.IN_AUCTION) counts.inAuction += g.count;
+    else if (!g._id.hidden) counts.available += g.count;
+  }
+
+  // each work's latest auction (cancelled ones aside), for its wall label
+  const lots = await Auction.aggregate([
+    { $match: { artwork: { $in: items.map((w) => w._id) }, status: { $ne: CANCELLED } } },
+    { $sort: { createdAt: -1 } },
+    {
+      $group: {
+        _id: '$artwork',
+        id: { $first: '$_id' },
+        status: { $first: '$status' },
+        currentPrice: { $first: '$currentPrice' },
+        startingPrice: { $first: '$startingPrice' },
+        bids: { $first: '$bidCount' },
+        winner: { $first: '$winner' },
+      },
+    },
+  ]);
+  const lotOf = new Map(lots.map((l) => [String(l._id), l]));
+
   return {
-    items: items.map((w) => ({
-      id: String(w._id),
-      title: w.title,
-      image: w.images?.[0] ?? null,
-      medium: w.medium,
-      status: w.status,
-      artistId: String(w.artist),
-      artist: w.profile?.displayName ?? '',
-      artistSlug: w.profile?.slug ?? '',
-      hidden: Boolean(w.hidden),
-      hiddenReason: w.hiddenReason ?? '',
-      hiddenAt: w.hiddenAt ?? null,
-      createdAt: w.createdAt,
-    })),
-    meta: { ...paginate({ page, limit, total }), hidden: hiddenTotal },
+    items: items.map((w) => {
+      const lot = lotOf.get(String(w._id));
+      return {
+        id: String(w._id),
+        title: w.title,
+        image: w.images?.[0] ?? null,
+        medium: w.medium,
+        year: w.year ?? null,
+        status: w.status,
+        artistId: String(w.artist),
+        artist: w.profile?.displayName ?? '',
+        artistSlug: w.profile?.slug ?? '',
+        hidden: Boolean(w.hidden),
+        hiddenReason: w.hiddenReason ?? '',
+        hiddenAt: w.hiddenAt ?? null,
+        createdAt: w.createdAt,
+        lot: lot
+          ? {
+              id: String(lot.id),
+              status: lot.status,
+              price: lot.status === SCHEDULED ? lot.startingPrice : lot.currentPrice,
+              bids: lot.bids,
+              sold: lot.status === ENDED && Boolean(lot.winner),
+            }
+          : null,
+      };
+    }),
+    meta: { ...paginate({ page, limit, total }), hidden: counts.hidden, counts },
   };
 }
 
