@@ -83,9 +83,9 @@ export const env = Object.freeze({
   mailFrom: process.env.MAIL_FROM || 'ArtBid <no-reply@artbid.test>',
   // Where contact-form messages are delivered (your own inbox). Without it they're only saved.
   contactInbox: (process.env.CONTACT_INBOX || '').trim(),
-  // Claude (the AI curator and Ask the gallery). Without a key those features are switched off.
+  // Google Gemini (the AI curator and Ask the gallery). Without a key those features are switched off.
   ai: Object.freeze({
-    apiKey: process.env.ANTHROPIC_API_KEY || '',
-    model: process.env.AI_MODEL || 'claude-opus-5-5',
+    apiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gemini-3.5-flash-lite',
   }),
 });

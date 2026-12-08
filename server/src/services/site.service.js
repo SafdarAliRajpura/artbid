@@ -3,7 +3,7 @@ import { ArtistProfile, Artwork, Auction, siteSettings } from '../models/index.j
 import { ADMIN_ACTIONS, AUCTION_STATUS } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logAction } from './admin.service.js';
-import { aiEnabled } from './ai/claude.js';
+import { aiEnabled } from './ai/model.js';
 
 /**
  * Site-wide choices: the announcement banner and the homepage's featured lot, artist of the week

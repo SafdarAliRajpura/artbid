@@ -58,7 +58,7 @@ A live auction house for original art. Artists hang their work and run timed auc
     <td colspan="3" valign="top"><b>An admin control room</b><br/>A dashboard built in 3D: a vault door swings open to let you in, daily sales are painted as one gold brushstroke, a week of lights shows when people bid, collectors form a constellation of live bids, auction lots stand round a brass clock at the hour they close, each sale rolls to its artist as a gold coin and lands as a receipt with a wax seal, and the system's health hangs as paintings in a gallery. Behind it: a search-everything palette, detail panels, users, auctions, artworks, payments and refunds, homepage curation, a site banner, payment reminders, CSV export and a system health page, with every action logged.</td>
   </tr>
   <tr>
-    <td colspan="3" valign="top"><b>An AI curator</b><br/>Powered by Claude. Upload a photo and it drafts title ideas, a description, the medium and tags for you to edit. Every artwork gets a curator's note on what to look at, with its palette and mood. Collectors can ask the gallery in plain English ("calm blue seascapes under ₹30,000, closing today") and see what it understood and why each work matched. Artists get a price guide from what similar works really sold for.</td>
+    <td colspan="3" valign="top"><b>An AI curator</b><br/>Powered by Google Gemini. Upload a photo and it drafts title ideas, a description, the medium and tags for you to edit. Every artwork gets a curator's note on what to look at, with its palette and mood. Collectors can ask the gallery in plain English ("calm blue seascapes under ₹30,000, closing today") and see what it understood and why each work matched. Artists get a price guide from what similar works really sold for.</td>
   </tr>
 </table>
 
@@ -411,7 +411,7 @@ npm run dev                             # API :5000 · client :5173
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook confirmations (needs a public URL, so mainly for deployments) |
 | `SMTP_URL`, `MAIL_FROM` | Sending email. Without them, emails are printed to the console as previews. |
 | `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
-| `ANTHROPIC_API_KEY` (and optionally `AI_MODEL`, default `claude-opus-5-5`) | The AI curator: drafting from a photo, curator's notes and Ask the gallery. Without it those stay hidden. |
+| `GEMINI_API_KEY` (free from [Google AI Studio](https://aistudio.google.com/apikey); optionally `AI_MODEL`, default `gemini-3.5-flash-lite`) | The AI curator: drafting from a photo, curator's notes and Ask the gallery. Without it those stay hidden. |
 | `PAYMENT_REMINDER_HOURS` | When unpaid winners get their automatic reminder (default 24 hours after winning; `0` turns it off) |
 
 **Sample accounts** on a local database (password `Password@123`)

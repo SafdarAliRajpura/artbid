@@ -5,7 +5,7 @@ import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { saveImages, deleteImage } from '../services/storage/index.js';
 import { BIDDER_PUBLIC_FIELDS, publicAuction } from '../utils/bidderAlias.js';
-import { aiEnabled } from '../services/ai/claude.js';
+import { aiEnabled } from '../services/ai/model.js';
 import { noteInBackground } from '../services/ai/curator.js';
 
 async function findOwnedArtwork(req) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadSite } from '@/features/site/site';
 
-/** Whether the AI features are switched on (the server has a Claude key). False until known. */
+/** Whether the AI features are switched on (the server has an AI key). False until known. */
 export function useAiEnabled() {
   const [on, setOn] = useState(false);
   useEffect(() => {

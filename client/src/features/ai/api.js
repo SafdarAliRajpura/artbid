@@ -1,6 +1,6 @@
 import { api, unwrap } from '@/lib/api';
 
-/** Claude can take a while to look at a photo: AI calls wait up to 90 seconds. */
+/** The AI can take a while to look at a photo: AI calls wait up to 90 seconds. */
 const AI_TIMEOUT = 90_000;
 
 export const aiApi = {

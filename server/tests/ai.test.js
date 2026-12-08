@@ -5,29 +5,30 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Artwork, Auction } from '../src/models/index.js';
 import { UPLOAD_DIR } from '../src/config/paths.js';
-import { setClaudeClient } from '../src/services/ai/claude.js';
+import { setAiClient } from '../src/services/ai/model.js';
 import { colourDistance, scoreArtwork } from '../src/services/ai/search.js';
 import { app, createAuctionDoc, createUser, loginAgent } from './helpers.js';
 
-/** A stand-in for Claude: answers each kind of request with a fixed JSON reply. */
+/** A stand-in for Gemini: answers each kind of request with a fixed JSON reply. */
 const replies = {};
 const create = vi.fn(async (req) => {
-  const kind = req.system.startsWith('You help artists')
+  const system = req.config.systemInstruction;
+  const kind = system.startsWith('You help artists')
     ? 'draft'
-    : req.system.startsWith('You are the curator')
+    : system.startsWith('You are the curator')
       ? 'note'
       : 'search';
   const reply = replies[kind];
-  if (reply === 'refuse') return { stop_reason: 'refusal', content: [] };
-  return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(reply) }] };
+  if (reply === 'refuse') return { candidates: [{ finishReason: 'SAFETY' }], text: undefined };
+  return { candidates: [{ finishReason: 'STOP' }], text: JSON.stringify(reply) };
 });
-const claudeStub = { beta: { messages: { create } } };
+const geminiStub = { models: { generateContent: create } };
 
 beforeEach(() => {
-  setClaudeClient(claudeStub);
+  setAiClient(geminiStub);
   create.mockClear();
 });
-afterAll(() => setClaudeClient(null));
+afterAll(() => setAiClient(null));
 
 const png = (color = '#2a5bd7') =>
   sharp({ create: { width: 64, height: 48, channels: 3, background: color } })
@@ -62,7 +63,7 @@ async function artworkWithImage({ artist, profile, ...fields }) {
 describe('the AI switch', () => {
   it('tells the site whether the AI features are on, and answers 503 when they are off', async () => {
     expect((await request(app).get('/api/site').expect(200)).body.data.ai).toBe(true);
-    setClaudeClient(null); // no ANTHROPIC_API_KEY in tests
+    setAiClient(null); // no GEMINI_API_KEY in tests
     expect((await request(app).get('/api/site').expect(200)).body.data.ai).toBe(false);
     await request(app).post('/api/ai/search').send({ q: 'blue sea' }).expect(503);
   });
@@ -89,10 +90,11 @@ describe('drafting a listing from a photo', () => {
       medium: 'painting',
       tags: ['harbour', 'dusk', 'boats', 'blue', 'calm', 'sea', 'evening', 'water'],
     });
-    // the photo goes to Claude as an image
+    // the photo goes to the model as an image, and the answer must match the schema
     const sent = create.mock.calls[0][0];
-    expect(sent.messages[0].content[0]).toMatchObject({ type: 'image', source: { media_type: 'image/jpeg' } });
-    expect(sent.output_config.format.type).toBe('json_schema');
+    expect(sent.contents[0].parts[0]).toMatchObject({ inlineData: { mimeType: 'image/jpeg' } });
+    expect(sent.config.responseMimeType).toBe('application/json');
+    expect(sent.config.responseJsonSchema.required).toContain('titles');
 
     await agent.post('/api/ai/draft').expect(400);
     await agent
@@ -111,7 +113,7 @@ describe('drafting a listing from a photo', () => {
       .expect(403);
   });
 
-  it('says so when Claude declines', async () => {
+  it('says so when the AI declines', async () => {
     replies.draft = 'refuse';
     const { user: artist } = await createUser({ role: 'artist' });
     const res = await (

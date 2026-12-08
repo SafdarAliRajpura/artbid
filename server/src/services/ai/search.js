@@ -1,11 +1,11 @@
 import { Artwork, Auction } from '../../models/index.js';
 import { AUCTION_STATUS, MEDIUMS } from '../../config/constants.js';
 import { PROFILE_PUBLIC_FIELDS } from '../artwork.service.js';
-import { askJson } from './claude.js';
+import { askJson } from './model.js';
 
 /**
  * "Ask the gallery": a sentence ("a calm blue seascape under ₹30k, ending today") becomes
- * filters (Claude reads it), then the server ranks the public artworks against them: words in
+ * filters (the AI reads it), then the server ranks the public artworks against them: words in
  * the title, tags, description, artist and curator's keywords, the work's main colour, its
  * price and when its auction ends.
  */
@@ -60,7 +60,7 @@ const word = (s) =>
     .trim()
     .replace(/[^\p{L}\p{N}-]/gu, '');
 
-/** Claude's reading of the request, made safe: known values only, sensible ranges. */
+/** The AI's reading of the request, made safe: known values only, sensible ranges. */
 function tidyPlan(raw) {
   const price = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : null);
   let minPrice = price(raw.minPrice);
@@ -99,9 +99,9 @@ export async function readRequest(q) {
   const raw = await askJson({
     label: 'search',
     system: PLAN_SYSTEM,
-    content: [{ type: 'text', text: q }],
+    content: [{ text: q }],
     schema: PLAN_SCHEMA,
-    effort: 'low',
+    effort: 'minimal',
     maxTokens: 2000,
   });
   const plan = tidyPlan(raw);

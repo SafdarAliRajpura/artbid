@@ -5,7 +5,7 @@ import { AUCTION_STATUS, MEDIUMS } from '../../config/constants.js';
 import { UPLOAD_DIR } from '../../config/paths.js';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
-import { askJson, imageBlock } from './claude.js';
+import { askJson, imageBlock } from './model.js';
 
 /**
  * The AI curator: it drafts an artwork's details from its photo (for the upload form), and it
@@ -60,7 +60,7 @@ export async function draftFromImage(buffer) {
   const draft = await askJson({
     label: 'draft',
     system: DRAFT_SYSTEM,
-    content: [await imageBlock(buffer), { type: 'text', text: 'Draft the listing for this artwork.' }],
+    content: [await imageBlock(buffer), { text: 'Draft the listing for this artwork.' }],
     schema: DRAFT_SCHEMA,
     effort: 'low',
   });
@@ -138,7 +138,7 @@ async function writeNote(artwork) {
   const raw = await askJson({
     label: 'curator note',
     system: NOTE_SYSTEM,
-    content: [await imageBlock(await coverBytes(artwork)), { type: 'text', text: context }],
+    content: [await imageBlock(await coverBytes(artwork)), { text: context }],
     schema: NOTE_SCHEMA,
     effort: 'low',
   });
