@@ -5,7 +5,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { PriceGuide } from '@/features/ai/PriceGuide';
 import { artistsApi } from '@/features/artists/api';
 import { auctionsApi } from '@/features/auctions/api';
-import { Alert, Button, Card, EmptyState, Input, PageLoader, Price } from '@/components/ui';
+import { Alert, Button, Card, Chip, EmptyState, Input, PageHeader, PageLoader, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { formatDateTime, formatDuration, formatPrice, toDateTimeLocal } from '@/lib/format';
@@ -30,12 +30,6 @@ const DURATIONS = [
   { id: '7d', label: '7 days', ms: 7 * DAY },
   { id: 'custom', label: 'Custom' },
 ];
-
-const chipClass = (active) =>
-  cn(
-    'rounded-full border px-4 py-1.5 text-sm tabular-nums transition-colors duration-200',
-    active ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
-  );
 
 function nextFullHour() {
   const d = new Date(Date.now() + HOUR);
@@ -184,13 +178,15 @@ export default function AuctionFormPage() {
 
   return (
     <div className="space-y-10">
-      <div>
-        <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
-          <span aria-hidden="true">←</span> Back to studio
-        </Link>
-        <p className="eyebrow mt-6 text-accent">New auction</p>
-        <h1 className="mt-3 text-display-lg">Put a piece under the hammer</h1>
-      </div>
+      <PageHeader
+        back={
+          <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+            <span aria-hidden="true">←</span> Back to studio
+          </Link>
+        }
+        eyebrow="New auction"
+        title="Put a piece under the hammer"
+      />
 
       <form onSubmit={handleSubmit} noValidate className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-10">
@@ -271,9 +267,9 @@ export default function AuctionFormPage() {
               <p className="text-sm font-medium text-fg">Minimum increment</p>
               <div className="flex flex-wrap gap-2">
                 {INCREMENTS.map((value) => (
-                  <button key={value} type="button" aria-pressed={Number(form.minIncrement) === value} className={chipClass(Number(form.minIncrement) === value)} onClick={() => set('minIncrement', String(value))}>
+                  <Chip key={value} active={Number(form.minIncrement) === value} aria-pressed={Number(form.minIncrement) === value} onClick={() => set('minIncrement', String(value))}>
                     {formatPrice(value)}
-                  </button>
+                  </Chip>
                 ))}
               </div>
               <Input
@@ -290,12 +286,12 @@ export default function AuctionFormPage() {
           <section className="space-y-5">
             <h2 className="eyebrow text-fg-subtle">3 · Timing</h2>
             <div className="flex flex-wrap gap-2">
-              <button type="button" aria-pressed={form.startMode === 'now'} className={chipClass(form.startMode === 'now')} onClick={() => set('startMode', 'now')}>
+              <Chip active={form.startMode === 'now'} aria-pressed={form.startMode === 'now'} onClick={() => set('startMode', 'now')}>
                 Start now
-              </button>
-              <button type="button" aria-pressed={form.startMode === 'schedule'} className={chipClass(form.startMode === 'schedule')} onClick={() => set('startMode', 'schedule')}>
+              </Chip>
+              <Chip active={form.startMode === 'schedule'} aria-pressed={form.startMode === 'schedule'} onClick={() => set('startMode', 'schedule')}>
                 Schedule
-              </button>
+              </Chip>
             </div>
             {form.startMode === 'schedule' && (
               <Input
@@ -317,9 +313,9 @@ export default function AuctionFormPage() {
               <p className="text-sm font-medium text-fg">Duration</p>
               <div className="flex flex-wrap gap-2">
                 {DURATIONS.map((d) => (
-                  <button key={d.id} type="button" aria-pressed={form.duration === d.id} className={chipClass(form.duration === d.id)} onClick={() => set('duration', d.id)}>
+                  <Chip key={d.id} active={form.duration === d.id} aria-pressed={form.duration === d.id} onClick={() => set('duration', d.id)}>
                     {d.label}
-                  </button>
+                  </Chip>
                 ))}
               </div>
               {form.duration === 'custom' ? (

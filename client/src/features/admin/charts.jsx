@@ -195,7 +195,8 @@ export function DayBars({ series, field = 'sales', format = compactRupees, label
             key={i}
             x={PAD.left + i * slot + slot / 2}
             y={height - 6}
-            textAnchor="middle"
+            // the end dates hang inwards, so a narrow chart never cuts them off
+            textAnchor={i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle'}
             fontSize="11"
             fill="var(--fg-subtle)"
           >

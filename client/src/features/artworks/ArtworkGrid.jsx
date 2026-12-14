@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Skeleton } from '@/components/ui';
+import { Alert, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { MasonryGrid } from '@/components/layout/MasonryGrid';
 import { artworkRatio } from '@/lib/media';
 import { ArtworkCard } from './ArtworkCard';
@@ -16,13 +16,13 @@ function ArtworkGridSkeleton({ maxColumns }) {
       aria-hidden="true"
     >
       {SKELETON_RATIOS.slice(0, maxColumns * 2).map((ratio, i) => (
-        <div key={i} className="overflow-hidden rounded-xl border border-line bg-surface">
+        <Card key={i} size="sm" bleed flat className="overflow-hidden">
           <Skeleton className="w-full rounded-none" style={{ aspectRatio: ratio }} />
           <div className="space-y-2 p-4">
             <Skeleton className="h-5 w-3/4" />
             <Skeleton className="h-4 w-1/2" />
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   );

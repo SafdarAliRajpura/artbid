@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 import { responsiveImage } from '@/lib/images';
 
 const sizes = {
-  sm: 'size-7 text-[0.6875rem]',
+  sm: 'size-7 text-2xs',
   md: 'size-8 text-xs',
   lg: 'size-12 text-base',
   xl: 'size-20 text-2xl',

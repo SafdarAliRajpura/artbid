@@ -4,6 +4,7 @@ import { mediumLabel } from '@/lib/media';
 import { responsiveImage } from '@/lib/images';
 import { artLinkProps } from '@/lib/viewTransition';
 import { paths } from '@/routes/paths';
+import { cn } from '@/lib/cn';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -32,7 +33,7 @@ export function ArtistSpotlight({ artist, artworks, liveAuction }) {
             <Link
               to={paths.artwork(lead.id)}
               {...artLinkProps(leadCover)}
-              className="group relative col-span-2 row-span-2 overflow-hidden rounded-lg shadow-frame"
+              className={cn('group relative row-span-2 overflow-hidden rounded-lg shadow-frame', rest.length ? 'col-span-2' : 'col-span-3')}
             >
               {leadCover && (
                 <img
@@ -43,20 +44,25 @@ export function ArtistSpotlight({ artist, artworks, liveAuction }) {
                 />
               )}
               {liveAuction?.artwork?.id === lead.id && (
-                <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-canvas/85 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-accent">
+                <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-canvas/85 px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-accent">
                   <span className="size-1.5 rounded-full bg-live motion-safe:animate-live-pulse" aria-hidden="true" />
                   On the block
                 </span>
               )}
             </Link>
           ) : (
-            <div className="col-span-2 row-span-2 rounded-lg bg-surface-sunken" />
+            <div className="col-span-3 row-span-2 rounded-lg bg-surface-sunken" />
           )}
-          {[0, 1].map((i) => {
-            const work = rest[i];
-            const cover = work && (work.coverImage ?? work.images?.[0]);
-            return work ? (
-              <Link key={work.id} to={paths.artwork(work.id)} {...artLinkProps(cover)} className="group overflow-hidden rounded-lg shadow-card">
+          {/* the collage fits the works there are: one tall tile beside the lead when there are two */}
+          {rest.map((work) => {
+            const cover = work.coverImage ?? work.images?.[0];
+            return (
+              <Link
+                key={work.id}
+                to={paths.artwork(work.id)}
+                {...artLinkProps(cover)}
+                className={cn('group overflow-hidden rounded-lg shadow-card', rest.length === 1 && 'row-span-2')}
+              >
                 {cover && (
                   <img
                     {...responsiveImage(cover, { sizes: '(min-width: 1024px) 16vw, 33vw' })}
@@ -66,8 +72,6 @@ export function ArtistSpotlight({ artist, artworks, liveAuction }) {
                   />
                 )}
               </Link>
-            ) : (
-              <div key={`empty-${i}`} className="rounded-lg bg-surface-sunken" />
             );
           })}
         </div>

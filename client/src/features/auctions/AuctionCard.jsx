@@ -17,8 +17,14 @@ export function AuctionCard({ auction }) {
   const isOpen = auction.status === 'live' || auction.status === 'scheduled';
 
   return (
-    <Card as="article" interactive className="group overflow-hidden">
-      <Link to={paths.auction(auction.id)} {...artLinkProps(cover)} data-cursor={auction.status === 'live' ? 'Bid' : 'View'} className="block focus-visible:outline-offset-[-3px]">
+    // full height, with the price row pinned to the bottom, so cards in a row line up when a title wraps
+    <Card as="article" interactive className="group h-full overflow-hidden">
+      <Link
+        to={paths.auction(auction.id)}
+        {...artLinkProps(cover)}
+        data-cursor={auction.status === 'live' ? 'Bid' : 'View'}
+        className="flex h-full flex-col focus-visible:outline-offset-[-3px]"
+      >
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-sunken">
           {cover && (
             <ProgressiveImage
@@ -42,12 +48,12 @@ export function AuctionCard({ auction }) {
           )}
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="flex flex-1 flex-col gap-4 p-5">
           <div>
             <h3 className="text-2xl leading-tight">{auction.artwork?.title}</h3>
             <p className="mt-1 text-sm text-fg-muted">by {auction.profile?.displayName}</p>
           </div>
-          <div className="flex items-end justify-between gap-3 border-t border-line pt-4">
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
             <div>
               <p className="eyebrow text-fg-subtle">{priceLabel(auction)}</p>
               <Price

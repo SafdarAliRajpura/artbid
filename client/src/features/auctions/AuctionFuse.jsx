@@ -45,7 +45,7 @@ export function AuctionFuse({ start, end }) {
           )}
         </div>
       </div>
-      {finalStretch && <p className="mt-2 text-[0.6875rem] uppercase tracking-[0.16em] text-live">Final minutes</p>}
+      {finalStretch && <p className="mt-2 text-2xs uppercase tracking-[0.16em] text-live">Final minutes</p>}
     </div>
   );
 }

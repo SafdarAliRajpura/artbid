@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/format';
 import { mediumLabel } from '@/lib/media';
@@ -16,8 +16,8 @@ export function PriceGuide({ medium, onUse, current }) {
   const what = g.sameMedium ? `${mediumLabel(medium).toLowerCase()} sales` : 'sales on ArtBid';
   const using = Number(current) === g.suggested;
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 text-sm">
-      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-fg-subtle">
+    <Card size="sm" flat className="text-sm">
+      <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">
         Price guide · from {g.sales} {what}
       </p>
       <p className="mt-2 text-fg-muted">
@@ -38,6 +38,6 @@ export function PriceGuide({ medium, onUse, current }) {
       >
         {using ? 'Using the suggested price' : `Use ${formatPrice(g.suggested)}`}
       </Button>
-    </div>
+    </Card>
   );
 }

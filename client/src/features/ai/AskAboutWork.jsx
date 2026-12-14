@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { aiApi } from './api';
 import { Sparkle } from './Sparkle';
@@ -54,7 +54,7 @@ export function AskAboutWork({ artworkId }) {
   const suggestions = !turns.length ? STARTERS : last?.role === 'guide' ? (last.followUps ?? []) : [];
 
   return (
-    <section aria-label="Ask about this work" className="rounded-xl border border-line bg-surface p-5">
+    <Card as="section" size="sm" flat aria-label="Ask about this work" className="sm:p-5">
       <h2 className="eyebrow flex items-center gap-2 text-accent">
         <Sparkle className="size-3.5" /> Ask about this work
       </h2>
@@ -141,9 +141,9 @@ export function AskAboutWork({ artworkId }) {
           {error}
         </p>
       )}
-      <p className="mt-3 text-[0.6875rem] text-fg-subtle">
+      <p className="mt-3 text-2xs text-fg-subtle">
         AI answers can be wrong. It can't value or authenticate a work; ask the artist through their page.
       </p>
-    </section>
+    </Card>
   );
 }

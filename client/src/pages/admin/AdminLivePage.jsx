@@ -105,7 +105,8 @@ export default function AdminLivePage() {
             glow warmest.
           </p>
         </div>
-        <dl className="flex gap-6 text-right">
+        {/* four figures: a 2 × 2 grid on phones, one row from sm up */}
+        <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:w-auto sm:gap-6 sm:text-right">
           {[
             ['Live', state.live.length, (n) => Math.round(n)],
             ['Bids', totalBids, (n) => Math.round(n).toLocaleString('en-IN')],

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
+import { auctionStatusOf, isUpcomingLot } from '@/features/artworks/status';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
@@ -118,7 +119,7 @@ export function QuickView({ items, index, onClose, onNavigate, hasMore, onLoadMo
           {/* details */}
           <aside className="overflow-y-auto border-t border-line bg-surface p-6 sm:p-8 lg:border-l lg:border-t-0">
             <div className="flex items-start justify-between gap-4">
-              <ArtworkStatusBadge status={artwork.status} />
+              <ArtworkStatusBadge status={artwork.status} auctionStatus={auctionStatusOf(artwork)} />
               <button
                 type="button"
                 onClick={onClose}
@@ -201,7 +202,7 @@ export function QuickView({ items, index, onClose, onNavigate, hasMore, onLoadMo
 
             <div className="mt-8 flex flex-col gap-3">
               <Button as={Link} to={paths.artwork(artwork.id)} size="lg" fullWidth>
-                {artwork.status === 'in_auction' ? 'View & place a bid' : 'View full details'}
+                {artwork.status !== 'in_auction' ? 'View full details' : isUpcomingLot(artwork) ? 'View the upcoming lot' : 'View & place a bid'}
               </Button>
               {artwork.profile && (
                 <Button as={Link} to={paths.artist(artwork.profile.slug)} variant="secondary" fullWidth>

@@ -77,12 +77,7 @@ export function WinnerModal({ notification, onClose }) {
                   className="absolute inset-0 bg-[radial-gradient(50%_70%_at_50%_0%,rgb(255_236_200/0.22),transparent_70%)]"
                 />
                 <div className="win-frame relative" style={{ transformStyle: 'preserve-3d' }}>
-                  <div
-                    className="rounded-[2px] p-2.5 shadow-frame"
-                    style={{
-                      background: 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)',
-                    }}
-                  >
+                  <div className="frame-gold rounded-[2px] p-2.5 shadow-frame">
                     <div className="bg-paper-100 p-2.5">
                       {details.status === 'loading' ? (
                         <Skeleton className="h-40 w-52 rounded-none" />

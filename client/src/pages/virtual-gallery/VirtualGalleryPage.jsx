@@ -6,6 +6,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { artworksApi } from '@/features/artworks/api';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
+import { auctionStatusOf, isUpcomingLot } from '@/features/artworks/status';
 import { GalleryScene, webglAvailable } from '@/features/virtual-gallery/GalleryScene';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
@@ -146,7 +147,7 @@ export default function VirtualGalleryPage() {
                 <p className="mt-1 truncate font-display text-2xl">{art.title}</p>
                 <p className="truncate text-sm text-fg-muted">by {art.profile?.displayName}</p>
               </div>
-              {art.status !== 'available' && <ArtworkStatusBadge status={art.status} />}
+              {art.status !== 'available' && <ArtworkStatusBadge status={art.status} auctionStatus={auctionStatusOf(art)} />}
             </div>
             <div className="flex items-center gap-2">
               <Button variant="secondary" size="sm" onClick={() => goTo(selected - 1)} aria-label="Walk to the previous artwork">
@@ -156,7 +157,7 @@ export default function VirtualGalleryPage() {
                 →
               </Button>
               <Button as={Link} to={paths.artwork(art.id)} size="sm" className="ml-auto">
-                {art.status === 'in_auction' ? 'View & bid' : 'View artwork'}
+                {art.status === 'in_auction' && !isUpcomingLot(art) ? 'View & bid' : 'View artwork'}
               </Button>
             </div>
           </div>

@@ -80,7 +80,7 @@ export function AiDraftPanel({ file, form, setForm, clearErrors }) {
         <div className="mt-4 space-y-3 border-t border-accent/20 pt-3">
           {result.titles.length > 0 && (
             <div>
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-fg-subtle">Title ideas</p>
+              <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">Title ideas</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {result.titles.map((title) => (
                   <button

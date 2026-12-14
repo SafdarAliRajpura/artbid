@@ -88,7 +88,7 @@ export function AuthLayout({ onSuccessTarget }) {
           <div className="flex h-full flex-col justify-end p-6 sm:p-8">
             {/* a museum label for the painting */}
             <figure key={current} className="max-w-xs [text-shadow:0_1px_12px_rgb(0_0_0/0.6)] motion-safe:animate-fade-up">
-              <p className="text-[0.6875rem] font-medium uppercase tracking-[0.22em] text-accent">{plate.number}</p>
+              <p className="text-2xs font-medium uppercase tracking-[0.22em] text-accent">{plate.number}</p>
               <p className="mt-1.5 font-display text-2xl font-semibold italic leading-tight sm:text-3xl">{plate.title}</p>
               <p className="mt-1 hidden text-xs text-fg-muted sm:block">{plate.medium}</p>
             </figure>

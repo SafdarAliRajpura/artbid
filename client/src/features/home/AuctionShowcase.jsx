@@ -25,7 +25,7 @@ export function AuctionShowcase({ items }) {
         eyebrow={eyebrow}
         title={title}
         action={
-          <Button as={Link} to={paths.auctions} variant="ghost">
+          <Button as={Link} to={paths.auctions} variant="ghost" className="max-sm:-ml-5 sm:-mr-5">
             See all auctions <span aria-hidden="true">→</span>
           </Button>
         }

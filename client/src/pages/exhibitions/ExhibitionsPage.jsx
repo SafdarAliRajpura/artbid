@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { SectionHeading, Skeleton } from '@/components/ui';
+import { PageHeader, Skeleton } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { artworksApi } from '@/features/artworks/api';
@@ -19,36 +19,59 @@ function loadPosters(signal) {
   ).then((rows) => Object.fromEntries(rows.map((row) => [row.slug, row])));
 }
 
+/** The show's works as a collage that fits however many there are (one, two or three). */
+function Collage({ works }) {
+  const shown = works.slice(0, 3);
+  const layout =
+    shown.length === 1 ? ['col-span-3 row-span-2'] : shown.length === 2 ? ['col-span-2 row-span-2', 'row-span-2'] : ['col-span-2 row-span-2', '', ''];
+  return (
+    <div className="grid aspect-[16/10] grid-cols-3 grid-rows-2 gap-px bg-line">
+      {shown.map((work, i) => {
+        const cover = work.coverImage ?? work.images?.[0];
+        const big = i === 0;
+        return (
+          <div key={work.id} className={`overflow-hidden bg-surface-sunken ${layout[i]}`}>
+            {cover && (
+              <img
+                {...responsiveImage(cover, { sizes: big ? '(min-width: 1024px) 30vw, 66vw' : '(min-width: 1024px) 15vw, 33vw' })}
+                alt=""
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-[1200ms] ease-gallery group-hover:scale-[1.05]"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A show with nothing hung yet: a quiet cover in its accent colour instead of empty frames. */
+function ComingSoonCover({ accent }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="aspect-[16/10] bg-canvas"
+      style={{
+        backgroundImage: `radial-gradient(60% 70% at 70% 30%, ${accent}2e, transparent 70%), repeating-linear-gradient(135deg, rgb(243 238 227 / 0.035) 0 1px, transparent 1px 14px)`,
+      }}
+    />
+  );
+}
+
 function Poster({ exhibition, data, index }) {
   const works = data?.works ?? [];
+  const comingSoon = data != null && data.total === 0;
+  const Wrapper = comingSoon ? 'article' : Link;
+  const linkProps = comingSoon ? {} : { to: paths.exhibition(exhibition.slug), viewTransition: true };
   return (
-    <Link
-      to={paths.exhibition(exhibition.slug)}
-      viewTransition
+    <Wrapper
+      {...linkProps}
       data-theme="night"
-      className="group relative isolate block overflow-hidden rounded-2xl border border-line motion-safe:animate-fade-up"
+      className="group relative isolate block overflow-hidden rounded-2xl border border-line bg-canvas motion-safe:animate-fade-up"
       style={{ animationDelay: `${index * 90}ms` }}
     >
-      {/* collage of the show's works, softly lit in its accent colour */}
-      <div className="grid aspect-[16/10] grid-cols-3 gap-px bg-line">
-        {works.length
-          ? works.slice(0, 3).map((work, i) => {
-              const cover = work.coverImage ?? work.images?.[0];
-              return (
-                <div key={work.id} className={i === 0 ? 'col-span-2 row-span-2 overflow-hidden' : 'overflow-hidden'}>
-                  {cover && (
-                    <img
-                      {...responsiveImage(cover, { sizes: i === 0 ? '(min-width: 1024px) 30vw, 66vw' : '(min-width: 1024px) 15vw, 33vw' })}
-                      alt=""
-                      loading="lazy"
-                      className="size-full object-cover transition-transform duration-[1200ms] ease-gallery group-hover:scale-[1.05]"
-                    />
-                  )}
-                </div>
-              );
-            })
-          : [0, 1, 2].map((i) => <div key={i} className={i === 0 ? 'col-span-2 row-span-2 bg-surface-sunken' : 'bg-surface-sunken'} />)}
-      </div>
+      {comingSoon ? <ComingSoonCover accent={exhibition.accent} /> : <Collage works={works} />}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-0"
@@ -59,14 +82,23 @@ function Poster({ exhibition, data, index }) {
           {exhibition.kicker}
         </p>
         <h2 className="mt-2 text-display-md">{exhibition.title}</h2>
-        <p className="mt-2 text-sm text-fg-muted">
-          {data ? `${data.total} ${data.total === 1 ? 'work' : 'works'} on view` : ' '}
-          <span className="ml-3 inline-block translate-x-0 text-accent transition-transform duration-300 group-hover:translate-x-1">
-            Enter <span aria-hidden="true">→</span>
-          </span>
-        </p>
+        {comingSoon ? (
+          <p className="mt-2 text-sm text-fg-muted">
+            <span className="rounded-full border border-line-strong px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-[0.16em] text-fg">
+              Coming soon
+            </span>
+            <span className="ml-3">Works are being hung for this show.</span>
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-fg-muted">
+            {data ? `${data.total} ${data.total === 1 ? 'work' : 'works'} on view` : ' '}
+            <span className="ml-3 inline-block translate-x-0 text-accent transition-transform duration-300 group-hover:translate-x-1">
+              Enter <span aria-hidden="true">→</span>
+            </span>
+          </p>
+        )}
       </div>
-    </Link>
+    </Wrapper>
   );
 }
 
@@ -75,9 +107,8 @@ export default function ExhibitionsPage() {
   const posters = useAsync(loadPosters, []);
 
   return (
-    <div className="space-y-12">
-      <SectionHeading
-        as="h1"
+    <div className="space-y-16">
+      <PageHeader
         eyebrow="Now showing"
         title="Exhibitions"
         description="Curated rooms that gather work across artists around a single idea. Wander in, then bid on what stays with you."

@@ -126,7 +126,7 @@ export default function GalleryPage() {
   const spotlightData = spotlight.data;
 
   return (
-    <div className="space-y-10 sm:space-y-12">
+    <div className="space-y-10">
       <GallerySpotlight
         loading={spotlight.status === 'loading'}
         auction={spotlightData?.auction}

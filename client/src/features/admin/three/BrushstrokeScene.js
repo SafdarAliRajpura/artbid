@@ -378,6 +378,8 @@ export class BrushstrokeScene extends AdminScene {
         ctx.stroke();
         if (labelled && d.date) {
           ctx.fillStyle = L.graphite;
+          // the end dates hang inwards from their tick, so a narrow frame never cuts them off
+          ctx.textAlign = i === 0 ? 'left' : i === last ? 'right' : 'center';
           ctx.fillText(dayLabel(d.date), x, y0 + 34);
         }
       });

@@ -69,12 +69,12 @@ function Legend({ counts }) {
       <li className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="h-2 w-8 rounded-full bg-gradient-to-r from-[#bfd0ff] via-[#e9cf8f] to-[#ffa24a]"
+          className="h-2 w-8 rounded-full bg-gradient-to-r from-[#bfd0ff] via-gold-300 to-[#ffa24a]"
         />
         <span>Warmer glow: closes sooner</span>
       </li>
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-2.5 rounded-full bg-[#c0262d]" />
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-danger" />
         <span>Sold</span>
       </li>
     </ul>
@@ -116,7 +116,7 @@ function ClockLists({ lots, onOpen }) {
                         <span className="block truncate text-sm text-fg">{lot.title}</span>
                         <span className="block truncate text-xs text-fg-subtle">{clockWhen(lot, now)}</span>
                       </span>
-                      {lot.sold && <span role="img" aria-label="Sold" className="size-2.5 shrink-0 rounded-full bg-[#c0262d]" />}
+                      {lot.sold && <span role="img" aria-label="Sold" className="size-2.5 shrink-0 rounded-full bg-danger" />}
                     </button>
                   </li>
                 ))}

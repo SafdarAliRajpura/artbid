@@ -137,7 +137,7 @@ export default function StyleguidePage() {
                   <div key={step}>
                     <div className="h-14 rounded-md border border-line" style={{ background: hex }} />
                     <p className="mt-1.5 text-xs">{step}</p>
-                    <p className="text-[0.6875rem] uppercase text-fg-subtle">{hex}</p>
+                    <p className="text-2xs uppercase text-fg-subtle">{hex}</p>
                   </div>
                 ))}
               </div>

@@ -1,7 +1,7 @@
 import { DoorLink } from '@/features/transitions/DoorLink';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Button, EmptyState, LoadMore, Skeleton } from '@/components/ui';
+import { Button, Card, EmptyState, LoadMore, PageHeader, SegmentedControl, Skeleton } from '@/components/ui';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useAsync } from '@/hooks/useAsync';
 import { useNow } from '@/hooks/useNow';
@@ -41,7 +41,7 @@ function loadCounts(signal) {
 function StatsStrip({ counts }) {
   const nextClose = counts?.live?.first;
   return (
-    <dl className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
+    <Card as="dl" size="md" flat className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
       <div className="flex items-center gap-2">
         <span className="size-2 rounded-full bg-live motion-safe:animate-live-pulse" aria-hidden="true" />
         <dt className="sr-only">Live now</dt>
@@ -71,7 +71,7 @@ function StatsStrip({ counts }) {
           </dd>
         </div>
       )}
-    </dl>
+    </Card>
   );
 }
 
@@ -164,9 +164,9 @@ function LotGrid({ auctions, now }) {
       {auctions.map((auction) => {
         const soon = isClosingSoon(auction, now);
         return (
-          <div key={auction.id} className={cn('relative rounded-xl', soon && 'ring-2 ring-live/50 ring-offset-2 ring-offset-canvas')}>
+          <div key={auction.id} className={cn('relative h-full rounded-xl', soon && 'ring-2 ring-live/50 ring-offset-2 ring-offset-canvas')}>
             {soon && (
-              <span className="absolute -top-3 right-4 z-10 rounded-full bg-live px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-white shadow-live">
+              <span className="absolute -top-3 right-4 z-10 rounded-full bg-live px-2.5 py-0.5 text-2xs font-semibold uppercase tracking-wider text-white shadow-live">
                 Closing soon
               </span>
             )}
@@ -268,40 +268,26 @@ export default function AuctionsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="eyebrow text-accent">The auction floor</p>
-          <h1 className="mt-3 text-display-lg">Bid on original work, live</h1>
-          <p className="mt-3 max-w-xl text-fg-muted">Timed auctions with transparent bidding. Every price on this page updates the moment a bid lands.</p>
-        </div>
-        <div
-          role="group"
-          aria-label="Auction status"
-          className="flex shrink-0 gap-1 self-start rounded-full border border-line bg-surface-sunken p-1 lg:self-auto"
-        >
-          {TABS.map((t) => {
-            const total = counts.data?.[t.id]?.total;
-            const active = t.id === tab.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setParams({ status: t.id }, { replace: true })}
-                className={cn(
-                  'flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors duration-200',
-                  active ? 'bg-surface-raised text-fg shadow-card ring-1 ring-line-strong' : 'text-fg-muted hover:text-fg'
-                )}
-              >
-                {t.id === 'live' && <span className="size-1.5 rounded-full bg-live" aria-hidden="true" />}
-                {t.label}
-                {typeof total === 'number' && <span className="tabular-nums text-fg-subtle">{total}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow="The auction floor"
+        title="Bid on original work, live"
+        description="Timed auctions with transparent bidding. Every price on this page updates the moment a bid lands."
+        action={
+          <SegmentedControl
+            label="Auction status"
+            value={tab.id}
+            onChange={(status) => setParams({ status }, { replace: true })}
+            options={TABS.map((t) => ({
+              value: t.id,
+              label: t.label,
+              count: counts.data?.[t.id]?.total,
+              dot: t.id === 'live' ? 'bg-live' : undefined,
+            }))}
+            className="self-start lg:self-auto"
+          />
+        }
+      />
 
       <StatsStrip counts={counts.data} />
       <BidStream bids={bids} />

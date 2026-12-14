@@ -148,7 +148,7 @@ export default function NotificationsPage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow text-accent">Inbox</p>
-            <h1 className="mt-3 text-display-md">Notifications</h1>
+            <h1 className="mt-3 text-display-lg">Notifications</h1>
             <p className="mt-2 text-fg-muted">
               {unreadCount > 0 ? (
                 <>

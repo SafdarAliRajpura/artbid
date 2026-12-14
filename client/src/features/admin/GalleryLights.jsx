@@ -12,7 +12,8 @@ import { Painting } from './GalleryArt';
  */
 
 const STATE_WORDS = { ok: 'Working', warn: 'Needs a look', down: 'Down', off: 'Not set up' };
-const STATE_INK = { ok: '#2f7a4c', warn: '#a8650a', down: '#b3261e', off: '#7a7266' };
+// the state words on the cream label: each at least 4.9:1
+const STATE_INK = { ok: '#2a7046', warn: '#8f5208', down: '#b3261e', off: '#6b645a' };
 
 /** Each part of the system: its state and a plain-words line, from the health report. */
 export function describeSystem(h) {
@@ -226,7 +227,7 @@ function InspectionTag() {
       className="absolute -right-6 -top-1 z-30 flex origin-top flex-col items-center motion-safe:animate-[gl-swing_3.4s_ease-in-out_infinite]"
     >
       <span className="h-4 w-px bg-[#e9d9b0]" />
-      <span className="rounded-[2px] bg-[linear-gradient(135deg,#f3dc95,#b8892f)] px-1.5 py-1 text-center text-[0.5625rem] font-bold uppercase leading-tight tracking-[0.12em] text-[#4a3410] shadow-[0_3px_6px_rgb(0_0_0/0.45)]">
+      <span className="rounded-[2px] bg-[linear-gradient(135deg,#f3dc95,#b8892f)] px-1.5 py-1 text-center text-2xs font-bold uppercase leading-tight tracking-[0.12em] text-[#4a3410] shadow-[0_3px_6px_rgb(0_0_0/0.45)]">
         Under
         <br />
         inspection
@@ -299,11 +300,11 @@ function EmptySpace({ shape }) {
 function Label({ part }) {
   return (
     <div className="mx-auto mt-5 w-[90%] rounded-[2px] bg-[#f3ead8] px-3 py-2.5 text-left shadow-[0_10px_16px_-8px_rgb(0_0_0/0.6),inset_0_0_0_1px_rgb(0_0_0/0.06)]">
-      <p className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-[#8a6424]">{part.name}</p>
+      <p className="text-2xs font-semibold uppercase tracking-[0.2em] text-gold-800">{part.name}</p>
       <h3 className="mt-0.5 font-display text-lg italic leading-tight text-[#1f1a14]">{part.title}</h3>
       <p className="mt-1 text-xs leading-snug text-[#574d40]">{part.line}</p>
       <p
-        className="mt-2 flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-[0.14em]"
+        className="mt-2 flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.14em]"
         style={{ color: STATE_INK[part.state] }}
       >
         <span
@@ -362,7 +363,7 @@ export function GalleryLights({ health }) {
       <div className="gl-room relative isolate overflow-hidden rounded-2xl border border-line shadow-frame">
         {/* the exhibition title, painted on the wall */}
         <header className="relative px-5 pt-9 text-center">
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.3em] text-accent">
+          <p className="text-2xs font-semibold uppercase tracking-[0.3em] text-accent">
             Now showing · System health
           </p>
           <h2 className={cn('mt-3 font-display text-3xl italic leading-tight sm:text-5xl', TONE_TEXT[head.tone])}>
@@ -406,7 +407,7 @@ export function GalleryLights({ health }) {
       {/* how to read the room */}
       <ul className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-fg-subtle">
         <li className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full border border-[#c9a24d] bg-[#fff1c9] shadow-[0_0_8px_2px_rgb(255_214_140/0.8)]" />
+          <span className="size-2.5 rounded-full border border-gold-500 bg-[#fff1c9] shadow-[0_0_8px_2px_rgb(255_214_140/0.8)]" />
           Lit: working
         </li>
         <li className="inline-flex items-center gap-2">

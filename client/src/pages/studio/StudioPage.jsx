@@ -91,7 +91,7 @@ export default function StudioPage() {
   const liveCount = stats?.liveAuctions ?? 0;
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-10">
       {/* greeting + quick actions */}
       <header
         data-theme="night"

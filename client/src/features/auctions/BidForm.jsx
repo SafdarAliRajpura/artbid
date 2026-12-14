@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, ConfirmDialog, Input } from '@/components/ui';
+import { Button, Chip, ConfirmDialog, Input } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
-import { cn } from '@/lib/cn';
 import { MAX_PRICE, MAX_PRICE_LABEL } from '@/lib/limits';
 
-
-const chipClass = (active) =>
-  cn(
-    'rounded-full border px-4 py-1.5 text-sm tabular-nums transition-colors duration-200 disabled:opacity-50 pointer-coarse:py-2.5',
-    active ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
-  );
 
 export function BidForm({ auction, onSubmit, onConflict, onIntent, disabled = false }) {
   const min = auction.nextMinBid;
@@ -105,11 +98,10 @@ export function BidForm({ auction, onSubmit, onConflict, onIntent, disabled = fa
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Quick bid amounts">
         {quickAmounts.map((quick) => (
-          <button
+          <Chip
             key={quick}
-            type="button"
+            active={amount === quick}
             disabled={disabled || submitting}
-            className={chipClass(amount === quick)}
             onClick={() => {
               onIntent?.();
               setTyped(quick !== min);
@@ -118,7 +110,7 @@ export function BidForm({ auction, onSubmit, onConflict, onIntent, disabled = fa
             }}
           >
             {formatPrice(quick)}
-          </button>
+          </Chip>
         ))}
       </div>
 

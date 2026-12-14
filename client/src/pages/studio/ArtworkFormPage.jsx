@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { artworksApi } from '@/features/artworks/api';
 import { ImageDropzone } from '@/features/artworks/ImageDropzone';
-import { Alert, Badge, Button, Card, EmptyState, Input, PageLoader, Select, Textarea } from '@/components/ui';
+import { Alert, Badge, Button, Card, EmptyState, Input, PageHeader, PageLoader, Select, Textarea } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { MEDIUMS, mediumLabel, parseTags } from '@/lib/media';
@@ -143,13 +143,15 @@ export default function ArtworkFormPage() {
 
   return (
     <div className="space-y-10">
-      <div>
-        <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
-          <span aria-hidden="true">←</span> Back to studio
-        </Link>
-        <p className="eyebrow mt-6 text-accent">{isEdit ? 'Edit artwork' : 'New artwork'}</p>
-        <h1 className="mt-3 text-display-lg">{isEdit ? form.title || 'Edit artwork' : 'Add a piece to your portfolio'}</h1>
-      </div>
+      <PageHeader
+        back={
+          <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+            <span aria-hidden="true">←</span> Back to studio
+          </Link>
+        }
+        eyebrow={isEdit ? 'Edit artwork' : 'New artwork'}
+        title={isEdit ? form.title || 'Edit artwork' : 'Add a piece to your portfolio'}
+      />
 
       <form onSubmit={handleSubmit} noValidate className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <section className="space-y-4">

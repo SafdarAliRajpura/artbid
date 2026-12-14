@@ -3,7 +3,7 @@ import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketEvent } from '@/hooks/useSocket';
 import { usersApi } from '@/features/users/api';
 import { CompactCountdown } from '@/features/auctions/Countdown';
-import { Badge, Button, EmptyState, LoadMore, Price, SectionHeading, Skeleton } from '@/components/ui';
+import { Badge, Button, Card, Chip, EmptyState, LoadMore, PageHeader, Price, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime, formatPrice } from '@/lib/format';
 import { useAsync } from '@/hooks/useAsync';
@@ -89,17 +89,12 @@ function BidRow({ row }) {
   const line = standing(state, row);
 
   return (
-    <li className="relative overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-line-strong">
+    <Card as="li" size="md" bleed flat className="relative overflow-hidden transition-colors hover:border-line-strong">
       <span aria-hidden="true" className={cn('absolute inset-y-0 left-0 w-1', STRIPES[state])} />
       <div className="flex flex-col gap-4 p-4 pl-6 sm:p-5 sm:pl-7 lg:flex-row lg:items-center">
         <Link to={paths.auction(auction.id)} {...artLinkProps(cover)} className="group flex min-w-0 flex-1 items-center gap-5">
           {cover && (
-            <span
-              className="shrink-0 rounded-[2px] p-1 shadow-card"
-              style={{
-                background: 'linear-gradient(135deg, #e9cf8f, #c9a24d 40%, #85672c)',
-              }}
-            >
+            <span className="frame-gold shrink-0 rounded-[2px] p-1 shadow-card">
               <img {...responsiveImage(cover, { width: 88 })} alt="" className="block size-20 bg-paper-100 object-cover p-1" />
             </span>
           )}
@@ -129,7 +124,7 @@ function BidRow({ row }) {
               <dd>
                 <Price value={myTopBid} size="md" />
               </dd>
-              <dd className="text-[0.6875rem] text-fg-subtle">
+              <dd className="text-2xs text-fg-subtle">
                 {myBidCount} {myBidCount === 1 ? 'bid' : 'bids'}
               </dd>
             </div>
@@ -161,7 +156,7 @@ function BidRow({ row }) {
           )}
         </div>
       </div>
-    </li>
+    </Card>
   );
 }
 
@@ -228,8 +223,7 @@ export default function MyBidsPage() {
 
   return (
     <div className="space-y-10">
-      <SectionHeading
-        as="h1"
+      <PageHeader
         eyebrow="Collector"
         title="My bids"
         description="Every auction you've joined, updated live."
@@ -244,20 +238,14 @@ export default function MyBidsPage() {
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter bids">
         {FILTERS.map((f) => (
-          <button
+          <Chip
             key={f.id}
-            type="button"
+            active={f.id === filter.id}
             aria-pressed={f.id === filter.id}
             onClick={() => setParams({ filter: f.id }, { replace: true })}
-            className={cn(
-              'rounded-full border px-5 py-2 text-sm transition-colors duration-200',
-              f.id === filter.id
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
-            )}
           >
             {f.label}
-          </button>
+          </Chip>
         ))}
       </div>
 

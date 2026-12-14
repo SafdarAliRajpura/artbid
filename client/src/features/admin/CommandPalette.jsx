@@ -228,7 +228,7 @@ export function CommandPalette() {
           className="h-14 flex-1 bg-transparent text-base text-fg placeholder:text-fg-subtle focus:outline-none"
         />
         {result.status === 'loading' && <Spinner size="sm" />}
-        <kbd className="rounded border border-line px-1.5 py-0.5 text-[0.6875rem] text-fg-subtle">Esc</kbd>
+        <kbd className="rounded border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">Esc</kbd>
       </div>
       <div id="palette-results" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">
         {q.trim().length >= 2 && result.status === 'success' && flat.length === 0 && (
@@ -236,7 +236,7 @@ export function CommandPalette() {
         )}
         {groups.map((g) => (
           <div key={g.title} className="mb-1">
-            <p className="px-3 pb-1 pt-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-fg-subtle">{g.title}</p>
+            <p className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-[0.14em] text-fg-subtle">{g.title}</p>
             {g.items.map((item) => {
               const index = flat.indexOf(item);
               return (
@@ -260,7 +260,7 @@ export function CommandPalette() {
           </div>
         ))}
       </div>
-      <p className="flex gap-4 border-t border-line px-4 py-2 text-[0.6875rem] text-fg-subtle">
+      <p className="flex gap-4 border-t border-line px-4 py-2 text-2xs text-fg-subtle">
         <span>↑↓ to move</span>
         <span>Enter to open</span>
         <span>{SHORTCUT} anywhere</span>

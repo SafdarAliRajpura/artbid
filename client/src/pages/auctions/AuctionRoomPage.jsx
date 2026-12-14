@@ -515,7 +515,7 @@ export default function AuctionRoomPage() {
 
           <div ref={bidPanelRef}>{bidPanel}</div>
 
-          <BidFeed bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} />
+          <BidFeed bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} winningBid={a.winningBid} />
 
           <MobileBidBar
             auction={a}
@@ -534,7 +534,7 @@ export default function AuctionRoomPage() {
 
       <section className="space-y-6">
         <SectionHeading title="Bid history" description={`${a.bidCount} ${a.bidCount === 1 ? 'bid' : 'bids'}, newest first.`} />
-        <BidHistoryTable list={history} bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} />
+        <BidHistoryTable list={history} bids={bids} newIds={newIds} currentUserId={myBidderId} status={a.status} winningBid={a.winningBid} />
       </section>
     </div>
   );

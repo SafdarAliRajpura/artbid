@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { AuctionStatusBadge, Button, Price } from '@/components/ui';
+import { AuctionStatusBadge, Button, Card, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
 import { responsiveImage } from '@/lib/images';
@@ -20,7 +20,7 @@ function timeline(auction) {
 
 export function StudioAuctionList({ auctions, onCancel }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+    <Card as="ul" size="sm" bleed flat className="divide-y divide-line overflow-hidden">
       {auctions.map((auction) => {
         const cover = auction.artwork?.coverImage ?? auction.artwork?.images?.[0];
         return (
@@ -51,6 +51,6 @@ export function StudioAuctionList({ auctions, onCancel }) {
           </li>
         );
       })}
-    </ul>
+    </Card>
   );
 }

@@ -3,6 +3,7 @@ import { Card } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
 import { ArtworkStatusBadge } from './ArtworkStatusBadge';
+import { auctionStatusOf } from './status';
 import { SIZES } from '@/lib/images';
 import { artLinkProps } from '@/lib/viewTransition';
 import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
@@ -23,7 +24,7 @@ export function ArtworkCard({ artwork, showArtist = true, actions }) {
           )}
           {artwork.status !== 'available' && (
             <div className="absolute left-3 top-3 rounded-full bg-canvas/85 md:bg-canvas/70 md:backdrop-blur-sm">
-              <ArtworkStatusBadge status={artwork.status} />
+              <ArtworkStatusBadge status={artwork.status} auctionStatus={auctionStatusOf(artwork)} />
             </div>
           )}
         </div>

@@ -83,7 +83,7 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
         )}
       />
 
-      <div className="flex items-center justify-between px-5 pt-4 text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-fg-subtle">
+      <div className="flex items-center justify-between px-5 pt-4 text-2xs font-semibold uppercase tracking-[0.22em] text-fg-subtle">
         <span>ArtBid · Member</span>
         <span className="font-mono tracking-[0.12em] text-accent">{memberNumber(u.memberNo)}</span>
       </div>
@@ -101,14 +101,14 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
           <a
             href={`mailto:${u.email}`}
             className="block truncate text-xs text-fg-subtle hover:text-accent max-sm:py-1.5"
-            title={`Email ${u.name}`}
+            title={u.email}
           >
             {u.email}
           </a>
           {/* the ribbon: what kind of member */}
           <span
             className={cn(
-              'mt-2 inline-flex items-center gap-1.5 py-0.5 pl-2 pr-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] [clip-path:polygon(0_0,100%_0,calc(100%-7px)_50%,100%_100%,0_100%)]',
+              'mt-2 inline-flex items-center gap-1.5 py-0.5 pl-2 pr-3 text-2xs font-semibold uppercase tracking-[0.18em] [clip-path:polygon(0_0,100%_0,calc(100%-7px)_50%,100%_100%,0_100%)]',
               artist ? 'bg-accent-soft text-accent' : 'bg-info/10 text-info'
             )}
           >
@@ -126,7 +126,7 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
             <dd className="font-display text-2xl leading-none tabular-nums text-accent">{f.value}</dd>
             <dd
               aria-hidden="true"
-              className="mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-fg-subtle"
+              className="mt-1 text-2xs font-semibold uppercase tracking-[0.16em] text-fg-subtle"
             >
               {f.label}
             </dd>
@@ -172,7 +172,7 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
         // stamped across the card: this account can't sign in
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[4.75rem] right-5 rotate-[-10deg] rounded-md border-2 border-danger/70 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.2em] text-danger/90 shadow-[0_2px_10px_rgb(0_0_0/0.15)]"
+          className="pointer-events-none absolute bottom-[4.75rem] right-5 rotate-[-10deg] rounded-md border-2 border-danger/70 px-2.5 py-1 text-2xs font-bold uppercase tracking-[0.2em] text-danger/90 shadow-[0_2px_10px_rgb(0_0_0/0.15)]"
         >
           Deactivated
         </span>

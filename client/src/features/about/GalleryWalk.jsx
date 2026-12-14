@@ -382,7 +382,7 @@ export function GalleryWalk() {
                 type="button"
                 onClick={() => goTo(i)}
                 className={cn(
-                  'text-[0.625rem] uppercase tracking-[0.16em] transition-colors duration-300 sm:text-[0.6875rem]',
+                  'text-2xs uppercase tracking-[0.16em] transition-colors duration-300',
                   active === i ? 'text-accent' : 'text-white/45 hover:text-white/80',
                   i > 0 && i < marks.length - 1 && 'max-sm:hidden'
                 )}

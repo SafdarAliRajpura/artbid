@@ -58,7 +58,7 @@ function SideNav({ onNavigate }) {
       <div className="flex items-center justify-between px-3 pb-6 pt-1">
         <Link to={paths.admin} onClick={onNavigate} className="inline-flex items-center gap-2" aria-label="Dashboard overview">
           <Logo markClassName="w-7" textClassName="text-[1.35rem]" />
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.16em] text-accent">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.16em] text-accent">
             Admin
           </span>
         </Link>
@@ -252,7 +252,7 @@ export default function AdminLayout() {
           >
             <Icon name="search" className="size-4" />
             <span className="hidden flex-1 text-left sm:inline">Search…</span>
-            <kbd className="hidden rounded border border-line px-1.5 py-px text-[0.6875rem] sm:inline">{SHORTCUT}</kbd>
+            <kbd className="hidden rounded border border-line px-1.5 py-px text-2xs sm:inline">{SHORTCUT}</kbd>
           </button>
           <LiveDot />
         </header>

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
-import { Alert, Button, Input, Textarea } from '@/components/ui';
+import { Alert, Button, Card, Chip, Input, Textarea } from '@/components/ui';
 import { POLICY, contact, hasContact, telHref } from '@/lib/business';
 import { toFieldErrors } from '@/lib/errors';
 import { contactApi } from '@/features/contact/api';
@@ -122,15 +122,7 @@ function ContactForm() {
         </legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {TOPICS.map((topic) => (
-            <label
-              key={topic.value}
-              className={cn(
-                'cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/40',
-                form.topic === topic.value
-                  ? 'border-accent bg-accent-soft text-accent'
-                  : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
-              )}
-            >
+            <Chip as="label" key={topic.value} active={form.topic === topic.value}>
               <input
                 type="radio"
                 name="topic"
@@ -140,7 +132,7 @@ function ContactForm() {
                 className="sr-only"
               />
               {topic.label}
-            </label>
+            </Chip>
           ))}
         </div>
         {errors.topic && (
@@ -155,7 +147,8 @@ function ContactForm() {
         value={form.reference}
         onChange={update('reference')}
         error={errors.reference}
-        placeholder="Optional: an auction link or a payment ID (pay_…)"
+        placeholder="Auction link or payment ID"
+        hint="Optional. Payment IDs start with pay_."
         maxLength={200}
       />
 
@@ -239,9 +232,9 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="relative rounded-3xl border border-line bg-surface p-6 shadow-frame sm:p-9">
+      <Card size="lg" flat className="relative shadow-frame">
         <ContactForm />
-      </div>
+      </Card>
     </div>
   );
 }

@@ -133,6 +133,10 @@
   --text-display-sm: 1.75rem;
   --text-display-sm--line-height: 1.15;
 
+  /* The smallest step: 11px, for uppercase labels and counters only. Sentences stay at text-xs (12px)
+     or larger. No line height of its own, so it fits wherever the old one-off sizes sat. */
+  --text-2xs: 0.6875rem;
+
   /* Radius (Tailwind defaults kept; frame added) */
   --radius-frame: 2px;
 
@@ -329,7 +333,7 @@
 
 @utility eyebrow {
   font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
-  font-size: 0.6875rem;
+  font-size: var(--text-2xs);
   line-height: 1.4;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -365,6 +369,18 @@
     height: 2.75rem;
     transform: translateY(-50%);
   }
+}
+
+/* The gold picture-frame moulding (frames, mats and avatar rings): one gradient everywhere. */
+@utility frame-gold {
+  background-image: linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d);
+}
+
+/* A row that scrolls sideways fades out at whichever edge has more to see. useScrollEdges() sets
+   --fade-start / --fade-end; without it the row simply doesn't fade. */
+@utility scroll-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent);
 }
 
 @utility skeleton {

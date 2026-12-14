@@ -133,7 +133,7 @@ export function ActivityTimeline({
             <ol aria-live="polite" aria-relevant="additions">
               {groups.map((group) => (
                 <li key={group.label}>
-                  <p className="relative pb-1 pl-7 pt-3 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle first:pt-0">
+                  <p className="relative pb-1 pl-7 pt-3 text-2xs font-semibold uppercase tracking-[0.18em] text-fg-subtle first:pt-0">
                     {group.label}
                   </p>
                   <ol>

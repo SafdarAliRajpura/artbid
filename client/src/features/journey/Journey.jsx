@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useAsync } from '@/hooks/useAsync';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { artworksApi } from '@/features/artworks/api';
-import { Button } from '@/components/ui';
+import { Button, Card } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
 import { STATIONS, scrollProgress, stationAt } from './stations';
@@ -46,11 +46,11 @@ function StepCards() {
   return (
     <ol className="grid gap-4 sm:grid-cols-2">
       {STEPS.map((step) => (
-        <li key={step.eyebrow} className="rounded-2xl border border-line bg-surface p-6">
+        <Card as="li" key={step.eyebrow} size="md" flat>
           <p className="eyebrow text-accent">{step.eyebrow}</p>
           <h3 className="mt-3 font-display text-2xl">{step.title}</h3>
           <p className="mt-2 text-sm text-fg-muted">{step.body}</p>
-        </li>
+        </Card>
       ))}
     </ol>
   );

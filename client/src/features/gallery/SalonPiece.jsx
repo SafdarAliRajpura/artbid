@@ -5,7 +5,7 @@ import { SIZES } from '@/lib/images';
 import { artLinkProps } from '@/lib/viewTransition';
 import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
 import { cn } from '@/lib/cn';
-import { artworkStatusStyle } from '@/features/artworks/status';
+import { artworkStatusStyle, isUpcomingLot } from '@/features/artworks/status';
 
 /** How far forward (+) or back (−) each piece hangs, for the scroll parallax; a fixed pattern so it never reshuffles. */
 const DEPTHS = [0.55, -0.35, 0.9, -0.7, 0.25, -0.9, 0.7, -0.15, 0.4, -0.55, 1, -0.4];
@@ -15,6 +15,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
   const cover = artwork.coverImage ?? artwork.images?.[0];
   const artist = artwork.profile?.displayName;
   const inAuction = artwork.status === 'in_auction';
+  const upcoming = isUpcomingLot(artwork);
   const sold = artwork.status === 'sold';
 
   return (
@@ -51,9 +52,12 @@ export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
           </div>
 
           {inAuction && (
-            <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-canvas/90 px-2 py-1 md:bg-canvas/75 text-[0.6875rem] font-semibold uppercase tracking-wider text-accent md:backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5">
-              <span className={cn('size-1.5 rounded-full motion-safe:animate-live-pulse', artworkStatusStyle('in_auction').dot)} aria-hidden="true" />
-              On the block
+            <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-canvas/90 px-2 py-1 md:bg-canvas/75 text-2xs font-semibold uppercase tracking-wider text-accent md:backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5">
+              <span
+                className={cn('size-1.5 rounded-full', upcoming ? 'bg-info' : cn('motion-safe:animate-live-pulse', artworkStatusStyle('in_auction').dot))}
+                aria-hidden="true"
+              />
+              {upcoming ? 'Upcoming' : 'On the block'}
             </span>
           )}
         </div>
@@ -71,7 +75,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
               {artist}
               {artwork.year ? `, ${artwork.year}` : ''}
             </p>
-            <p className="mt-1 truncate text-[0.625rem] uppercase tracking-[0.14em] text-fg-subtle sm:text-[0.6875rem]">
+            <p className="mt-1 truncate text-2xs uppercase tracking-[0.14em] text-fg-subtle">
               {mediumLabel(artwork.medium)}
             </p>
             {note && <p className="mt-1 truncate text-xs text-accent">{note}</p>}

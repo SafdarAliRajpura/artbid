@@ -26,7 +26,7 @@ function ZoomView({ image, alt }) {
   return (
     <div
       ref={box}
-      className="relative h-[70vh] cursor-grab touch-none overflow-hidden rounded-lg bg-[#0b0b0d] active:cursor-grabbing"
+      className="relative h-[70vh] cursor-grab touch-none overflow-hidden rounded-lg bg-ink-950 active:cursor-grabbing"
       onWheel={(e) => setView((v) => limit({ ...v, scale: clamp(v.scale * (1 - e.deltaY * 0.0015), 1, 6) }))}
       onDoubleClick={() => setView((v) => (v.scale > 1.2 ? { scale: 1, x: 0, y: 0 } : { scale: 2.5, x: 0, y: 0 }))}
       onPointerDown={(e) => {

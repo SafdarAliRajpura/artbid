@@ -16,7 +16,7 @@ export function FreshArtworks({ loading, artworks }) {
         eyebrow="Just added"
         title="Fresh in the gallery"
         action={
-          <Button as={Link} to={paths.gallery} variant="ghost">
+          <Button as={Link} to={paths.gallery} variant="ghost" className="max-sm:-ml-5 sm:-mr-5">
             Browse the gallery <span aria-hidden="true">→</span>
           </Button>
         }

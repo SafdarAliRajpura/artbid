@@ -28,7 +28,7 @@ function Heatmap({ heatmap }) {
         <div className="grid grid-cols-[2.5rem_repeat(24,1fr)] gap-[3px]">
           {heatmap.grid.map((hours, day) => (
             <div key={day} className="contents">
-              <span className="self-center text-[0.6875rem] text-fg-subtle">{DAY_SHORT[day]}</span>
+              <span className="self-center text-2xs text-fg-subtle">{DAY_SHORT[day]}</span>
               {hours.map((count, hour) => (
                 <span
                   key={hour}
@@ -46,7 +46,7 @@ function Heatmap({ heatmap }) {
             </div>
           ))}
         </div>
-        <div className="mt-1 grid grid-cols-[2.5rem_repeat(4,1fr)] text-[0.6875rem] text-fg-subtle">
+        <div className="mt-1 grid grid-cols-[2.5rem_repeat(4,1fr)] text-2xs text-fg-subtle">
           <span />
           <span>12 am</span>
           <span>6 am</span>
@@ -140,7 +140,7 @@ export const BidLights = forwardRef(function BidLights({ heatmap }, ref) {
 
 /* ---------- top artists podium ---------- */
 
-const MEDAL = ['text-[#d4af37]', 'text-[#c0c4cc]', 'text-[#b87333]'];
+const MEDAL = ['text-[#d4af37]', 'text-[#c0c4cc]', 'text-copper-500'];
 
 function RankList({ artists, from = 0 }) {
   return (

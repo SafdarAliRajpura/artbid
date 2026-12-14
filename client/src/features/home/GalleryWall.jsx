@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button, SectionHeading } from '@/components/ui';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
+import { auctionStatusOf } from '@/features/artworks/status';
 import { mediumLabel } from '@/lib/media';
 import { paths } from '@/routes/paths';
 import { useElementSize } from '@/hooks/useElementSize';
@@ -23,7 +24,6 @@ import { artLinkProps } from '@/lib/viewTransition';
 const AUTOPLAY_MS = 4500;
 const DRAG_THRESHOLD_PX = 6;
 
-const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const ROOM_WALL = 'radial-gradient(120% 75% at 50% 30%, #202028 0%, #131318 55%, #0b0b0d 100%)';
 
 function useInView(ref) {
@@ -111,10 +111,9 @@ function WallFrame({ artwork, index, active, layout, onSelect }) {
           },
         })}
         aria-label={`${artwork.title} by ${artwork.profile?.displayName ?? 'unknown artist'}`}
-        className="relative block size-full rounded-[2px] transition-shadow duration-300 hover:shadow-glow focus-visible:shadow-glow"
+        className="frame-gold relative block size-full rounded-[2px] transition-shadow duration-300 hover:shadow-glow focus-visible:shadow-glow"
         style={{
           padding: framePad,
-          background: GOLD_FRAME,
           boxShadow: '0 22px 40px -14px rgb(0 0 0 / 0.85)',
         }}
       >
@@ -366,7 +365,7 @@ export function GalleryWall({ artworks }) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            {current.status !== 'available' && <ArtworkStatusBadge status={current.status} />}
+            {current.status !== 'available' && <ArtworkStatusBadge status={current.status} auctionStatus={auctionStatusOf(current)} />}
             <Button as={Link} to={paths.artwork(current.id)} variant="secondary">
               View artwork <span aria-hidden="true">→</span>
             </Button>

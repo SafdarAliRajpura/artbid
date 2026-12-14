@@ -71,7 +71,7 @@ export function CuratorNote({ artworkId, translated }) {
           </Link>
         )}
       </div>
-      <p className="mt-4 text-[0.6875rem] text-fg-subtle">Written by ArtBid's AI curator from the image.</p>
+      <p className="mt-4 text-2xs text-fg-subtle">Written by ArtBid's AI curator from the image.</p>
     </section>
   );
 }

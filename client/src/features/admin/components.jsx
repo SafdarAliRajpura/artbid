@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
+import { Alert, Button, Dialog, Input, SearchField, SegmentedControl, Textarea } from '@/components/ui';
 import { formatAmount, formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { errorMessage } from '@/lib/errors';
-import { radioKeyTarget } from '@/lib/radioKeys';
 import { responsiveImage } from '@/lib/images';
 import { Icon } from './icons';
 import { delta } from './adminMath';
@@ -158,54 +157,9 @@ export function Panel({ title, eyebrow, action, className, children, ...props })
   );
 }
 
-/**
- * Segmented control: [{ value, label, count? }]. A radio group, so it is one Tab stop:
- * arrow keys (and Home/End) move between the options and choose as they go.
- */
+/** Segmented control: [{ value, label, count? }], in the dashboard's solid-gold style. */
 export function Tabs({ value, onChange, options, label }) {
-  const refs = useRef([]);
-  const checked = Math.max(0, options.findIndex((opt) => opt.value === value));
-  const onKeyDown = (event, index) => {
-    const next = radioKeyTarget(event.key, index, options.length);
-    if (next === null) return;
-    event.preventDefault();
-    refs.current[next]?.focus();
-    if (options[next].value !== value) onChange(options[next].value);
-  };
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
-      {options.map((opt, index) => {
-        const active = opt.value === value;
-        return (
-          <button
-            key={String(opt.value)}
-            ref={(el) => {
-              refs.current[index] = el;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            tabIndex={index === checked ? 0 : -1}
-            onClick={() => onChange(opt.value)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={cn(
-              'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200',
-              active ? 'bg-accent text-accent-fg shadow-glow' : 'text-fg-muted hover:bg-hover hover:text-fg'
-            )}
-          >
-            {opt.label}
-            {opt.count != null && (
-              <span className={cn('ml-1.5 tabular-nums', active ? 'opacity-80' : 'text-fg-subtle')}>{opt.count}</span>
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <SegmentedControl tone="accent" label={label} value={value} onChange={onChange} options={options} />;
 }
 
 /** A search field that reports its value after typing pauses. */
@@ -217,17 +171,13 @@ export function SearchBox({ value, onChange, placeholder, label }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
   return (
-    <label className="relative block w-full sm:w-72">
-      <span className="sr-only">{label}</span>
-      <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
-      <input
-        type="search"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        placeholder={placeholder}
-        className="h-10 w-full rounded-full border border-line bg-surface-sunken pl-9 pr-4 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none"
-      />
-    </label>
+    <SearchField
+      label={label}
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      placeholder={placeholder}
+      className="w-full sm:w-72"
+    />
   );
 }
 

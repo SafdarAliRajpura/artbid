@@ -96,7 +96,7 @@ export function Plaque({ icon, value, format, label, context, attention, still =
       <p className="mt-4 truncate font-display text-3xl leading-none tabular-nums text-fg sm:text-4xl">
         {value == null ? '—' : <CountUp value={value} format={format} />}
       </p>
-      <p className="mt-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-fg-subtle">{label}</p>
+      <p className="mt-2 text-2xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">{label}</p>
       <span
         aria-hidden="true"
         className="my-3 block h-px bg-gradient-to-r from-accent/60 via-accent/20 to-transparent"

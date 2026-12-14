@@ -8,7 +8,6 @@ const DEPTH = 26; // frame depth in px
 const MAX_YAW = 38;
 const MAX_PITCH = 18;
 const HOVER_TILT = 6;
-const GOLD = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const EDGE_V = 'linear-gradient(to bottom, #85672c, #5e4920 50%, #85672c)';
 const EDGE_H = 'linear-gradient(to right, #85672c, #5e4920 50%, #85672c)';
 
@@ -98,7 +97,7 @@ export function FramedArtwork3D({ image, alt }) {
         <span aria-hidden="true" className="absolute inset-0 bg-ink-950" style={{ transform: `translateZ(-${DEPTH}px)` }} />
 
         {/* front: gold moulding, cream mat, artwork, glass */}
-        <div className="absolute inset-0 p-[3%]" style={{ background: GOLD, boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / 0.35)' }}>
+        <div className="frame-gold absolute inset-0 p-[3%]" style={{ boxShadow: 'inset 0 0 0 1px rgb(0 0 0 / 0.35)' }}>
           <div className="size-full bg-paper-100 p-[4.5%] shadow-[inset_0_2px_6px_rgb(0_0_0/0.35)]">
             <img
               {...responsiveImage(image, { sizes: SIZES.detail })}

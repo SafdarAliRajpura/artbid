@@ -13,3 +13,7 @@ export { PageLoader } from './PageLoader';
 export { Dialog, ConfirmDialog } from './Dialog';
 export { EmptyState } from './EmptyState';
 export { LoadMore } from './LoadMore';
+export { Chip } from './Chip';
+export { SegmentedControl } from './SegmentedControl';
+export { SearchField } from './SearchField';
+export { PageHeader } from './PageHeader';

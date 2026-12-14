@@ -121,7 +121,7 @@ export default function ArtistProfilePage() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-canvas via-canvas/80 to-canvas/30" />
         <div className="flex min-h-[22rem] flex-col justify-end gap-6 px-6 pb-8 pt-24 sm:min-h-[26rem] sm:px-10 sm:pb-10 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end">
-            <span className="w-fit shrink-0 rounded-full p-1 shadow-glow" style={{ background: 'linear-gradient(135deg, #e9cf8f, #c9a24d 40%, #85672c)' }}>
+            <span className="frame-gold w-fit shrink-0 rounded-full p-1 shadow-glow">
               <span className="block rounded-full bg-canvas p-1">
                 <Avatar name={a.displayName} src={a.avatarUrl || undefined} size="2xl" />
               </span>

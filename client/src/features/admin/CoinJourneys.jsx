@@ -21,10 +21,10 @@ function Coin({ delay = 0, back = false, refund = false }) {
     >
       <span
         className={cn(
-          'flex size-6 items-center justify-center rounded-full text-[0.625rem] font-bold motion-safe:animate-[coin-spin_1.1s_linear_infinite]',
+          'flex size-6 items-center justify-center rounded-full text-2xs font-bold motion-safe:animate-[coin-spin_1.1s_linear_infinite]',
           refund
             ? 'bg-[radial-gradient(circle_at_35%_30%,#ffb0b0,#d64545_60%,#8f2424)] text-white shadow-[0_0_12px_rgb(240_106_110/0.7),inset_0_0_0_2px_rgb(255_255_255/0.25)]'
-            : 'bg-[radial-gradient(circle_at_35%_30%,#fff3c4,#d9b46a_55%,#85672c)] text-[#5e4920] shadow-[0_0_14px_rgb(233_207_143/0.75),inset_0_0_0_2px_rgb(255_255_255/0.3)]'
+            : 'bg-[radial-gradient(circle_at_35%_30%,#fff3c4,#d9b46a_55%,#85672c)] text-gold-800 shadow-[0_0_14px_rgb(233_207_143/0.75),inset_0_0_0_2px_rgb(255_255_255/0.3)]'
         )}
         style={{ animationDelay: `${delay}s` }}
       >
@@ -54,7 +54,7 @@ function Track({ delay, refund, label, refundLabel }) {
         </span>
       )}
       {refundLabel && (
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-danger/10 px-2 py-0.5 text-[0.6875rem] font-medium tabular-nums text-danger">
+        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-danger/10 px-2 py-0.5 text-2xs font-medium tabular-nums text-danger">
           {refundLabel}
         </span>
       )}
@@ -172,7 +172,7 @@ export function CoinJourneys({ data }) {
                   <span className="text-fg">{f.artworkTitle}</span> → <span className="text-fg">{f.artistName}</span>
                   {f.refunded > 0 && <span className="text-danger"> · {formatAmount(f.refunded)} refunded</span>}
                 </span>
-                <span className="mt-1 block text-right text-[0.6875rem] text-fg-subtle sm:mt-0 sm:hidden">
+                <span className="mt-1 block text-right text-2xs text-fg-subtle sm:mt-0 sm:hidden">
                   {formatRelative(f.paidAt)}
                 </span>
               </button>
@@ -184,7 +184,7 @@ export function CoinJourneys({ data }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-fg-subtle">
         <span className="flex flex-wrap gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#d9b46a]" /> Paid, on its way to the artist
+            <span className="size-2.5 rounded-full bg-gold-400" /> Paid, on its way to the artist
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-danger" /> Refunded, back to the collector

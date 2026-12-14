@@ -19,16 +19,16 @@ function Seal({ status }) {
   return (
     <span
       className={cn(
-        'receipt-seal pointer-events-none flex size-[4.25rem] shrink-0 rotate-[-14deg] items-center justify-center rounded-full border-2 shadow-[0_2px_10px_rgb(0_0_0/0.18)] transition-transform duration-500 group-hover:rotate-[-4deg]',
+        'receipt-seal pointer-events-none flex size-20 shrink-0 sm:size-[5.5rem] rotate-[-14deg] items-center justify-center rounded-full border-2 shadow-[0_2px_10px_rgb(0_0_0/0.18)] transition-transform duration-500 group-hover:rotate-[-4deg]',
         seal.look
       )}
     >
-      <span className="flex size-[3.4rem] flex-col items-center justify-center rounded-full border border-dashed border-current text-center text-[0.625rem] font-bold uppercase leading-tight tracking-[0.14em]">
+      <span className="flex size-[4.4rem] flex-col sm:size-[4.6rem] items-center justify-center rounded-full border border-dashed border-current text-center text-2xs font-bold uppercase leading-tight tracking-[0.12em]">
         <span aria-hidden="true" className="text-[0.5rem] opacity-70">
           ✦
         </span>
         {seal.lines.map((line) => (
-          <span key={line} className={cn(line.length > 6 && 'text-[0.5rem] tracking-[0.06em]')}>
+          <span key={line} className={cn(line.length > 6 && 'tracking-[0.03em]')}>
             {line}
           </span>
         ))}
@@ -50,7 +50,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
     ) : p.duplicate ? (
       <p>Paid twice: the extra payment was refunded automatically</p>
     ) : p.reference ? (
-      <code className="block truncate font-mono text-[0.6875rem]">{p.reference}</code>
+      <code className="block truncate font-mono text-2xs">{p.reference}</code>
     ) : null;
 
   return (
@@ -85,7 +85,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
             <a
               href={`mailto:${p.buyer.email}`}
               className="block truncate text-xs text-fg-subtle hover:text-accent max-sm:py-1.5"
-              title={`Email ${p.buyer.name}`}
+              title={p.buyer.email}
             >
               {p.buyer.email}
             </a>
@@ -102,7 +102,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
 
       <div className="flex items-end gap-4 px-4 py-3 sm:px-5">
         <div className="shrink-0">
-          <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle">
+          <p className="text-2xs font-semibold uppercase tracking-[0.18em] text-fg-subtle">
             {failed ? 'Attempted' : 'Total'}
           </p>
           <p

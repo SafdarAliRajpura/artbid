@@ -12,7 +12,7 @@ import { Icon } from './icons';
 const FRAME = 26;
 
 const DOT = {
-  sold: 'bg-[#c0262d]', // the gallery's red dot
+  sold: 'bg-danger', // the gallery's red dot
   live: 'bg-live animate-pulse motion-reduce:animate-none',
   scheduled: 'bg-info',
   available: 'bg-success',
@@ -35,7 +35,7 @@ function Framed({ work, onInspect }) {
       />
       <span className="block bg-[#f4efe4] p-2 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.25),inset_0_2px_6px_rgb(0_0_0/0.25)]">
         <span
-          className="block overflow-hidden bg-[#e6dfd0] shadow-[0_0_0_1px_rgb(0_0_0/0.18)]"
+          className="block overflow-hidden bg-paper-200 shadow-[0_0_0_1px_rgb(0_0_0/0.18)]"
           style={{ aspectRatio: frameRatio(work.image) }}
         >
           {work.image?.url && (
@@ -80,9 +80,9 @@ function FacingWall({ work, onInspect }) {
       <span className="absolute inset-x-3 top-1/2 mx-auto max-w-44 -translate-y-1/2 rotate-[-3deg] rounded-sm bg-[#fbf8f1] px-3 pb-2.5 pt-3 text-left text-[#3b3226] shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6)]">
         <span
           aria-hidden="true"
-          className="absolute left-1/2 top-1 size-2 -translate-x-1/2 rounded-full bg-[#c0262d] shadow-[0_1px_2px_rgb(0_0_0/0.5)]"
+          className="absolute left-1/2 top-1 size-2 -translate-x-1/2 rounded-full bg-danger shadow-[0_1px_2px_rgb(0_0_0/0.5)]"
         />
-        <span className="flex items-center gap-1.5 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-[#8a4b12]">
+        <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.18em] text-[#8a4b12]">
           <Icon name="eyeOff" className="size-3" /> Hidden
         </span>
         {work.hiddenReason && (
@@ -91,7 +91,7 @@ function FacingWall({ work, onInspect }) {
           </span>
         )}
         {work.hiddenAt && (
-          <span className="mt-1 block text-[0.6875rem] text-[#6b5f4e]" title={formatDateTime(work.hiddenAt)}>
+          <span className="mt-1 block text-2xs text-[#6b5f4e]" title={formatDateTime(work.hiddenAt)}>
             {formatRelative(work.hiddenAt)}
           </span>
         )}
@@ -114,7 +114,7 @@ function WallLabel({ work, onArtist, onLot, onToggleHidden }) {
       <button
         type="button"
         onClick={onArtist}
-        className="block max-w-full truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle transition-colors hover:text-accent max-sm:py-1.5"
+        className="block max-w-full truncate text-2xs font-semibold uppercase tracking-[0.18em] text-fg-subtle transition-colors hover:text-accent max-sm:py-1.5"
         title={`${work.artist}: open their record`}
       >
         {work.artist || 'Unknown artist'}

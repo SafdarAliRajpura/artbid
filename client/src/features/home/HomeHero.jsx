@@ -20,7 +20,6 @@ import {
 import { responsiveImage } from '@/lib/images';
 import { artLinkProps } from '@/lib/viewTransition';
 
-const GOLD_FRAME = 'linear-gradient(135deg, #e9cf8f, #c9a24d 35%, #85672c 68%, #c9a24d)';
 const IDLE_AFTER_MS = 2500;
 const EASE = 0.075;
 
@@ -149,12 +148,11 @@ function HangingFrame({ artwork, slot, index, room, compact, auction }) {
             aria-hidden={compact || undefined}
             aria-label={compact ? undefined : `${artwork.title} by ${artwork.profile?.displayName ?? 'unknown artist'}`}
             className={cn(
-              'block rounded-[2px] transition-[transform,box-shadow] duration-500 ease-gallery',
+              'frame-gold block rounded-[2px] transition-[transform,box-shadow] duration-500 ease-gallery',
               compact ? 'pointer-events-none' : 'hover:-translate-y-1.5 hover:scale-[1.06] focus-visible:scale-[1.06]'
             )}
             style={{
               padding: pad,
-              background: GOLD_FRAME,
               boxShadow: '0 26px 44px -18px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(0 0 0 / 0.4)',
             }}
           >
@@ -172,7 +170,7 @@ function HangingFrame({ artwork, slot, index, room, compact, auction }) {
           </Link>
 
           {auction && !compact && (
-            <span className="pointer-events-none absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-canvas/85 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-fg backdrop-blur-md">
+            <span className="pointer-events-none absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-canvas/85 px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-fg backdrop-blur-md">
               {isLive && <span className="size-1.5 rounded-full bg-live motion-safe:animate-live-pulse" aria-hidden="true" />}
               {isLive ? 'Live' : 'Soon'}
               <Price value={auction.bidCount ? auction.currentPrice : auction.startingPrice} size="sm" tone="accent" />
@@ -199,7 +197,7 @@ function TickerItem({ auction }) {
       to={paths.auction(auction.id)}
       className="flex shrink-0 items-center gap-3 px-6 text-sm text-fg-muted transition-colors hover:text-fg"
     >
-      <span className={cn('flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider', live ? 'text-live' : 'text-info')}>
+      <span className={cn('flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider', live ? 'text-live' : 'text-info')}>
         <span className={cn('size-1.5 rounded-full', live ? 'bg-live' : 'bg-info')} aria-hidden="true" />
         {live ? 'Live' : 'Opens soon'}
       </span>
@@ -297,7 +295,9 @@ export function HomeHero({ featured, artworks = [], tickerAuctions = [] }) {
 
   const compact = room.width > 0 && room.width < COMPACT_BREAKPOINT;
   const slots = slotsFor(room.width || 1280);
-  const works = pickHangingWorks(featured?.artwork, artworks, slots.length);
+  // a featured auction's artwork comes without its artist; the auction carries it
+  const featuredWork = featured?.artwork ? { ...featured.artwork, profile: featured.artwork.profile ?? featured.profile } : null;
+  const works = pickHangingWorks(featuredWork, artworks, slots.length);
   const spotRadius = compact ? 230 : 360;
 
   return (

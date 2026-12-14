@@ -15,10 +15,7 @@ function Frame({ image, title }) {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_50%_35%,rgb(233_207_143/0.22),transparent_70%)]"
       />
-      <span
-        className="rounded-[3px] p-2 shadow-frame motion-safe:animate-hang-in"
-        style={{ background: 'linear-gradient(135deg, #e9cf8f, #c9a24d 40%, #85672c)' }}
-      >
+      <span className="frame-gold rounded-[3px] p-2 shadow-frame motion-safe:animate-hang-in">
         {image ? (
           <img
             {...responsiveImage(image, { width: 420 })}

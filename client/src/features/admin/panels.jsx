@@ -132,7 +132,7 @@ function Section({ title, count, children }) {
 function Stat({ label, value }) {
   return (
     <div className="rounded-lg border border-line bg-surface-raised px-3 py-2">
-      <p className="text-[0.6875rem] text-fg-subtle">{label}</p>
+      <p className="text-2xs text-fg-subtle">{label}</p>
       <p className="font-display text-xl tabular-nums text-fg">{value}</p>
     </div>
   );

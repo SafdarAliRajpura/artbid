@@ -9,3 +9,12 @@ export const ARTWORK_STATUS_STYLE = Object.freeze({
 });
 
 export const artworkStatusStyle = (status) => ARTWORK_STATUS_STYLE[status] ?? ARTWORK_STATUS_STYLE.available;
+
+/**
+ * The status of an in-auction work's auction ('scheduled' or 'live'), whichever way the API sent it:
+ * artwork lists carry `auctionStatus`, a single artwork carries its `latestAuction`.
+ */
+export const auctionStatusOf = (artwork) => artwork?.auctionStatus ?? artwork?.latestAuction?.status;
+
+/** True while a work waits for its auction to open (in auction, but not live yet). */
+export const isUpcomingLot = (artwork) => artwork?.status === 'in_auction' && auctionStatusOf(artwork) === 'scheduled';

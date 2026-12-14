@@ -86,7 +86,7 @@ function LotCard({ lot: a, onOpen, onCancel }) {
     >
       {/* the work, matted, in a thin gilt frame */}
       <div className="relative bg-[color-mix(in_oklab,var(--surface)_70%,var(--canvas))] p-4">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] bg-hover shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] ring-[3px] ring-[#c9a24d]/70 ring-offset-2 ring-offset-transparent">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[3px] bg-hover shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] ring-[3px] ring-gold-500/70 ring-offset-2 ring-offset-transparent">
           {a.image?.url ? (
             <img
               {...responsiveImage(a.image, {
@@ -113,7 +113,7 @@ function LotCard({ lot: a, onOpen, onCancel }) {
       </div>
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-1">
-        <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-fg-subtle">
+        <p className="truncate text-2xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">
           {a.artist || 'Unknown artist'}
         </p>
         <button
@@ -126,7 +126,7 @@ function LotCard({ lot: a, onOpen, onCancel }) {
 
         <div className="mt-3 flex items-end justify-between gap-3">
           <div>
-            <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle">{price.label}</p>
+            <p className="text-2xs font-semibold uppercase tracking-[0.18em] text-fg-subtle">{price.label}</p>
             <p
               className={cn(
                 'font-display text-2xl leading-tight tabular-nums',

@@ -3,11 +3,10 @@ import { Link } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { artistsApi } from '@/features/artists/api';
-import { Alert, Avatar, Button, Card, EmptyState, Input, PageLoader, Textarea } from '@/components/ui';
+import { Alert, Avatar, Button, Card, Chip, EmptyState, Input, PageHeader, PageLoader, Textarea } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { ACCEPTED_IMAGE_TYPES, ACCEPT_ATTR, MAX_UPLOAD_MB, MEDIUMS, mediumLabel } from '@/lib/media';
-import { cn } from '@/lib/cn';
 import { responsiveImage } from '@/lib/images';
 
 const SOCIAL_FIELDS = [
@@ -171,18 +170,20 @@ export default function ProfileEditPage() {
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <PageHeader
+        back={
           <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
             <span aria-hidden="true">←</span> Back to studio
           </Link>
-          <p className="eyebrow mt-6 text-accent">Profile</p>
-          <h1 className="mt-3 text-display-lg">How collectors see you</h1>
-        </div>
-        <Button as={Link} to={paths.artist(p.slug)} variant="ghost">
-          View public profile <span aria-hidden="true">→</span>
-        </Button>
-      </div>
+        }
+        eyebrow="Profile"
+        title="How collectors see you"
+        action={
+          <Button as={Link} to={paths.artist(p.slug)} variant="ghost">
+            View public profile <span aria-hidden="true">→</span>
+          </Button>
+        }
+      />
 
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <form onSubmit={handleSubmit} noValidate className="space-y-8">
@@ -211,18 +212,9 @@ export default function ProfileEditPage() {
               {MEDIUMS.map((medium) => {
                 const active = form.specialties.includes(medium);
                 return (
-                  <button
-                    key={medium}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => toggleSpecialty(medium)}
-                    className={cn(
-                      'rounded-full border px-4 py-1.5 text-sm transition-colors duration-200',
-                      active ? 'border-accent bg-accent-soft text-accent' : 'border-line-strong text-fg-muted hover:border-fg-subtle hover:text-fg'
-                    )}
-                  >
+                  <Chip key={medium} active={active} aria-pressed={active} onClick={() => toggleSpecialty(medium)}>
                     {mediumLabel(medium)}
-                  </button>
+                  </Chip>
                 );
               })}
             </div>

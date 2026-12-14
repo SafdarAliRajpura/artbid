@@ -7,13 +7,24 @@ import { cn } from '@/lib/cn';
 function LeadBadge({ status }) {
   // a cancelled auction has no leader and no winner
   if (status === 'cancelled') return null;
-  return <Badge tone={status === 'ended' ? 'success' : 'accent'}>{status === 'ended' ? 'Winning' : 'Leading'}</Badge>;
+  return <Badge tone={status === 'ended' ? 'success' : 'accent'}>{status === 'ended' ? 'Winner' : 'Leading'}</Badge>;
+}
+
+/**
+ * Which bid wears the badge: the top bid while the auction runs, the winning bid once it ends.
+ * They differ when an unpaid winner's lot was passed on to the runner-up.
+ */
+export function leadBidId(bids, status, winningBid) {
+  if (status === 'cancelled') return null;
+  if (status === 'ended' && winningBid) return typeof winningBid === 'object' ? winningBid.id : winningBid;
+  return bids[0]?.id ?? null;
 }
 
 /** Compact "latest 5" feed beside the bid form. */
-export function BidFeed({ bids, newIds, currentUserId, status }) {
+export function BidFeed({ bids, newIds, currentUserId, status, winningBid }) {
   useNow(15_000);
   const latest = bids.slice(0, 5);
+  const lead = leadBidId(bids, status, winningBid);
   if (!latest.length) return null;
 
   return (
@@ -27,7 +38,7 @@ export function BidFeed({ bids, newIds, currentUserId, status }) {
         )}
       </div>
       <ol className="mt-4 space-y-3" aria-live="polite" aria-relevant="additions">
-        {latest.map((bid, index) => (
+        {latest.map((bid) => (
           <li
             key={bid.id}
             className={cn('flex items-center justify-between gap-3', newIds.has(bid.id) && 'motion-safe:animate-fade-up')}
@@ -35,11 +46,11 @@ export function BidFeed({ bids, newIds, currentUserId, status }) {
             <span className="flex min-w-0 items-center gap-2.5">
               <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" />
               <span className="truncate text-sm">{displayBidder(bid.bidder, currentUserId)}</span>
-              {index === 0 && <LeadBadge status={status} />}
+              {bid.id === lead && <LeadBadge status={status} />}
             </span>
             <span className="shrink-0 text-right">
-              <Price value={bid.amount} size="sm" tone={index === 0 ? 'accent' : 'default'} />
-              <span className="block text-[0.6875rem] text-fg-subtle">{formatRelative(bid.createdAt)}</span>
+              <Price value={bid.amount} size="sm" tone={bid.id === lead ? 'accent' : 'default'} />
+              <span className="block text-2xs text-fg-subtle">{formatRelative(bid.createdAt)}</span>
             </span>
           </li>
         ))}
@@ -49,8 +60,9 @@ export function BidFeed({ bids, newIds, currentUserId, status }) {
 }
 
 /** Full history table (newest first) with "show older bids". */
-export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
+export function BidHistoryTable({ list, bids, newIds, currentUserId, status, winningBid }) {
   useNow(30_000);
+  const lead = leadBidId(bids, status, winningBid);
 
   if (list.status === 'loading') {
     return (
@@ -84,7 +96,7 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+    <Card size="sm" bleed flat className="overflow-hidden">
       <table className="w-full text-sm">
         <caption className="sr-only">Bid history, newest first</caption>
         <thead className="border-b border-line text-left text-fg-subtle">
@@ -95,7 +107,7 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {bids.map((bid, index) => {
+          {bids.map((bid) => {
             const mine = currentUserId && bid.bidder?.id === currentUserId;
             return (
               <tr key={bid.id} className={cn(mine && 'bg-accent-soft', newIds.has(bid.id) && 'motion-safe:animate-fade-in')}>
@@ -103,12 +115,12 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
                   <div className="flex items-center gap-3">
                     <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" />
                     <span className={cn(mine && 'font-medium text-accent')}>{displayBidder(bid.bidder, currentUserId)}</span>
-                    {index === 0 && <LeadBadge status={status} />}
+                    {bid.id === lead && <LeadBadge status={status} />}
                   </div>
                   <span className="mt-1 block text-xs text-fg-subtle sm:hidden">{formatRelative(bid.createdAt)}</span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Price value={bid.amount} size="sm" tone={index === 0 ? 'accent' : 'default'} />
+                  <Price value={bid.amount} size="sm" tone={bid.id === lead ? 'accent' : 'default'} />
                 </td>
                 <td
                   className="hidden px-4 py-3 text-right tabular-nums text-fg-subtle sm:table-cell"
@@ -122,6 +134,6 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
         </tbody>
       </table>
       <LoadMore list={list} label="Show older bids" variant="ghost" size="sm" className="flex flex-col items-center gap-2 border-t border-line p-3" />
-    </div>
+    </Card>
   );
 }

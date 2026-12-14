@@ -105,7 +105,7 @@ function AnnouncementCard({ site, onSaved }) {
       {/* what visitors will see */}
       {preview && (
         <div className="mb-5 overflow-hidden rounded-lg border border-line">
-          <p className="border-b border-line bg-surface-raised px-3 py-1 text-[0.6875rem] uppercase tracking-[0.14em] text-fg-subtle">
+          <p className="border-b border-line bg-surface-raised px-3 py-1 text-2xs uppercase tracking-[0.14em] text-fg-subtle">
             Preview
           </p>
           <div className={cn('flex items-center gap-3 px-4 py-2 text-sm text-fg', BANNER_LOOK[preview.tone] ?? BANNER_LOOK.info)}>
@@ -409,7 +409,7 @@ function CurationCard({ site, onSaved }) {
                       className="aspect-square size-full !rounded-none !ring-0 transition-transform duration-300 group-hover:scale-105"
                     />
                     {on && (
-                      <span className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full bg-accent text-[0.625rem] font-semibold text-accent-fg">
+                      <span className="absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full bg-accent text-2xs font-semibold text-accent-fg">
                         {pinned.indexOf(w.id) + 1}
                       </span>
                     )}

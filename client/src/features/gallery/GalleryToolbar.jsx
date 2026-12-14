@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MEDIUMS, mediumLabel } from '@/lib/media';
 import { cn } from '@/lib/cn';
+import { useScrollEdges } from '@/hooks/useScrollEdges';
+import { SearchField, SegmentedControl } from '@/components/ui';
 import { artworkStatusStyle } from '@/features/artworks/status';
 
 const STATUSES = [
@@ -57,15 +59,22 @@ export function GalleryToolbar({ values, onChange, total, onClear, mediums = nul
     setSearch(values.q);
   }, [values.q]);
 
+  const roomsScroll = useScrollEdges();
   const hasFilters = Boolean(values.q || values.medium || values.status);
+  const statusOptions = STATUSES.map((status) => ({
+    ...status,
+    dot: status.value && status.value !== 'available' ? artworkStatusStyle(status.value).dot : undefined,
+  }));
   const rooms = mediums ? MEDIUMS.filter((m) => mediums.includes(m) || m === values.medium) : MEDIUMS;
 
   return (
     <div className="-mx-4 border-y border-line bg-canvas/95 px-4 md:bg-canvas/85 md:backdrop-blur-md sm:-mx-6 sm:px-6 md:sticky md:top-16 md:z-30 lg:-mx-8 lg:px-8">
       <div
+        ref={roomsScroll.ref}
         role="group"
         aria-label="Rooms by medium"
-        className="-mx-4 flex gap-6 overflow-x-auto px-4 pt-3 [scrollbar-width:none] sm:gap-8 [&::-webkit-scrollbar]:hidden"
+        style={roomsScroll.style}
+        className="scroll-fade-x -mx-4 flex gap-6 overflow-x-auto px-4 pt-3 [scrollbar-width:none] sm:gap-8 [&::-webkit-scrollbar]:hidden"
       >
         <Room active={!values.medium} onClick={() => onChange('medium', '')}>
           All rooms
@@ -82,55 +91,22 @@ export function GalleryToolbar({ values, onChange, total, onClear, mediums = nul
       </div>
 
       <div className="flex flex-col gap-3 border-t border-line py-3 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Filter by status"
-          className="flex w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface-sunken p-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden"
-        >
-          {STATUSES.map((status) => {
-            const active = values.status === status.value;
-            return (
-              <button
-                key={status.value || 'all'}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onChange('status', status.value)}
-                className={cn(
-                  'flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200',
-                  active ? 'bg-surface-raised text-fg shadow-card ring-1 ring-line-strong' : 'text-fg-muted hover:text-fg'
-                )}
-              >
-                {status.value && status.value !== 'available' && (
-                  <span className={cn('size-1.5 rounded-full', artworkStatusStyle(status.value).dot)} aria-hidden="true" />
-                )}
-                {status.label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          label="Filter by status"
+          value={values.status}
+          onChange={(status) => onChange('status', status)}
+          options={statusOptions}
+          className="self-start"
+        />
 
         <div className="flex items-center gap-3">
-          <label className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
-            <span className="sr-only">Search artworks</span>
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path strokeLinecap="round" d="m16 16 4 4" />
-            </svg>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search the collection…"
-              className="h-10 w-full rounded-full border border-line-strong bg-surface-sunken pl-9 pr-4 text-sm text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] duration-200 hover:border-fg-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
-            />
-          </label>
+          <SearchField
+            label="Search artworks"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search works"
+            className="flex-1 lg:w-64 lg:flex-none"
+          />
           <label className="shrink-0">
             <span className="sr-only">Sort artworks</span>
             <select

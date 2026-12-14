@@ -10,6 +10,7 @@ import { AskAboutWork } from '@/features/ai/AskAboutWork';
 import { ReadIn, useReadingLanguage } from '@/features/ai/ReadIn';
 import { aiApi } from '@/features/ai/api';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
+import { auctionStatusOf } from '@/features/artworks/status';
 import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
@@ -196,7 +197,7 @@ export default function ArtworkDetailPage() {
                 {mediumLabel(artwork.medium)}
                 {artwork.year ? ` · ${artwork.year}` : ''}
               </p>
-              <ArtworkStatusBadge status={artwork.status} />
+              <ArtworkStatusBadge status={artwork.status} auctionStatus={auctionStatusOf(artwork)} />
             </div>
             <h1 className="mt-3 text-display-lg">{artwork.title}</h1>
             {profile && (

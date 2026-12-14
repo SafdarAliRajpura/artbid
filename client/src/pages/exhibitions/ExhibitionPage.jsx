@@ -51,7 +51,7 @@ export default function ExhibitionPage() {
   const next = EXHIBITIONS[(position + 1) % EXHIBITIONS.length];
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-16">
       {/* exhibition poster */}
       <header data-theme="night" className="relative isolate overflow-hidden rounded-3xl border border-line bg-canvas px-6 py-14 text-fg sm:px-12 sm:py-20">
         {hero && (
@@ -96,8 +96,13 @@ export default function ExhibitionPage() {
         )}
         emptyState={
           <EmptyState
-            title="The walls are being hung"
-            description="No works carry this exhibition's tags yet. Artists can add them from their studio."
+            title="Coming soon"
+            description="The walls for this show are still being hung. Wander the gallery in the meantime."
+            action={
+              <Button as={Link} to={paths.gallery} variant="secondary">
+                Enter the gallery
+              </Button>
+            }
           />
         }
       />
