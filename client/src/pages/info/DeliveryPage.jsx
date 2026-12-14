@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
 import { POLICY } from '@/lib/business';
-import { DraftNotice, InfoPage, Section } from './InfoPage';
+import { PlainLanguageNote, InfoPage, Section } from './InfoPage';
 
 export default function DeliveryPage() {
   return (
@@ -11,7 +11,7 @@ export default function DeliveryPage() {
       intro="ArtBid sells digital originals. Here's what you receive, how, and how quickly."
       updated="30 November 2026"
     >
-      <DraftNotice />
+      <PlainLanguageNote />
 
       <Section title="What you receive">
         <ul>

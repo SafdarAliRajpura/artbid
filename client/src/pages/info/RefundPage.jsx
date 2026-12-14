@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
 import { POLICY } from '@/lib/business';
-import { DraftNotice, InfoPage, Section } from './InfoPage';
+import { PlainLanguageNote, InfoPage, Section } from './InfoPage';
 
 export default function RefundPage() {
   return (
@@ -11,7 +11,7 @@ export default function RefundPage() {
       intro="When a sale can be cancelled, when you get your money back, and how long it takes."
       updated="30 November 2026"
     >
-      <DraftNotice />
+      <PlainLanguageNote />
 
       <Section title="Paying for a win">
         <ul>

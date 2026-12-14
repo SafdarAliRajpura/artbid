@@ -1,16 +1,16 @@
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
-import { DraftNotice, InfoPage, Section } from './InfoPage';
+import { PlainLanguageNote, InfoPage, Section } from './InfoPage';
 
 export default function TermsPage() {
   return (
     <InfoPage
       eyebrow="Legal"
       title="Terms of use"
-      intro="The ground rules for using ArtBid, in plain language."
+      intro="The ground rules for using ArtBid."
       updated="30 November 2026"
     >
-      <DraftNotice />
+      <PlainLanguageNote />
 
       <Section title="Accounts">
         <ul>

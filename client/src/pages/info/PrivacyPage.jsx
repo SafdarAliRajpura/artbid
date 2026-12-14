@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
-import { DraftNotice, InfoPage, Section } from './InfoPage';
+import { PlainLanguageNote, InfoPage, Section } from './InfoPage';
 
 export default function PrivacyPage() {
   return (
@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       intro="What ArtBid stores about you, why, and who can see it."
       updated="30 November 2026"
     >
-      <DraftNotice />
+      <PlainLanguageNote />
 
       <Section title="What we store">
         <ul>

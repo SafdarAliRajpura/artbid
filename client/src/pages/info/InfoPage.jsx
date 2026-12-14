@@ -41,12 +41,16 @@ export function Section({ title, children }) {
   );
 }
 
-/** Shown on draft legal pages so nobody mistakes a template for reviewed terms. */
-export function DraftNotice() {
+/** Opens the policy pages: they are written as plain-language explanations, with a way to ask about anything else. */
+export function PlainLanguageNote() {
   return (
-    <p className="mb-10 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-fg">
-      <strong>Draft.</strong> This page describes how ArtBid works today in plain language. It is not legal advice and
-      should be reviewed before ArtBid handles real payments or sales.
+    <p className="mb-10 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-fg-muted">
+      <strong className="text-fg">In plain language.</strong> This page explains how ArtBid works, without the
+      fine-print jargon. If something isn&apos;t covered here,{' '}
+      <Link to={paths.contact} className="text-accent underline-offset-4 hover:underline">
+        contact us
+      </Link>
+      .
     </p>
   );
 }
