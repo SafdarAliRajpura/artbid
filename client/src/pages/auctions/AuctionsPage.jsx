@@ -1,5 +1,5 @@
 import { DoorLink } from '@/features/transitions/DoorLink';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button, Card, EmptyState, LoadMore, PageHeader, SegmentedControl, Skeleton } from '@/components/ui';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -184,6 +184,8 @@ export default function AuctionsPage() {
   const tab = TABS.find((t) => t.id === params.get('status')) ?? TABS[0];
   const now = useNow(30_000);
   const counts = useAsync(loadCounts, []);
+  const countsTimer = useRef(null);
+  useEffect(() => () => clearTimeout(countsTimer.current), []);
   const [bids, setBids] = useState([]);
 
   const list = usePagedList(
@@ -205,6 +207,11 @@ export default function AuctionsPage() {
       endTime: s.endTime,
       _flash: s.bidCount !== a.bidCount ? (a._flash ?? 0) + 1 : a._flash,
     }));
+    // No bid attached: a lot opened, closed, was cancelled or extended, so refresh the strip's totals
+    if (!s.bid) {
+      clearTimeout(countsTimer.current);
+      countsTimer.current = setTimeout(counts.reload, 1500);
+    }
     if (s.bid) {
       const title = list.items.find((a) => a.id === s.auctionId)?.artwork?.title;
       setBids((stream) =>

@@ -25,8 +25,12 @@ export default function AdminLivePage() {
   const [state, setState] = useState({ status: 'loading', live: [], next: [], error: null });
   const [events, setEvents] = useState([]);
 
+  // Only the newest load may land: a slower, older one is aborted so it can't overwrite it
+  const loadRef = useRef(null);
   const load = useCallback(() => {
+    loadRef.current?.abort();
     const controller = new AbortController();
+    loadRef.current = controller;
     const started = Date.now();
     adminApi
       .live(controller.signal)

@@ -129,7 +129,7 @@ export default function ArtistProfilePage() {
             <div>
               <p className="eyebrow text-accent motion-safe:animate-fade-up">The studio of</p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <h1 className="text-display-xl leading-none motion-safe:animate-fade-up motion-safe:[animation-delay:80ms]">{a.displayName}</h1>
+                <h1 className="text-display-xl leading-none wrap-anywhere motion-safe:animate-fade-up motion-safe:[animation-delay:80ms]">{a.displayName}</h1>
                 {a.isVerified && <Badge tone="accent">✓ Verified</Badge>}
               </div>
               <p className="mt-3 text-fg-muted">

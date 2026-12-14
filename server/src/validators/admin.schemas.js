@@ -122,6 +122,7 @@ export const exportQuery = z.object({
   status: z.string().trim().max(80).optional(),
   role: z.enum([ROLES.ARTIST, ROLES.BIDDER]).optional(),
   active: flag.optional(),
+  verified: flag.optional(),
   q: searchText.optional(),
   overdue: z
     .enum(['true', 'false'])

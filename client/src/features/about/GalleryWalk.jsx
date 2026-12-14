@@ -10,6 +10,7 @@ import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
 import { CHAPTERS, FRAME_STYLES } from './story';
 import { easeToward, offsetFor, panelAt, walkProgress } from './walk';
+import { scrollBehavior } from '@/lib/motion';
 
 const STICKY_TOP = 80; // matches top-20
 const BACK_SPEED = 0.45; // the far wall drifts slower…
@@ -299,7 +300,7 @@ export function GalleryWalk() {
     const section = sectionRef.current;
     if (!panel || !section) return;
     const top = section.getBoundingClientRect().top + window.scrollY - STICKY_TOP;
-    window.scrollTo({ top: top + offsetFor(panel, stageWidth, distance), behavior: 'smooth' });
+    window.scrollTo({ top: top + offsetFor(panel, stageWidth, distance), behavior: scrollBehavior() });
   };
 
   if (reducedMotion) {

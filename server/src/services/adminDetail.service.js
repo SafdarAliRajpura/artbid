@@ -183,11 +183,14 @@ export async function auctionDetail(auctionId) {
     .lean();
   if (!a) throw ApiError.notFound('Auction not found');
 
-  const [bids, payments, actions] = await Promise.all([
-    Bid.find({ auction: a._id }).sort({ createdAt: 1 }).limit(300).populate('bidder', 'name').lean(),
+  const [latestBids, payments, actions] = await Promise.all([
+    // the newest (and so highest) 300 bids; a busy lot's opening bids are the ones left out
+    Bid.find({ auction: a._id }).sort({ createdAt: -1, _id: -1 }).limit(300).populate('bidder', 'name').lean(),
     Payment.find({ auction: a._id }).sort({ createdAt: -1 }).populate('artwork', 'title').populate('buyer', 'name').lean(),
     historyFor('auction', a._id),
   ]);
+
+  const bids = latestBids.reverse(); // oldest first, as the timeline reads
 
   // who "offer to the runner-up" would pick: the same rule the action itself uses
   const runnerUp = a.winner && a.paymentStatus === AUCTION_PAYMENT.AWAITING ? await findRunnerUp(a) : null;

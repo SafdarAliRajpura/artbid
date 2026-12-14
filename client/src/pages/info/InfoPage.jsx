@@ -14,7 +14,7 @@ export function InfoPage({ eyebrow, title, metaTitle, intro, description, update
         {intro && <p className="mt-5 text-lg text-fg-muted">{intro}</p>}
         {updated && <p className="mt-4 text-xs text-fg-subtle">Last updated {updated}</p>}
       </header>
-      <div className="info-prose mt-10">{children}</div>
+      <div className="mt-10">{children}</div>
       <footer className="mt-14 border-t border-line pt-8 text-sm text-fg-muted">
         Ready to look around?{' '}
         <Link to={paths.auctions} className="text-accent underline-offset-4 hover:underline">

@@ -3,6 +3,7 @@ import { ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyToken } from '../utils/jwt.js';
 import { readToken, clearAuthCookie } from '../utils/authCookie.js';
+import { ok } from '../utils/respond.js';
 
 async function resolveUser(req) {
   const token = readToken(req);
@@ -30,6 +31,15 @@ async function resolveUser(req) {
   if (!user) throw ApiError.unauthorized('This account no longer exists');
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated');
   return user;
+}
+
+/**
+ * For "who am I?": a visitor who sent no session at all is simply a guest (200, no user),
+ * not an error. A session that is sent but expired, revoked or deactivated still fails.
+ */
+export function guestWithoutSession(req, res, next) {
+  if (!readToken(req)) return ok(res, null);
+  next();
 }
 
 export async function authenticate(req, res, next) {

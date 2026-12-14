@@ -88,7 +88,7 @@ export default function AdminAuctionsPage() {
           )}
           <Button
             as="a"
-            href={adminApi.exportUrl('auctions', { status, overdue: overdue ? 'true' : undefined })}
+            href={adminApi.exportUrl('auctions', { status, overdue: overdue ? 'true' : undefined, q })}
             size="sm"
             variant="secondary"
             download

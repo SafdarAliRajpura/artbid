@@ -7,6 +7,7 @@ import { Button, Card } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { cn } from '@/lib/cn';
 import { STATIONS, scrollProgress, stationAt } from './stations';
+import { scrollBehavior } from '@/lib/motion';
 
 /** The pinned stage sits this far from the top of the viewport (matches `top-20`). */
 const STICKY_TOP = 80;
@@ -159,7 +160,7 @@ export function Journey() {
     const s = STATIONS[index];
     const travel = section.offsetHeight - stage.offsetHeight;
     const sectionTop = section.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: sectionTop - STICKY_TOP + travel * ((s.start + s.end) / 2), behavior: 'smooth' });
+    window.scrollTo({ top: sectionTop - STICKY_TOP + travel * ((s.start + s.end) / 2), behavior: scrollBehavior() });
   };
 
   if (mode === 'static') {

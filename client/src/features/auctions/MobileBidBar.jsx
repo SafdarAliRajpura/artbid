@@ -4,6 +4,7 @@ import { Button, Price } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { paths } from '@/routes/paths';
 import { CompactCountdown } from './Countdown';
+import { scrollBehavior } from '@/lib/motion';
 
 /** true while `ref`'s element is at least partly on screen. */
 function useOnScreen(ref) {
@@ -59,7 +60,7 @@ export function MobileBidBar({ auction, panelRef, isLeader, canBid, isGuest }) {
   const goToBid = () => {
     const panel = panelRef.current;
     if (!panel) return;
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    panel.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     // Focus the amount once the scroll has started, without jumping the page again
     setTimeout(() => panel.querySelector('input')?.focus({ preventScroll: true }), 350);
   };

@@ -1,18 +1,21 @@
 import { Alert, Button, Card, EmptyState, Skeleton } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { MasonryGrid } from '@/components/layout/MasonryGrid';
 import { artworkRatio } from '@/lib/media';
 import { ArtworkCard } from './ArtworkCard';
 
 const SKELETON_RATIOS = ['4/5', '1/1', '3/4', '4/3', '4/5', '3/4', '1/1', '4/5'];
 
-function ArtworkGridSkeleton({ maxColumns }) {
+/** Placeholder tiles in the same columns the loaded grid will use, so nothing jumps when it arrives. */
+function ArtworkGridSkeleton({ maxColumns, minColumns = 1 }) {
   return (
     <div
-      className={
-        maxColumns >= 4
-          ? 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-          : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
-      }
+      className={cn(
+        'grid',
+        // Two columns from the first paint on phones when the real grid keeps two (with its tighter gutter)
+        minColumns > 1 ? 'grid-cols-2 gap-3 sm:gap-6' : 'gap-6 sm:grid-cols-2',
+        maxColumns >= 4 ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-3'
+      )}
       aria-hidden="true"
     >
       {SKELETON_RATIOS.slice(0, maxColumns * 2).map((ratio, i) => (
@@ -41,7 +44,7 @@ export function ArtworkGrid({
   loadMoreLabel = 'Load more',
   endLabel = 'End of the collection',
 }) {
-  if (list.status === 'loading') return <ArtworkGridSkeleton maxColumns={maxColumns} />;
+  if (list.status === 'loading') return <ArtworkGridSkeleton maxColumns={maxColumns} minColumns={minColumns} />;
 
   if (list.status === 'error' && !list.items.length) {
     return (

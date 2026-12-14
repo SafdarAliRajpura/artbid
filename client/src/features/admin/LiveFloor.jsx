@@ -44,9 +44,11 @@ function FloorCards({ lots, flashes }) {
                     ? left > 0
                       ? `${formatDuration(left)} left`
                       : 'Closing'
-                    : lot.bidCount > 0
-                      ? 'Sold'
-                      : 'Ended'}
+                    : lot.status === 'cancelled'
+                      ? 'Cancelled'
+                      : lot.bidCount > 0
+                        ? 'Sold'
+                        : 'Ended'}
                 </span>
               </span>
             </button>

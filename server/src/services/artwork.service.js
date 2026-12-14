@@ -11,24 +11,31 @@ const ARTWORK_SORTS = {
 };
 
 /**
- * Tells works on the block apart from works whose auction has not opened yet:
- * each in-auction artwork gets `auctionStatus` ('scheduled' or 'live') from its open auction.
+ * Adds what a list needs to know about each work's auctions:
+ * - `auctionStatus` ('scheduled' or 'live') on in-auction works, so lots not open yet read "Upcoming";
+ * - `hasAuctionHistory` on available works that were auctioned before (they can no longer be deleted).
  */
-async function withAuctionStatus(items) {
-  const ids = items.filter((a) => a.status === ARTWORK_STATUS.IN_AUCTION).map((a) => a._id);
-  if (!ids.length) return items;
+async function withAuctionInfo(items) {
+  const inAuction = items.filter((a) => a.status === ARTWORK_STATUS.IN_AUCTION).map((a) => a._id);
+  const available = items.filter((a) => a.status === ARTWORK_STATUS.AVAILABLE).map((a) => a._id);
+  if (!inAuction.length && !available.length) return items;
 
-  const open = await Auction.find({
-    artwork: { $in: ids },
-    status: { $in: [AUCTION_STATUS.SCHEDULED, AUCTION_STATUS.LIVE] },
-  })
-    .select('artwork status')
-    .lean();
-  const byArtwork = new Map(open.map((a) => [String(a.artwork), a.status]));
+  const [open, auctioned] = await Promise.all([
+    inAuction.length
+      ? Auction.find({ artwork: { $in: inAuction }, status: { $in: [AUCTION_STATUS.SCHEDULED, AUCTION_STATUS.LIVE] } })
+          .select('artwork status')
+          .lean()
+      : [],
+    available.length ? Auction.distinct('artwork', { artwork: { $in: available } }) : [],
+  ]);
+  const statusOf = new Map(open.map((a) => [String(a.artwork), a.status]));
+  const hadAuction = new Set(auctioned.map(String));
 
   return items.map((doc) => {
-    const auctionStatus = byArtwork.get(String(doc._id));
-    return auctionStatus ? { ...doc.toJSON(), auctionStatus } : doc;
+    const id = String(doc._id);
+    if (statusOf.has(id)) return { ...doc.toJSON(), auctionStatus: statusOf.get(id) };
+    if (hadAuction.has(id)) return { ...doc.toJSON(), hasAuctionHistory: true };
+    return doc;
   });
 }
 
@@ -42,5 +49,5 @@ export async function findArtworksPage(filter, { sort = 'newest', page = 1, limi
     Artwork.countDocuments(filter),
   ]);
 
-  return { items: await withAuctionStatus(items), meta: paginate({ page, limit, total }) };
+  return { items: await withAuctionInfo(items), meta: paginate({ page, limit, total }) };
 }

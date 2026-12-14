@@ -7,6 +7,7 @@ import { escapeRegex } from '../utils/strings.js';
 import { getIO, ADMIN_ROOM } from '../sockets/index.js';
 import { schedulerStatus } from './auctionLifecycle.js';
 import { isOverdue } from './adminDetail.service.js';
+import { artworkIdsMatching } from './admin.service.js';
 
 /* ---------- CSV export ---------- */
 
@@ -60,10 +61,16 @@ async function paymentsCsv({ status }) {
   );
 }
 
-async function usersCsv({ role, active, q }) {
+async function usersCsv({ role, active, verified, q }) {
   const filter = { role: role ?? { $ne: ROLES.ADMIN } }; // admin accounts are never exported
   if (active !== undefined) filter.isActive = active;
   if (q) filter.$or = [{ name: { $regex: escapeRegex(q), $options: 'i' } }, { email: { $regex: escapeRegex(q), $options: 'i' } }];
+  // same rule as the Users page: the verified filter means artists with (or without) the tick
+  if (verified !== undefined) {
+    const ticked = await ArtistProfile.distinct('user', { isVerified: true });
+    filter.role = ROLES.ARTIST;
+    filter._id = verified ? { $in: ticked } : { $nin: ticked };
+  }
   const users = await User.find(filter)
     .sort({ createdAt: -1 })
     .limit(MAX_ROWS)
@@ -72,13 +79,13 @@ async function usersCsv({ role, active, q }) {
   const profiles = await ArtistProfile.find({ user: { $in: users.map((u) => u._id) } })
     .select('user isVerified')
     .lean();
-  const verified = new Set(profiles.filter((p) => p.isVerified).map((p) => String(p.user)));
+  const tickedIds = new Set(profiles.filter((p) => p.isVerified).map((p) => String(p.user)));
   return toCsv(
     [
       { label: 'Name', value: (u) => u.name },
       { label: 'Email', value: (u) => u.email },
       { label: 'Role', value: (u) => (u.role === ROLES.BIDDER ? 'collector' : u.role) },
-      { label: 'Verified artist', value: (u) => (verified.has(String(u._id)) ? 'yes' : '') },
+      { label: 'Verified artist', value: (u) => (tickedIds.has(String(u._id)) ? 'yes' : '') },
       { label: 'Active', value: (u) => (u.isActive ? 'yes' : 'no') },
       { label: 'Joined (UTC)', value: (u) => day(u.createdAt) },
       { label: 'Last sign-in (UTC)', value: (u) => day(u.lastLoginAt) },
@@ -87,9 +94,10 @@ async function usersCsv({ role, active, q }) {
   );
 }
 
-async function auctionsCsv({ status, overdue }) {
+async function auctionsCsv({ status, overdue, q }) {
   const filter = {};
   if (status) filter.status = { $in: status };
+  if (q) filter.artwork = { $in: await artworkIdsMatching(q) };
   if (overdue)
     Object.assign(filter, {
       status: AUCTION_STATUS.ENDED,
@@ -153,7 +161,11 @@ export async function health() {
   const scheduler = schedulerStatus();
   const [webhooks, emailFailures, emailFailuresWeek] = await Promise.all([
     PaymentEvent.find().sort({ createdAt: -1 }).limit(20).lean(),
-    EmailFailure.find().sort({ createdAt: -1 }).limit(10).lean(),
+    // failures are kept 30 days; the window is explicit so the list never shows older ones
+    EmailFailure.find({ createdAt: { $gte: new Date(Date.now() - 30 * 86_400_000) } })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean(),
     EmailFailure.countDocuments({ createdAt: { $gte: new Date(Date.now() - 7 * 86_400_000) } }),
   ]);
 

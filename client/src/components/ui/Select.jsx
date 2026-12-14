@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
-export function Select({ id, label, error, className, children, ...props }) {
+export function Select({ id, label, error, required, className, children, ...props }) {
   const autoId = useId();
   const selectId = id ?? autoId;
 
@@ -10,11 +10,17 @@ export function Select({ id, label, error, className, children, ...props }) {
       {label && (
         <label htmlFor={selectId} className="block text-sm font-medium text-fg">
           {label}
+          {required && (
+            <span className="ml-0.5 text-accent" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
       )}
       <div className="relative">
         <select
           id={selectId}
+          required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${selectId}-error` : undefined}
           className={cn(

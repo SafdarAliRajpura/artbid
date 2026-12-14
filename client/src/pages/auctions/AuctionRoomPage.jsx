@@ -502,7 +502,7 @@ export default function AuctionRoomPage() {
               {a.status === 'live' && <FinalTicks end={a.endTime} />}
               {viewers > 1 && <span className="text-xs text-fg-subtle">{viewers} watching</span>}
             </div>
-            <h1 className="text-display-lg">{artwork.title}</h1>
+            <h1 className="text-display-lg wrap-anywhere">{artwork.title}</h1>
             {a.profile && (
               <Link to={paths.artist(a.profile.slug)} className="group inline-flex items-center gap-3">
                 <Avatar name={a.profile.displayName} src={a.profile.avatarUrl} size="md" />

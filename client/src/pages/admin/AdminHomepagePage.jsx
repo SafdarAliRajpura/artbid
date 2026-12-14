@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '@/routes/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useAsync } from '@/hooks/useAsync';
+import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
-import { Alert, Avatar, Badge, Button, Input, Skeleton } from '@/components/ui';
+import { Alert, Avatar, Badge, Button, ConfirmDialog, Input, LoadMore, Skeleton } from '@/components/ui';
 import { formatDateTime, formatPrice, toDateTimeLocal } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { adminApi } from '@/features/admin/api';
-import { LoadError, Panel, Tabs, Thumb } from '@/features/admin/components';
+import { LoadError, Panel, SearchBox, Tabs, Thumb } from '@/features/admin/components';
 import { errorMessage } from '@/lib/errors';
 import { Icon } from '@/features/admin/icons';
 import { PageHeader } from '@/features/admin/listing';
@@ -36,10 +37,18 @@ function AnnouncementCard({ site, onSaved }) {
   const [form, setForm] = useState({ text: '', link: '', linkLabel: '', tone: 'info', startsAt: '', endsAt: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Removing or replacing what every visitor sees asks first: 'remove' | 'replace' | null
+  const [confirming, setConfirming] = useState(null);
   const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
 
-  async function post(event) {
+  function submit(event) {
     event.preventDefault();
+    if (current) setConfirming('replace');
+    else post();
+  }
+
+  async function post() {
+    setConfirming(null);
     setBusy(true);
     setError(null);
     try {
@@ -64,6 +73,7 @@ function AnnouncementCard({ site, onSaved }) {
   }
 
   async function remove() {
+    setConfirming(null);
     setBusy(true);
     try {
       onSaved(await adminApi.removeAnnouncement());
@@ -94,7 +104,7 @@ function AnnouncementCard({ site, onSaved }) {
             </div>
             <p className="mt-1 truncate text-sm text-fg">{current.text}</p>
           </div>
-          <Button size="sm" variant="ghost-danger" loading={busy} onClick={remove}>
+          <Button size="sm" variant="ghost-danger" loading={busy} onClick={() => setConfirming('remove')}>
             Remove
           </Button>
         </div>
@@ -123,7 +133,7 @@ function AnnouncementCard({ site, onSaved }) {
         </div>
       )}
 
-      <form onSubmit={post} className="space-y-4">
+      <form onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
         <Input
           label="Message"
@@ -163,6 +173,20 @@ function AnnouncementCard({ site, onSaved }) {
           {current ? 'Post (replaces the current one)' : 'Post announcement'}
         </Button>
       </form>
+
+      <ConfirmDialog
+        open={confirming !== null}
+        onClose={() => setConfirming(null)}
+        onConfirm={confirming === 'remove' ? remove : post}
+        title={confirming === 'remove' ? 'Remove the announcement?' : 'Replace the announcement?'}
+        description={
+          confirming === 'remove'
+            ? 'It disappears from every page for every visitor straight away.'
+            : 'The new one shows to every visitor straight away, in place of the current one.'
+        }
+        confirmLabel={confirming === 'remove' ? 'Remove it' : 'Post the new one'}
+        tone={confirming === 'remove' ? 'danger' : 'accent'}
+      />
     </Panel>
   );
 }
@@ -194,11 +218,35 @@ function Choice({ selected, onClick, children, className }) {
   );
 }
 
+/** A picker's choices: searchable and paged, so older lots, artists and works stay reachable. */
+function usePicker(fetchPage, limit) {
+  const [q, setQ] = useState('');
+  const list = usePagedList((page, signal) => fetchPage({ q: q || undefined, page, limit }, signal), [q]);
+  return { q, setQ, list };
+}
+
+/** Everything a picker has shown, so a choice made under one search keeps its name and picture after the next. */
+function useSeen(items, initial) {
+  const seen = useRef(null);
+  if (!seen.current) seen.current = new Map(initial.map((item) => [item.id, item]));
+  for (const item of items) seen.current.set(item.id, item);
+  return seen.current;
+}
+
+/** Loading, error and "nothing found" lines for a picker list. */
+function PickerState({ picker, noun, emptyText }) {
+  const { list, q } = picker;
+  if (list.items.length) return null;
+  if (list.status === 'loading') return <Skeleton className="h-14 rounded-lg" />;
+  if (list.status === 'error') return <LoadError error={list.error} fallback={`Couldn't load the ${noun}.`} onRetry={list.reload} />;
+  return <p className="px-1 py-2 text-sm text-fg-subtle">{q ? `No ${noun} match \u201c${q}\u201d.` : emptyText}</p>;
+}
+
 function CurationCard({ site, onSaved }) {
   const toast = useToast();
-  const lots = useAsync((signal) => adminApi.auctions({ status: 'live,scheduled', limit: 50 }, signal), []);
-  const artists = useAsync((signal) => adminApi.users({ role: 'artist', limit: 50 }, signal), []);
-  const works = useAsync((signal) => adminApi.artworks({ hidden: 'false', limit: 48 }, signal), []);
+  const lots = usePicker((params, signal) => adminApi.auctions({ status: 'live,scheduled', ...params }, signal), 20);
+  const artists = usePicker((params, signal) => adminApi.users({ role: 'artist', ...params }, signal), 20);
+  const works = usePicker((params, signal) => adminApi.artworks({ hidden: 'false', ...params }, signal), 24);
 
   const [featured, setFeatured] = useState(site.featured?.active ? site.featured.id : null);
   const [spotlight, setSpotlight] = useState(site.spotlight?.id ?? null);
@@ -211,10 +259,17 @@ function CurationCard({ site, onSaved }) {
     setPinned(site.pinned.filter((w) => !w.hidden).map((w) => w.id));
   }, [site]);
 
-  const workById = useMemo(
-    () => new Map([...(works.data?.items ?? []), ...site.pinned].map((w) => [w.id, w])),
-    [works.data, site.pinned]
+  const artistProfiles = artists.list.items.filter((u) => u.profile);
+  const workById = useSeen(works.list.items, site.pinned);
+  const lotById = useSeen(lots.list.items, site.featured ? [site.featured] : []);
+  const profileById = useSeen(
+    artistProfiles.map((u) => ({ id: u.profile.id, name: u.name })),
+    site.spotlight ? [site.spotlight] : []
   );
+  // a choice the current search hides is still named, so it isn't lost
+  const hiddenLot = featured && !lots.list.items.some((a) => a.id === featured) ? lotById.get(featured) : null;
+  const hiddenArtist =
+    spotlight && !artistProfiles.some((u) => u.profile.id === spotlight) ? profileById.get(spotlight) : null;
 
   const togglePin = (id) =>
     setPinned((list) => (list.includes(id) ? list.filter((x) => x !== id) : list.length >= MAX_PINNED ? list : [...list, id]));
@@ -241,8 +296,6 @@ function CurationCard({ site, onSaved }) {
     }
   }
 
-  const artistProfiles = (artists.data?.items ?? []).filter((u) => u.profile);
-
   return (
     <Panel
       eyebrow="What visitors see first"
@@ -264,16 +317,21 @@ function CurationCard({ site, onSaved }) {
           <p className="mb-3 text-sm text-fg-muted">
             Shown big in the hero. When it ends, the homepage goes back to the live auction closing soonest.
           </p>
+          <SearchBox
+            value={lots.q}
+            onChange={lots.setQ}
+            label="Search live and upcoming lots"
+            placeholder="Search by artwork title"
+            className="mb-3 w-full"
+          />
+          {hiddenLot && <ChosenNote>{hiddenLot.title}</ChosenNote>}
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
             <Choice selected={!featured} onClick={() => setFeatured(null)}>
               <span className="text-fg">Automatic</span>
               <span className="text-xs text-fg-subtle">the live lot closing soonest</span>
             </Choice>
-            {lots.status === 'loading' && <Skeleton className="h-14 rounded-lg" />}
-            {lots.status === 'error' && (
-              <LoadError error={lots.error} fallback="Couldn't load the lots." onRetry={lots.reload} />
-            )}
-            {(lots.data?.items ?? []).map((a) => (
+            <PickerState picker={lots} noun="lots" emptyText="No live or upcoming lots right now." />
+            {lots.list.items.map((a) => (
               <Choice key={a.id} selected={featured === a.id} onClick={() => setFeatured(a.id)}>
                 <Thumb image={a.image} className="size-9" />
                 <span className="min-w-0 flex-1">
@@ -289,21 +347,27 @@ function CurationCard({ site, onSaved }) {
                 </span>
               </Choice>
             ))}
+            <LoadMore list={lots.list} label="Show more lots" size="sm" variant="ghost" className="flex justify-center" />
           </div>
         </div>
 
         <div className="min-w-0">
           <h3 className="mb-2 font-display text-xl text-fg">Artist of the week</h3>
           <p className="mb-3 text-sm text-fg-muted">The spotlight section. Automatic rotates through artists every week.</p>
+          <SearchBox
+            value={artists.q}
+            onChange={artists.setQ}
+            label="Search artists"
+            placeholder="Search by name or email"
+            className="mb-3 w-full"
+          />
+          {hiddenArtist && <ChosenNote>{hiddenArtist.name}</ChosenNote>}
           <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
             <Choice selected={!spotlight} onClick={() => setSpotlight(null)}>
               <span className="text-fg">Automatic</span>
               <span className="text-xs text-fg-subtle">changes weekly</span>
             </Choice>
-            {artists.status === 'loading' && <Skeleton className="h-14 rounded-lg" />}
-            {artists.status === 'error' && (
-              <LoadError error={artists.error} fallback="Couldn't load the artists." onRetry={artists.reload} />
-            )}
+            <PickerState picker={artists} noun="artists" emptyText="No artists yet." />
             {artistProfiles.map((u) => (
               <Choice key={u.id} selected={spotlight === u.profile.id} onClick={() => setSpotlight(u.profile.id)}>
                 <Avatar name={u.name} src={u.avatarUrl} size="sm" />
@@ -316,6 +380,7 @@ function CurationCard({ site, onSaved }) {
                 </span>
               </Choice>
             ))}
+            <LoadMore list={artists.list} label="Show more artists" size="sm" variant="ghost" className="flex justify-center" />
           </div>
         </div>
       </div>
@@ -380,13 +445,20 @@ function CurationCard({ site, onSaved }) {
           </ol>
         )}
 
-        {works.status === 'loading' ? (
+        <SearchBox
+          value={works.q}
+          onChange={works.setQ}
+          label="Search artworks to pin"
+          placeholder="Search by title"
+          className="mb-3 w-full sm:w-72"
+        />
+        {works.list.status === 'loading' && !works.list.items.length ? (
           <Skeleton className="h-40 rounded-xl" />
-        ) : works.status === 'error' ? (
-          <LoadError error={works.error} fallback="Couldn't load the artworks." onRetry={works.reload} />
+        ) : !works.list.items.length ? (
+          <PickerState picker={works} noun="artworks" emptyText="No artworks yet." />
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8">
-            {(works.data?.items ?? []).map((w) => {
+            {works.list.items.map((w) => {
               const on = pinned.includes(w.id);
               const full = !on && pinned.length >= MAX_PINNED;
               return (
@@ -419,8 +491,17 @@ function CurationCard({ site, onSaved }) {
             })}
           </ul>
         )}
+        <LoadMore list={works.list} label="Show more artworks" size="sm" className="mt-4 flex justify-center" />
       </div>
     </Panel>
+  );
+}
+
+function ChosenNote({ children }) {
+  return (
+    <p className="mb-2 truncate text-xs text-fg-subtle">
+      Chosen: <span className="font-medium text-fg">{children}</span>
+    </p>
   );
 }
 

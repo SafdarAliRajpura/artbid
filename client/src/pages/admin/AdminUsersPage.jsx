@@ -39,11 +39,23 @@ export default function AdminUsersPage() {
   usePageMeta({ title: 'Users' });
   const { user: me } = useAuth();
   const toast = useToast();
-  const [role, setRole] = useQueryFilter('role');
+  const [role] = useQueryFilter('role');
   const [active, setActive] = useQueryFilter('active');
   const [verified, setVerified] = useQueryFilter('verified');
   const [q, setQ] = useQueryFilter('q');
   const [, setParams] = useSearchParams();
+  // Only artists carry the verified tick: leaving the Artists tab drops that filter in the same step
+  const chooseRole = (next) =>
+    setParams(
+      (current) => {
+        const out = new URLSearchParams(current);
+        if (next) out.set('role', next);
+        else out.delete('role');
+        if (next !== 'artist') out.delete('verified');
+        return out;
+      },
+      { replace: true }
+    );
   const pressed = Object.keys(PLAQUE_FILTERS).find((key) => {
     const preset = PLAQUE_FILTERS[key];
     return FILTER_KEYS.every((k) => (preset[k] ?? '') === ({ role, active, verified }[k] ?? ''));
@@ -76,7 +88,7 @@ export default function AdminUsersPage() {
         title="Users"
         description="Everyone with an ArtBid account, as membership cards. Click a card for their bids, wins, payments and messages. Verify artists you trust; a deactivated account is signed out everywhere until it's reactivated."
       >
-        <Button as="a" href={adminApi.exportUrl('users', { role, active, q })} size="sm" variant="secondary" download>
+        <Button as="a" href={adminApi.exportUrl('users', { role, active, verified, q })} size="sm" variant="secondary" download>
           Export CSV
         </Button>
       </PageHeader>
@@ -102,7 +114,7 @@ export default function AdminUsersPage() {
           <Tabs
             label="Filter by role"
             value={role}
-            onChange={setRole}
+            onChange={chooseRole}
             options={ROLE_TABS.map((t) => ({ ...t, count: t.value ? (counts?.[t.value] ?? 0) : undefined }))}
           />
           <Tabs label="Filter by status" value={active} onChange={setActive} options={STATE_TABS} />

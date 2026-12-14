@@ -14,6 +14,8 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState({ status: 'loading', user: null, artistProfile: null });
 
   const applySession = useCallback((data) => {
+    // "/auth/me" answers a visitor with no session with no user: they're a guest
+    if (!data?.user) return setSession(GUEST);
     setSession({ status: 'authenticated', user: data.user, artistProfile: data.artistProfile ?? null });
   }, []);
 

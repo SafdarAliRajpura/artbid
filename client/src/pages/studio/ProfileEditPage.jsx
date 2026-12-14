@@ -152,8 +152,9 @@ export default function ProfileEditPage() {
       });
       profile.setData(saved);
       setForm(toForm(saved));
-      await refresh();
       setNotice({ tone: 'success', text: 'Profile saved.' });
+      // The save already worked; refreshing the header's copy of the profile is best-effort
+      refresh().catch(() => {});
     } catch (err) {
       const fieldErrors = toFieldErrors(err);
       setErrors(fieldErrors);

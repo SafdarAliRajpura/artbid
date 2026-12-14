@@ -18,7 +18,8 @@ const STATE_INK = { ok: '#2a7046', warn: '#8f5208', down: '#b3261e', off: '#6b64
 /** Each part of the system: its state and a plain-words line, from the health report. */
 export function describeSystem(h) {
   const scheduler = h.scheduler.healthy ? 'ok' : h.scheduler.running ? 'warn' : 'down';
-  const email = !h.email.configured ? 'off' : h.email.failuresLastWeek ? 'warn' : 'ok';
+  // amber whenever the Health page lists failed emails (the last 30 days), not only this week's
+  const email = !h.email.configured ? 'off' : h.email.recentFailures?.length ? 'warn' : 'ok';
   const payments = !h.payments.configured ? 'off' : h.payments.webhookConfigured ? 'ok' : 'warn';
   const people = h.sockets.connections;
   return [
@@ -67,9 +68,11 @@ export function describeSystem(h) {
       state: email,
       line:
         email === 'ok'
-          ? 'Sending receipts, alerts and replies. No failures this week.'
+          ? 'Sending receipts, alerts and replies. No failures this month.'
           : email === 'warn'
-            ? `${h.email.failuresLastWeek} email${h.email.failuresLastWeek === 1 ? '' : 's'} failed to send this week`
+            ? h.email.failuresLastWeek
+              ? `${h.email.failuresLastWeek} email${h.email.failuresLastWeek === 1 ? '' : 's'} failed to send this week`
+              : 'Some emails failed to send earlier this month'
             : 'Emails are only written to the server log',
     },
     {

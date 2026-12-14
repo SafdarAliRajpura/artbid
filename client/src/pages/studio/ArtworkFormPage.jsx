@@ -204,7 +204,7 @@ export default function ArtworkFormPage() {
           <Input label="Title" value={form.title} onChange={update('title')} error={errors.title} required maxLength={120} />
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Select label="Medium" value={form.medium} onChange={update('medium')} error={errors.medium}>
+            <Select label="Medium" value={form.medium} onChange={update('medium')} error={errors.medium} required>
               <option value="">Choose a medium…</option>
               {MEDIUMS.map((m) => (
                 <option key={m} value={m}>

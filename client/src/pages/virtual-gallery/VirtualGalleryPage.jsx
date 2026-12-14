@@ -40,7 +40,6 @@ export default function VirtualGalleryPage() {
       onProgress: (loaded, total) => setProgress({ loaded, total }),
     });
     sceneRef.current = scene;
-    roomRef.current.focus({ preventScroll: true });
     return () => {
       scene.dispose();
       sceneRef.current = null;
@@ -81,7 +80,10 @@ export default function VirtualGalleryPage() {
           <p className="eyebrow text-accent">Step inside</p>
           <h1 className="mt-2 text-display-md">The 3D gallery</h1>
         </div>
-        <p className="text-sm text-fg-subtle">Drag to look around · Scroll or W A S D to walk · Click a frame to step closer</p>
+        <p className="text-sm text-fg-subtle">
+          <span className="pointer-coarse:hidden">Drag to look around · Scroll or W A S D to walk · Click a frame to step closer</span>
+          <span className="hidden pointer-coarse:inline">Drag to look around · Tap a frame to step closer</span>
+        </p>
       </div>
 
       <div
@@ -123,6 +125,20 @@ export default function VirtualGalleryPage() {
               action={
                 <Button variant="outline" onClick={works.reload}>
                   Try again
+                </Button>
+              }
+            />
+          </div>
+        )}
+
+        {works.status === 'success' && !artworks.length && (
+          <div className="absolute inset-0 grid place-items-center p-6">
+            <EmptyState
+              title="The hall is empty for now"
+              description="No works are hanging yet. New pieces appear here as soon as artists add them."
+              action={
+                <Button as={Link} to={paths.auctions} variant="outline">
+                  See auctions
                 </Button>
               }
             />

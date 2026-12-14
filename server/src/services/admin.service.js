@@ -398,7 +398,8 @@ export async function liveFloor() {
 
 /* ---------- auctions ---------- */
 
-async function artworkIdsMatching(q) {
+/** Artworks whose title matches an admin search (the auctions list and its CSV export). */
+export async function artworkIdsMatching(q) {
   const ids = await Artwork.find({ title: { $regex: escapeRegex(q), $options: 'i' } })
     .select('_id')
     .limit(200)

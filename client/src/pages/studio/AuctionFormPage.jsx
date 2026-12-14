@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
+import { usePagedList } from '@/hooks/usePagedList';
 import { PriceGuide } from '@/features/ai/PriceGuide';
 import { artistsApi } from '@/features/artists/api';
+import { artworksApi } from '@/features/artworks/api';
 import { auctionsApi } from '@/features/auctions/api';
-import { Alert, Button, Card, Chip, EmptyState, Input, PageHeader, PageLoader, Price } from '@/components/ui';
+import { Alert, Button, Card, Chip, EmptyState, Input, LoadMore, PageHeader, PageLoader, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { toFieldErrors } from '@/lib/errors';
 import { formatDateTime, formatDuration, formatPrice, toDateTimeLocal } from '@/lib/format';
@@ -75,14 +77,15 @@ function validateAuction(form, now = serverDate()) {
 }
 
 export default function AuctionFormPage() {
-  const { artistProfile } = useAuth();
+  const { user, artistProfile } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const slug = artistProfile?.slug;
 
-  const artworks = useAsync(
-    (signal) =>
-      slug ? artistsApi.artworks(slug, { status: 'available', limit: 48 }, signal) : Promise.resolve({ items: [] }),
+  // Every available work, a page at a time (an artist with a big portfolio can reach them all)
+  const works = usePagedList(
+    (page, signal) =>
+      slug ? artistsApi.artworks(slug, { status: 'available', page, limit: 24 }, signal) : Promise.resolve({ items: [], meta: null }),
     [slug]
   );
 
@@ -92,6 +95,8 @@ export default function AuctionFormPage() {
   }, []);
 
   const requestedId = searchParams.get('artwork') ?? '';
+  // The work named in the link may sit past the first page, so it is fetched on its own
+  const requested = useAsync((signal) => (requestedId ? artworksApi.get(requestedId, signal) : Promise.resolve(null)), [requestedId]);
   const [form, setForm] = useState({
     artworkId: requestedId,
     startingPrice: '',
@@ -105,8 +110,16 @@ export default function AuctionFormPage() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const items = artworks.data?.items ?? [];
-  const requestedUnavailable = artworks.status === 'success' && requestedId && !items.some((a) => a.id === requestedId);
+  const requestedWork = requested.data;
+  const requestedOk = Boolean(
+    requestedWork && requestedWork.status === 'available' && String(requestedWork.artist) === String(user?.id)
+  );
+  const items = useMemo(
+    () => (requestedOk ? [requestedWork, ...works.items.filter((a) => a.id !== requestedWork.id)] : works.items),
+    [requestedOk, requestedWork, works.items]
+  );
+  const requestedUnavailable =
+    Boolean(requestedId) && (requested.status === 'error' || (requested.status === 'success' && !requestedOk));
 
   useEffect(() => {
     if (requestedUnavailable) setForm((current) => ({ ...current, artworkId: '' }));
@@ -117,15 +130,17 @@ export default function AuctionFormPage() {
     setErrors((current) => ({ ...current, [field]: undefined, startTime: undefined, endTime: undefined }));
   };
 
-  if (artworks.status === 'loading') return <PageLoader label="Loading your artworks" title="Put a piece under the hammer" />;
+  if (works.status === 'loading' || requested.status === 'loading') {
+    return <PageLoader label="Loading your artworks" title="Put a piece under the hammer" />;
+  }
 
-  if (artworks.status === 'error') {
+  if (works.status === 'error' && !works.items.length) {
     return (
       <EmptyState
         as="h1"
         title="We couldn't load your artworks"
-        description={artworks.error.message}
-        action={<Button variant="outline" onClick={artworks.reload}>Try again</Button>}
+        description={works.error?.message}
+        action={<Button variant="outline" onClick={works.reload}>Try again</Button>}
       />
     );
   }
@@ -237,6 +252,7 @@ export default function AuctionFormPage() {
                 );
               })}
             </div>
+            <LoadMore list={works} label="Show more artworks" size="sm" className="flex flex-col items-center gap-3" />
             {errors.artworkId && (
               <p role="alert" className="text-xs text-danger">
                 {errors.artworkId}

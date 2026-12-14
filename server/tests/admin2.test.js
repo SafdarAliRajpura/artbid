@@ -305,6 +305,28 @@ describe('export and health', () => {
     await agent.get('/api/admin/export/secrets').expect(400);
   });
 
+  it('exports follow the page filters: verified artists and lot search', async () => {
+    const ticked = await createUser({ role: 'artist', name: 'Ticked Painter' });
+    await createUser({ role: 'artist', name: 'Unticked Painter' });
+    await ArtistProfile.updateOne({ _id: ticked.profile._id }, { isVerified: true });
+    const { agent } = await adminAgent();
+
+    const verified = (await agent.get('/api/admin/export/users?role=artist&verified=true').expect(200)).text;
+    expect(verified).toContain('Ticked Painter');
+    expect(verified).not.toContain('Unticked Painter');
+    const unverified = (await agent.get('/api/admin/export/users?verified=false').expect(200)).text;
+    expect(unverified).toContain('Unticked Painter');
+    expect(unverified).not.toContain('Ticked Painter');
+
+    const harbour = await createAuctionDoc({ artist: ticked.user, profile: ticked.profile });
+    await Artwork.updateOne({ _id: harbour.artwork._id }, { title: 'Sunlit harbour' });
+    const other = await createAuctionDoc({ artist: ticked.user, profile: ticked.profile });
+    await Artwork.updateOne({ _id: other.artwork._id }, { title: 'Night market' });
+    const lots = (await agent.get('/api/admin/export/auctions?q=harbour').expect(200)).text;
+    expect(lots).toContain('Sunlit harbour');
+    expect(lots).not.toContain('Night market');
+  });
+
   it('reports system health', async () => {
     const { agent } = await adminAgent();
     const h = (await agent.get('/api/admin/health').expect(200)).body.data;

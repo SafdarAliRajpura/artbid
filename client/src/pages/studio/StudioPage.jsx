@@ -12,6 +12,7 @@ import { Button, Card, ConfirmDialog, EmptyState, SectionHeading, Skeleton } fro
 import { paths } from '@/routes/paths';
 import { SalesChart } from '@/features/studio/SalesChart';
 import { greeting } from '@/features/studio/insights';
+import { canDeleteArtwork } from '@/features/artworks/status';
 import { formatPrice, LOCALE } from '@/lib/format';
 
 export default function StudioPage() {
@@ -272,8 +273,8 @@ export default function StudioPage() {
                   Auction
                 </Button>
               )}
-              {artwork.status === 'available' && (
-                <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setPendingDelete(artwork)}>
+              {canDeleteArtwork(artwork) && (
+                <Button size="sm" variant="ghost-danger" className="ml-auto" onClick={() => setPendingDelete(artwork)}>
                   Delete
                 </Button>
               )}

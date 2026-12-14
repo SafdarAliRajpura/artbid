@@ -99,9 +99,9 @@ export default function AdminMessagesPage() {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-fg">
+                      <p className="break-words text-fg">
                         {m.name}{' '}
-                        <a href={`mailto:${m.email}`} className="text-sm text-fg-subtle hover:text-accent">
+                        <a href={`mailto:${m.email}`} className="break-all text-sm text-fg-subtle hover:text-accent">
                           {m.email}
                         </a>
                       </p>
@@ -114,11 +114,11 @@ export default function AdminMessagesPage() {
                     <Badge tone={delivery.tone}>{delivery.label}</Badge>
                   </div>
                   {m.reference && (
-                    <p className="mt-3 text-xs text-fg-muted">
-                      Reference: <code className="text-fg">{m.reference}</code>
+                    <p className="mt-3 break-words text-xs text-fg-muted">
+                      Reference: <code className="break-all text-fg">{m.reference}</code>
                     </p>
                   )}
-                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-fg">{m.message}</p>
+                  <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-fg">{m.message}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <Button as="a" href={replyHref(m)} size="sm" variant="outline">
                       Reply by email

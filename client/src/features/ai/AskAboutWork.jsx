@@ -3,6 +3,7 @@ import { Button, Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { aiApi } from './api';
 import { Sparkle } from './Sparkle';
+import { scrollBehavior } from '@/lib/motion';
 
 const STARTERS = ['What should I notice first?', "What's the story behind it?", 'Where would it look good at home?'];
 
@@ -19,15 +20,19 @@ export function AskAboutWork({ artworkId }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const endRef = useRef(null);
+  // The artwork on screen now: a reply that arrives after the visitor moved on is dropped
+  const currentArtwork = useRef(artworkId);
 
   useEffect(() => {
+    currentArtwork.current = artworkId;
     setTurns([]);
     setText('');
     setError('');
+    setBusy(false);
   }, [artworkId]);
 
   useEffect(() => {
-    if (turns.length) endRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    if (turns.length) endRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior() });
   }, [turns.length, busy]);
 
   const ask = async (question) => {
@@ -37,16 +42,19 @@ export function AskAboutWork({ artworkId }) {
     setError('');
     setText('');
     const before = turns;
+    const askedAbout = artworkId;
+    const stillHere = () => currentArtwork.current === askedAbout;
     setTurns([...before, { role: 'collector', text: q }]);
     try {
-      const reply = await aiApi.ask(artworkId, q, historyOf(before));
-      setTurns((now) => [...now, { role: 'guide', text: reply.answer, followUps: reply.followUps }]);
+      const reply = await aiApi.ask(askedAbout, q, historyOf(before));
+      if (stillHere()) setTurns((now) => [...now, { role: 'guide', text: reply.answer, followUps: reply.followUps }]);
     } catch (err) {
+      if (!stillHere()) return;
       setTurns(before);
       setText(q);
       setError(err?.message || "The AI couldn't answer just now. Please try again.");
     } finally {
-      setBusy(false);
+      if (stillHere()) setBusy(false);
     }
   };
 
@@ -130,7 +138,7 @@ export function AskAboutWork({ artworkId }) {
           maxLength={300}
           placeholder={turns.length ? 'Ask another question…' : 'Ask anything about this piece…'}
           autoComplete="off"
-          className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-sunken px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent/60 focus:outline-none"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface-sunken px-3 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         />
         <Button type="submit" size="sm" loading={busy} disabled={text.trim().length < 2}>
           Ask

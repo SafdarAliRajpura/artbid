@@ -21,7 +21,7 @@ export default function HowItWorksPage() {
 
       <article className="mx-auto max-w-3xl border-t border-line pt-14">
         <p className="eyebrow text-accent">The rules in full</p>
-        <div className="info-prose mt-8">
+        <div className="mt-8">
           <Section title="1. Find a piece">
             <p>
               Browse the <Link to={paths.gallery}>gallery</Link> or the <Link to={paths.auctions}>auctions</Link>. Each auction

@@ -43,7 +43,7 @@ export function StudioAuctionList({ auctions, onCancel }) {
                 </p>
               </div>
               {auction.status === 'scheduled' && (
-                <Button size="sm" variant="ghost" onClick={() => onCancel(auction)}>
+                <Button size="sm" variant="ghost-danger" onClick={() => onCancel(auction)}>
                   Cancel
                 </Button>
               )}

@@ -97,42 +97,56 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status, win
 
   return (
     <Card size="sm" bleed flat className="overflow-hidden">
-      <table className="w-full text-sm">
-        <caption className="sr-only">Bid history, newest first</caption>
-        <thead className="border-b border-line text-left text-fg-subtle">
-          <tr>
-            <th scope="col" className="px-4 py-3 font-medium">Bidder</th>
-            <th scope="col" className="px-4 py-3 text-right font-medium">Amount</th>
-            <th scope="col" className="hidden px-4 py-3 text-right font-medium sm:table-cell">Time</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {bids.map((bid) => {
-            const mine = currentUserId && bid.bidder?.id === currentUserId;
-            return (
-              <tr key={bid.id} className={cn(mine && 'bg-accent-soft', newIds.has(bid.id) && 'motion-safe:animate-fade-in')}>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" />
-                    <span className={cn(mine && 'font-medium text-accent')}>{displayBidder(bid.bidder, currentUserId)}</span>
-                    {bid.id === lead && <LeadBadge status={status} />}
-                  </div>
-                  <span className="mt-1 block text-xs text-fg-subtle sm:hidden">{formatRelative(bid.createdAt)}</span>
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <Price value={bid.amount} size="sm" tone={bid.id === lead ? 'accent' : 'default'} />
-                </td>
-                <td
-                  className="hidden px-4 py-3 text-right tabular-nums text-fg-subtle sm:table-cell"
-                  title={formatDateTime(bid.createdAt)}
-                >
-                  {formatRelative(bid.createdAt)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <caption className="sr-only">Bid history, newest first</caption>
+          <thead className="border-b border-line text-left text-fg-subtle">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-medium">Bidder</th>
+              <th scope="col" className="px-4 py-3 text-right font-medium">Amount</th>
+              <th scope="col" className="hidden px-4 py-3 text-right font-medium sm:table-cell">Time</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {bids.map((bid) => {
+              const mine = currentUserId && bid.bidder?.id === currentUserId;
+              return (
+                <tr key={bid.id} className={cn(mine && 'bg-accent-soft', newIds.has(bid.id) && 'motion-safe:animate-fade-in')}>
+                  {/* w-full + max-w-0 lets a long name truncate instead of pushing the amount off screen */}
+                  <td className="w-full max-w-0 px-4 py-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={bid.bidder?.name} src={bid.bidder?.avatarUrl} size="sm" className="shrink-0" />
+                      <span className={cn('min-w-0 truncate', mine && 'font-medium text-accent')}>
+                        {displayBidder(bid.bidder, currentUserId)}
+                      </span>
+                      {bid.id === lead && (
+                        <span className="shrink-0">
+                          <LeadBadge status={status} />
+                        </span>
+                      )}
+                    </div>
+                    <span className={cn('mt-1 block text-xs sm:hidden', mine ? 'text-fg-muted' : 'text-fg-subtle')}>
+                      {formatRelative(bid.createdAt)}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <Price value={bid.amount} size="sm" tone={bid.id === lead ? 'accent' : 'default'} />
+                  </td>
+                  <td
+                    className={cn(
+                      'hidden whitespace-nowrap px-4 py-3 text-right tabular-nums sm:table-cell',
+                      mine ? 'text-fg-muted' : 'text-fg-subtle'
+                    )}
+                    title={formatDateTime(bid.createdAt)}
+                  >
+                    {formatRelative(bid.createdAt)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <LoadMore list={list} label="Show older bids" variant="ghost" size="sm" className="flex flex-col items-center gap-2 border-t border-line p-3" />
     </Card>
   );

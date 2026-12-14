@@ -6,7 +6,7 @@ const healthy = {
   database: { ok: true, pingMs: 4 },
   sockets: { connections: 3, admins: 1 },
   scheduler: { running: true, healthy: true, lastTickAt: new Date().toISOString() },
-  email: { configured: true, failuresLastWeek: 0 },
+  email: { configured: true, failuresLastWeek: 0, recentFailures: [] },
   payments: { configured: true, mode: 'test', webhookConfigured: true },
 };
 
@@ -22,7 +22,7 @@ describe('gallery lights', () => {
       ...healthy,
       database: { ok: false },
       scheduler: { running: true, healthy: false },
-      email: { configured: true, failuresLastWeek: 2 },
+      email: { configured: true, failuresLastWeek: 2, recentFailures: [{ id: 'a' }, { id: 'b' }] },
       payments: { configured: false },
     });
     const by = Object.fromEntries(parts.map((p) => [p.key, p]));
@@ -30,5 +30,11 @@ describe('gallery lights', () => {
     expect(by.scheduler.state).toBe('warn');
     expect(by.email).toMatchObject({ state: 'warn', line: '2 emails failed to send this week' });
     expect(by.payments.state).toBe('off');
+  });
+
+  it('stays amber while older failures from this month are still listed', () => {
+    const parts = describeSystem({ ...healthy, email: { configured: true, failuresLastWeek: 0, recentFailures: [{ id: 'old' }] } });
+    const email = parts.find((p) => p.key === 'email');
+    expect(email).toMatchObject({ state: 'warn', line: 'Some emails failed to send earlier this month' });
   });
 });

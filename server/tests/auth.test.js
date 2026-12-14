@@ -57,7 +57,15 @@ describe('authentication', () => {
     expect(me.body.data.user.email).toBe(user.email);
 
     await agent.post('/api/auth/logout');
-    expect((await agent.get('/api/auth/me')).status).toBe(401);
+    // signed out: no session cookie, so the visitor is a guest (no error in their console)
+    const after = await agent.get('/api/auth/me');
+    expect(after.status).toBe(200);
+    expect(after.body.data).toBeNull();
+  });
+
+  it('still rejects a session that is sent but no longer valid', async () => {
+    const res = await request(app).get('/api/auth/me').set('Authorization', 'Bearer not-a-real-token');
+    expect(res.status).toBe(401);
   });
 
   it('uses the same generic error for a wrong password and an unknown email', async () => {

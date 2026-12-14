@@ -163,10 +163,14 @@ export function Tabs({ value, onChange, options, label }) {
 }
 
 /** A search field that reports its value after typing pauses. */
-export function SearchBox({ value, onChange, placeholder, label }) {
+export function SearchBox({ value, onChange, placeholder, label, className = 'w-full sm:w-72' }) {
   const [text, setText] = useState(value ?? '');
+  // Follow the URL when the search changes from elsewhere (the command palette, a sidebar link)
   useEffect(() => {
-    const timer = setTimeout(() => text !== value && onChange(text.trim()), 300);
+    setText((current) => (current.trim() === (value ?? '') ? current : (value ?? '')));
+  }, [value]);
+  useEffect(() => {
+    const timer = setTimeout(() => text.trim() !== (value ?? '') && onChange(text.trim()), 300);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
@@ -176,7 +180,7 @@ export function SearchBox({ value, onChange, placeholder, label }) {
       value={text}
       onChange={(event) => setText(event.target.value)}
       placeholder={placeholder}
-      className="w-full sm:w-72"
+      className={className}
     />
   );
 }

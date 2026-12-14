@@ -596,7 +596,10 @@ function AuctionPanel({ id }) {
             )}
           </div>
 
-          <Section title="Bid timeline" count={a.bids.length}>
+          <Section title="Bid timeline" count={a.bidCount}>
+            {a.bids.length < a.bidCount && (
+              <p className="mb-2 text-xs text-fg-subtle">Showing the latest {a.bids.length} of {a.bidCount} bids.</p>
+            )}
             <BidTimeline bids={a.bids} winnerId={a.winner?.id} />
           </Section>
 

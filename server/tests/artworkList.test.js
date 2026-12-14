@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { Artwork } from '../src/models/index.js';
+import { Artwork, Auction } from '../src/models/index.js';
 import { app, createAuctionDoc, createUser } from './helpers.js';
 
 describe('artwork lists say whether a lot is open yet', () => {
@@ -32,5 +32,26 @@ describe('artwork lists say whether a lot is open yet', () => {
     // the extra field never costs the work its public shape
     expect(byId[soon.id].profile.displayName).toBe(profile.displayName);
     expect(byId[soon.id]._id).toBeUndefined();
+  });
+
+  it('flags available works that were auctioned before, which can no longer be deleted', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const { artwork: relisted, auction } = await createAuctionDoc({ artist, profile, status: 'live' });
+    // the auction was cancelled and the work went back on the shelf
+    await Auction.updateOne({ _id: auction._id }, { status: 'cancelled' });
+    await Artwork.updateOne({ _id: relisted._id }, { status: 'available' });
+    const fresh = await Artwork.create({
+      artist: artist._id,
+      profile: profile._id,
+      title: 'Never auctioned',
+      medium: 'digital-painting',
+      images: [{ url: 'https://example.com/fresh.webp', width: 800, height: 1000 }],
+    });
+
+    const res = await request(app).get('/api/artworks').query({ artist: String(artist._id), limit: 10 });
+    const byId = Object.fromEntries(res.body.data.map((a) => [a.id, a]));
+    expect(byId[relisted.id].hasAuctionHistory).toBe(true);
+    expect(byId[relisted.id].auctionStatus).toBeUndefined();
+    expect(byId[fresh.id].hasAuctionHistory).toBeUndefined();
   });
 });

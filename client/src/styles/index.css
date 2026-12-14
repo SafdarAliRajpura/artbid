@@ -281,6 +281,8 @@
 
   h1, h2, h3 {
     @apply font-display font-semibold text-balance;
+    /* a title or name that is one long word breaks instead of running off a phone screen */
+    overflow-wrap: break-word;
   }
 
   h4, h5, h6 {

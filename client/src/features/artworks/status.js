@@ -18,3 +18,11 @@ export const auctionStatusOf = (artwork) => artwork?.auctionStatus ?? artwork?.l
 
 /** True while a work waits for its auction to open (in auction, but not live yet). */
 export const isUpcomingLot = (artwork) => artwork?.status === 'in_auction' && auctionStatusOf(artwork) === 'scheduled';
+
+/**
+ * Whether the artist may delete a work: only an available one that was never auctioned
+ * (the server keeps anything with a sale or auction record). Lists flag `hasAuctionHistory`;
+ * a single artwork carries its `latestAuction`.
+ */
+export const canDeleteArtwork = (artwork) =>
+  artwork?.status === 'available' && !artwork.hasAuctionHistory && !artwork.latestAuction;

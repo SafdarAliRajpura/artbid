@@ -16,6 +16,13 @@ const ICONS = {
   'payment.refunded': 'undo',
   'message.handled': 'check',
   'message.reopened': 'messages',
+  'artist.verified': 'check',
+  'artist.unverified': 'close',
+  'homepage.updated': 'site',
+  'announcement.posted': 'messages',
+  'announcement.removed': 'close',
+  'payment.reminded': 'mail',
+  'lot.passed_to_runner_up': 'bid',
 };
 
 /** /admin/log — every change an admin made: who, what, when and why. It can't be edited. */

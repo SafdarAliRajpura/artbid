@@ -10,7 +10,7 @@ import { AskAboutWork } from '@/features/ai/AskAboutWork';
 import { ReadIn, useReadingLanguage } from '@/features/ai/ReadIn';
 import { aiApi } from '@/features/ai/api';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
-import { auctionStatusOf } from '@/features/artworks/status';
+import { auctionStatusOf, canDeleteArtwork } from '@/features/artworks/status';
 import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
@@ -94,7 +94,7 @@ export default function ArtworkDetailPage() {
   const images = artwork.images ?? [];
   const image = images[activeIndex] ?? images[0];
   const isOwner = Boolean(user && user.id === artwork.artist);
-  const canDelete = isOwner && artwork.status === 'available' && !artwork.latestAuction;
+  const canDelete = isOwner && canDeleteArtwork(artwork);
   const profile = artwork.profile;
 
   const details = [
@@ -199,7 +199,7 @@ export default function ArtworkDetailPage() {
               </p>
               <ArtworkStatusBadge status={artwork.status} auctionStatus={auctionStatusOf(artwork)} />
             </div>
-            <h1 className="mt-3 text-display-lg">{artwork.title}</h1>
+            <h1 className="mt-3 text-display-lg wrap-anywhere">{artwork.title}</h1>
             {profile && (
               <Link to={paths.artist(profile.slug)} className="group mt-5 inline-flex items-center gap-3">
                 <Avatar name={profile.displayName} src={profile.avatarUrl} size="lg" />
@@ -259,7 +259,7 @@ export default function ArtworkDetailPage() {
                 </Button>
               )}
               {canDelete && (
-                <Button variant="ghost" onClick={() => setConfirmOpen(true)}>
+                <Button variant="ghost-danger" onClick={() => setConfirmOpen(true)}>
                   Delete artwork
                 </Button>
               )}

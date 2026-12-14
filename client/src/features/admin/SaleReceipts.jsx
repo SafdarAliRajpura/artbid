@@ -167,30 +167,35 @@ export function SaleReceipts({ list, empty, onOpen, onRefund }) {
 
   return (
     <div className="space-y-8">
-      {groups.map((group) => (
-        <section key={group.key} aria-label={group.label}>
-          <div className="mb-3 flex items-center gap-3">
-            <h3 className="font-display text-xl text-fg">{group.label}</h3>
-            <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-accent/50 to-transparent" />
-            <p className="text-sm tabular-nums text-fg-muted">
-              {group.sales ? (
-                <>
-                  <span className="text-accent">{formatPrice(group.total)}</span> from {group.sales} sale
-                  {group.sales === 1 ? '' : 's'}
-                  {group.refunded > 0 && <span className="text-info"> · {formatAmount(group.refunded)} refunded</span>}
-                </>
-              ) : (
-                'No sales'
-              )}
-            </p>
-          </div>
-          <div className="grid gap-4 *:min-w-0 lg:grid-cols-2" data-reveal-stagger>
-            {group.items.map((p) => (
-              <Receipt key={p.id} payment={p} onOpen={onOpen} onRefund={onRefund} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {groups.map((group, index) => {
+        // newest first: only the last group on screen can carry on into the next page
+        const partial = list.hasMore && index === groups.length - 1;
+        return (
+          <section key={group.key} aria-label={group.label}>
+            <div className="mb-3 flex items-center gap-3">
+              <h3 className="font-display text-xl text-fg">{group.label}</h3>
+              <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-accent/50 to-transparent" />
+              <p className="text-sm tabular-nums text-fg-muted">
+                {group.sales ? (
+                  <>
+                    <span className="text-accent">{formatPrice(group.total)}</span> from {group.sales} sale
+                    {group.sales === 1 ? '' : 's'}
+                    {partial && ' so far'}
+                    {group.refunded > 0 && <span className="text-info"> · {formatAmount(group.refunded)} refunded</span>}
+                  </>
+                ) : (
+                  partial ? 'No sales loaded yet' : 'No sales'
+                )}
+              </p>
+            </div>
+            <div className="grid gap-4 *:min-w-0 lg:grid-cols-2" data-reveal-stagger>
+              {group.items.map((p) => (
+                <Receipt key={p.id} payment={p} onOpen={onOpen} onRefund={onRefund} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
       <p className="text-center text-xs text-fg-subtle">
         Showing {list.items.length} of {list.meta?.total ?? list.items.length}
       </p>

@@ -147,7 +147,7 @@ export default function AdminHealthPage() {
                 </Check>
                 <Check
                   title="Email"
-                  ok={h.email.configured && h.email.failuresLastWeek === 0}
+                  ok={h.email.configured && !h.email.recentFailures?.length}
                   warn={h.email.configured}
                   off={!h.email.configured}
                   status={
@@ -155,11 +155,13 @@ export default function AdminHealthPage() {
                       ? 'Not set up'
                       : h.email.failuresLastWeek
                         ? `${h.email.failuresLastWeek} failed this week`
-                        : 'Sending'
+                        : h.email.recentFailures?.length
+                          ? 'Some failed this month'
+                          : 'Sending'
                   }
                 >
-                  {h.email.recentFailures.length ? (
-                    <ul className="space-y-2">
+                  {h.email.recentFailures?.length ? (
+                    <ul className="space-y-2" aria-label="Failed in the last 30 days">
                       {h.email.recentFailures.map((f) => (
                         <li key={f.id} className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2">
                           <p className="truncate text-fg">{f.subject}</p>
