@@ -17,8 +17,6 @@ export function SoundToggle({ onChange }) {
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? 'Turn auction sounds off' : 'Turn auction sounds on'}
-      title={on ? 'Sound on' : 'Sound off'}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs transition-colors hover:bg-hover',
         on ? 'text-accent' : 'text-fg-subtle hover:text-fg'
@@ -32,7 +30,8 @@ export function SoundToggle({ onChange }) {
           <path strokeLinecap="round" d="M16 9.5l5 5M21 9.5l-5 5" />
         )}
       </svg>
-      {on ? 'Sound on' : 'Sound off'}
+      {/* the name stays "Sound"; on/off is said once, by aria-pressed */}
+      Sound<span aria-hidden="true">{on ? ' on' : ' off'}</span>
     </button>
   );
 }

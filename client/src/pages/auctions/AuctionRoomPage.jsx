@@ -481,8 +481,8 @@ export default function AuctionRoomPage() {
         <figure className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <FramedArtwork3D image={image} alt={artwork.title ?? ''} />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link to={paths.artwork(artwork.id)} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
-              View artwork details →
+            <Link to={paths.artwork(artwork.id)} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+              View artwork details <span aria-hidden="true">→</span>
             </Link>
             <Button variant="secondary" size="sm" onClick={openSaleroom}>
               <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

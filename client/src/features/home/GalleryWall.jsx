@@ -269,7 +269,7 @@ export function GalleryWall({ artworks }) {
               Enter the 3D gallery
             </Button>
             <Button as={Link} to={paths.gallery} variant="ghost">
-              Full gallery →
+              Full gallery <span aria-hidden="true">→</span>
             </Button>
           </div>
         }
@@ -368,7 +368,7 @@ export function GalleryWall({ artworks }) {
           <div className="flex shrink-0 items-center gap-3">
             {current.status !== 'available' && <ArtworkStatusBadge status={current.status} />}
             <Button as={Link} to={paths.artwork(current.id)} variant="secondary">
-              View artwork →
+              View artwork <span aria-hidden="true">→</span>
             </Button>
           </div>
         </div>

@@ -215,6 +215,7 @@ export default function StudioPage() {
           <Skeleton className="h-40 w-full rounded-xl" />
         ) : auctions.status === 'error' ? (
           <EmptyState
+            as="h3"
             title="We couldn't load your auctions"
             description={auctions.error.message}
             action={
@@ -227,6 +228,7 @@ export default function StudioPage() {
           <StudioAuctionList auctions={auctionItems} onCancel={setPendingCancel} />
         ) : (
           <EmptyState
+            as="h3"
             title="No auctions yet"
             description="Pick an available artwork and set a starting price. It takes under a minute."
             action={
@@ -244,7 +246,7 @@ export default function StudioPage() {
           action={
             slug && (
               <Button as={Link} to={paths.artist(slug)} variant="ghost">
-                View public profile →
+                View public profile <span aria-hidden="true">→</span>
               </Button>
             )
           }
@@ -279,6 +281,7 @@ export default function StudioPage() {
           )}
           emptyState={
             <EmptyState
+              as="h3"
               title="Your studio is empty"
               description="Upload your first artwork. You can schedule an auction for it right after."
               action={

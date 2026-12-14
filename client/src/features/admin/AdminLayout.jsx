@@ -134,6 +134,9 @@ export default function AdminLayout() {
       ?.handle.title.replace(' · Admin', '') ?? 'Dashboard';
   const [drawer, setDrawer] = useState(false);
   const mainRef = useRef(null);
+  const drawerRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const drawerWasOpen = useRef(false);
 
   useEffect(() => startReveal(), []);
   useEffect(() => setDrawer(false), [location.pathname]);
@@ -143,6 +146,27 @@ export default function AdminLayout() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [drawer]);
+
+  // Focus moves into the drawer when it opens and back to the menu button when it closes
+  // (unless something else already took focus, e.g. the page after a link was followed).
+  useEffect(() => {
+    if (drawer) {
+      drawerRef.current?.querySelector('a[href], button:not([disabled])')?.focus();
+    } else if (drawerWasOpen.current) {
+      const active = document.activeElement;
+      if (!active || active === document.body || drawerRef.current?.contains(active)) menuButtonRef.current?.focus();
+    }
+    drawerWasOpen.current = drawer;
+  }, [drawer]);
+
+  // The drawer only exists below lg: close it if the window grows past that, or the page stays inert.
+  useEffect(() => {
+    const wide = window.matchMedia?.('(min-width: 64rem)');
+    if (!wide) return undefined;
+    const onChange = () => wide.matches && setDrawer(false);
+    wide.addEventListener?.('change', onChange);
+    return () => wide.removeEventListener?.('change', onChange);
+  }, []);
 
   // the workspace light: follows the pointer, settles back to the top corner when it leaves
   useEffect(() => {
@@ -168,6 +192,7 @@ export default function AdminLayout() {
     <div className="flex min-h-dvh bg-canvas text-fg">
       <a
         href="#admin-main"
+        inert={drawer || undefined}
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface-raised focus:px-4 focus:py-2"
       >
         Skip to content
@@ -193,6 +218,8 @@ export default function AdminLayout() {
         />
         <aside
           id="admin-drawer"
+          ref={drawerRef}
+          aria-label="Dashboard menu"
           className={cn(
             'absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-line bg-surface p-4 shadow-frame transition-transform duration-300 ease-gallery',
             drawer ? 'translate-x-0' : '-translate-x-full'
@@ -202,9 +229,11 @@ export default function AdminLayout() {
         </aside>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* while the drawer is open, the page behind it can't be tabbed to or read */}
+      <div className="flex min-w-0 flex-1 flex-col" inert={drawer || undefined}>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/80 px-4 backdrop-blur-md sm:px-6 lg:px-10">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setDrawer(true)}
             aria-expanded={drawer}

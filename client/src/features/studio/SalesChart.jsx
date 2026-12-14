@@ -69,12 +69,12 @@ export function SalesChart({ sales }) {
         width={W}
         height={H}
         className="block w-full"
-        role="img"
+        role="group"
         aria-label={`Bar chart of your last ${sales.length} sales`}
       >
         {/* recessive grid + y axis labels */}
         {ticks.map((t) => (
-          <g key={t}>
+          <g key={t} aria-hidden="true">
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
             <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--fg-subtle)">
               {compact(t)}
@@ -89,6 +89,7 @@ export function SalesChart({ sales }) {
           return (
             <g key={sale.id}>
               <path
+                aria-hidden="true"
                 d={barPath(x, top, barW, PAD.top + plotH - top)}
                 fill={BAR_COLOR}
                 opacity={dimmed ? 0.45 : 1}
@@ -102,8 +103,8 @@ export function SalesChart({ sales }) {
                 height={plotH}
                 fill="transparent"
                 tabIndex={0}
-                role="button"
-                aria-label={`${sale.title}: sold for ${formatPrice(sale.price)}`}
+                role="img"
+                aria-label={`${sale.title}: sold for ${formatPrice(sale.price)} on ${formatDateTime(sale.date)}`}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
@@ -114,6 +115,7 @@ export function SalesChart({ sales }) {
           );
         })}
         <line
+          aria-hidden="true"
           x1={PAD.left}
           x2={W - PAD.right}
           y1={PAD.top + plotH}
@@ -125,7 +127,7 @@ export function SalesChart({ sales }) {
 
       {current && (
         <div
-          role="status"
+          aria-hidden="true"
           className="pointer-events-none absolute top-0 rounded-lg border border-line-strong bg-surface-raised px-3 py-2 text-xs shadow-frame"
           style={{
             left: `${((PAD.left + active * slot + slot / 2) / W) * 100}%`,

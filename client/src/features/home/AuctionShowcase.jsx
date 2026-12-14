@@ -26,7 +26,7 @@ export function AuctionShowcase({ items }) {
         title={title}
         action={
           <Button as={Link} to={paths.auctions} variant="ghost">
-            See all auctions →
+            See all auctions <span aria-hidden="true">→</span>
           </Button>
         }
       />

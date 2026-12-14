@@ -113,7 +113,7 @@ function ContactForm() {
         />
       </div>
 
-      <fieldset>
+      <fieldset aria-describedby={errors.topic ? 'contact-topic-error' : undefined}>
         <legend className="text-sm font-medium text-fg">
           What's it about?
           <span className="ml-0.5 text-accent" aria-hidden="true">
@@ -143,7 +143,11 @@ function ContactForm() {
             </label>
           ))}
         </div>
-        {errors.topic && <p className="mt-1.5 text-xs text-danger">{errors.topic}</p>}
+        {errors.topic && (
+          <p id="contact-topic-error" role="alert" className="mt-1.5 text-xs text-danger">
+            {errors.topic}
+          </p>
+        )}
       </fieldset>
 
       <Input

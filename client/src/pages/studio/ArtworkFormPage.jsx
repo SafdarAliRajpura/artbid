@@ -71,11 +71,12 @@ export default function ArtworkFormPage() {
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
-  if (isEdit && existing.status === 'loading') return <PageLoader label="Loading artwork" />;
+  if (isEdit && existing.status === 'loading') return <PageLoader label="Loading artwork" title="Edit artwork" />;
 
   if (isEdit && (existing.status === 'error' || existing.data?.artist !== user.id)) {
     return (
       <EmptyState
+        as="h1"
         title={existing.status === 'error' ? "We couldn't load this artwork" : 'This artwork belongs to another artist'}
         description={existing.error?.message}
         action={
@@ -143,8 +144,8 @@ export default function ArtworkFormPage() {
   return (
     <div className="space-y-10">
       <div>
-        <Link to={paths.studio} className="text-sm text-fg-muted transition-colors hover:text-fg">
-          ← Back to studio
+        <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+          <span aria-hidden="true">←</span> Back to studio
         </Link>
         <p className="eyebrow mt-6 text-accent">{isEdit ? 'Edit artwork' : 'New artwork'}</p>
         <h1 className="mt-3 text-display-lg">{isEdit ? form.title || 'Edit artwork' : 'Add a piece to your portfolio'}</h1>

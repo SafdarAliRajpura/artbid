@@ -15,6 +15,7 @@ export function Saleroom({ auction, liveBids, myBidderId, viewers, onExit, child
   const containerRef = useRef(null);
   const sceneRef = useRef(null);
   const exitRef = useRef(null);
+  const roomRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
   const [state, setState] = useState('loading'); // loading | ready | unsupported | error
   const [panelOpen, setPanelOpen] = useState(true);
@@ -128,15 +129,32 @@ export function Saleroom({ auction, liveBids, myBidderId, viewers, onExit, child
     };
   }, [onExit]);
 
+  // The saleroom covers the whole screen, so the page behind it (header, footer, the rest of
+  // the room) is made inert: Tab and screen readers stay in here. Dialogs (the winner pop-up)
+  // and live regions (toasts) are left alone so they still work and are still announced.
+  useEffect(() => {
+    const changed = [];
+    for (let node = roomRef.current; node?.parentElement && node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling === node || sibling.inert || sibling.matches('dialog, [aria-live], script, style')) continue;
+        sibling.inert = true;
+        changed.push(sibling);
+      }
+    }
+    return () => changed.forEach((el) => (el.inert = false));
+  }, []);
+
   const title = auction.artwork?.title;
 
   return (
     <div
+      ref={roomRef}
       data-theme="night"
       role="region"
       aria-label={`3D saleroom: ${title ?? 'auction'}`}
       className="fixed inset-0 z-[70] overflow-hidden bg-canvas text-fg"
     >
+      <h1 className="sr-only">3D saleroom: {title ?? 'auction'}</h1>
       <div ref={containerRef} aria-hidden="true" className="absolute inset-0" />
 
       {/* the curtain rises once the room is ready */}

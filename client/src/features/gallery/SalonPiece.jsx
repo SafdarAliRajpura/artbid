@@ -4,6 +4,8 @@ import { paths } from '@/routes/paths';
 import { SIZES } from '@/lib/images';
 import { artLinkProps } from '@/lib/viewTransition';
 import { ProgressiveImage } from '@/components/layout/ProgressiveImage';
+import { cn } from '@/lib/cn';
+import { artworkStatusStyle } from '@/features/artworks/status';
 
 /** How far forward (+) or back (−) each piece hangs, for the scroll parallax; a fixed pattern so it never reshuffles. */
 const DEPTHS = [0.55, -0.35, 0.9, -0.7, 0.25, -0.9, 0.7, -0.15, 0.4, -0.55, 1, -0.4];
@@ -50,7 +52,7 @@ export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
 
           {inAuction && (
             <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-canvas/90 px-2 py-1 md:bg-canvas/75 text-[0.6875rem] font-semibold uppercase tracking-wider text-accent md:backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5">
-              <span className="size-1.5 rounded-full bg-live motion-safe:animate-live-pulse" aria-hidden="true" />
+              <span className={cn('size-1.5 rounded-full motion-safe:animate-live-pulse', artworkStatusStyle('in_auction').dot)} aria-hidden="true" />
               On the block
             </span>
           )}
@@ -75,10 +77,10 @@ export function SalonPiece({ artwork, index = 0, onQuickView, note }) {
             {note && <p className="mt-1 truncate text-xs text-accent">{note}</p>}
           </div>
           {sold && (
-            // The gallery convention: a red dot on the label means the work has sold.
+            // The gallery convention: a red dot on the label means the work has sold (with the word, never colour alone)
             <span className="mt-1.5 flex shrink-0 items-center gap-1.5 text-xs text-fg-subtle sm:mt-2">
-              <span className="size-2.5 rounded-full bg-danger ring-4 ring-danger/15" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Sold</span>
+              <span className={cn('size-2.5 rounded-full ring-4 ring-danger/15', artworkStatusStyle('sold').dot)} aria-hidden="true" />
+              Sold
             </span>
           )}
         </figcaption>

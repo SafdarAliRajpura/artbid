@@ -25,6 +25,8 @@
   --accent-fg: #0b0b0d;       /* text on gold                         */
   --accent-soft: rgb(201 162 77 / 0.12);
   --copper: #b87333;
+  /* the gilded heading text: light gold on the dark rooms */
+  --gilded: linear-gradient(100deg, #e9cf8f 0%, #c9a24d 45%, #b87333 100%);
 
   --live: #f06a6e;            /* AA (≥4.5:1) as small text, even on tinted badges */
   --success: #3fa77a;
@@ -61,6 +63,8 @@
   --accent-fg: #ffffff;
   --accent-soft: rgb(122 90 26 / 0.10);
   --copper: #8e5426;
+  /* deeper gilt for paper walls: every stop at least 4.7:1 on the canvas */
+  --gilded: linear-gradient(100deg, #85672c 0%, #7a5a1a 45%, #8e5426 100%);
 
   --live: #b8282e;
   --success: #22714f;
@@ -340,10 +344,27 @@
 }
 
 @utility gilded {
-  background-image: linear-gradient(100deg, #e9cf8f 0%, #c9a24d 45%, #b87333 100%);
+  background-image: var(--gilded);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* A text link that stands on its own ("← Back to studio", "View artwork details →"): an invisible
+   44px-tall tap area around the text, so the layout and the spacing around it don't change. */
+@utility tap-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 2.75rem;
+    transform: translateY(-50%);
+  }
 }
 
 @utility skeleton {

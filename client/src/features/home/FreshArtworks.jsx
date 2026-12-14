@@ -17,7 +17,7 @@ export function FreshArtworks({ loading, artworks }) {
         title="Fresh in the gallery"
         action={
           <Button as={Link} to={paths.gallery} variant="ghost">
-            Browse the gallery →
+            Browse the gallery <span aria-hidden="true">→</span>
           </Button>
         }
       />

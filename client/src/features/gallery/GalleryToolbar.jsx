@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { MEDIUMS, mediumLabel } from '@/lib/media';
 import { cn } from '@/lib/cn';
+import { artworkStatusStyle } from '@/features/artworks/status';
 
 const STATUSES = [
   { value: '', label: 'All works' },
@@ -99,8 +100,9 @@ export function GalleryToolbar({ values, onChange, total, onClear, mediums = nul
                   active ? 'bg-surface-raised text-fg shadow-card ring-1 ring-line-strong' : 'text-fg-muted hover:text-fg'
                 )}
               >
-                {status.value === 'in_auction' && <span className="size-1.5 rounded-full bg-live" aria-hidden="true" />}
-                {status.value === 'sold' && <span className="size-1.5 rounded-full bg-danger" aria-hidden="true" />}
+                {status.value && status.value !== 'available' && (
+                  <span className={cn('size-1.5 rounded-full', artworkStatusStyle(status.value).dot)} aria-hidden="true" />
+                )}
                 {status.label}
               </button>
             );

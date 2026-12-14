@@ -189,11 +189,11 @@ export function Inspect({ items, index, onIndex, onClose, onToggleHidden, onArti
 
             <div className="mt-auto flex items-center justify-between gap-2 pt-6">
               <Button size="sm" variant="ghost" disabled={index === 0} onClick={() => onIndex(index - 1)}>
-                ← Previous
+                <span aria-hidden="true">←</span> Previous
               </Button>
               <span className="text-xs text-fg-subtle">← → keys · Z to zoom</span>
               <Button size="sm" variant="ghost" disabled={index === items.length - 1} onClick={() => onIndex(index + 1)}>
-                Next →
+                Next <span aria-hidden="true">→</span>
               </Button>
             </div>
           </div>

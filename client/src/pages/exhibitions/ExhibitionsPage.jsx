@@ -62,7 +62,7 @@ function Poster({ exhibition, data, index }) {
         <p className="mt-2 text-sm text-fg-muted">
           {data ? `${data.total} ${data.total === 1 ? 'work' : 'works'} on view` : ' '}
           <span className="ml-3 inline-block translate-x-0 text-accent transition-transform duration-300 group-hover:translate-x-1">
-            Enter →
+            Enter <span aria-hidden="true">→</span>
           </span>
         </p>
       </div>

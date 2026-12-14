@@ -105,11 +105,11 @@ export function ImageDropzone({ files, onChange, error }) {
               )}
               <div className="absolute inset-x-0 bottom-0 flex gap-1 bg-canvas/85 p-1.5 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
                 {index > 0 && (
-                  <button type="button" onClick={() => makeCover(index)} className="rounded px-2 py-1 text-xs text-fg-muted hover:bg-hover hover:text-fg">
+                  <button type="button" onClick={() => makeCover(index)} aria-label={`Make image ${index + 1} the cover`} className="rounded px-2 py-1 text-xs text-fg-muted hover:bg-hover hover:text-fg">
                     Make cover
                   </button>
                 )}
-                <button type="button" onClick={() => remove(index)} className="ml-auto rounded px-2 py-1 text-xs text-danger hover:bg-danger/10">
+                <button type="button" onClick={() => remove(index)} aria-label={`Remove image ${index + 1}${index === 0 ? ' (cover)' : ''}`} className="ml-auto rounded px-2 py-1 text-xs text-danger hover:bg-danger/10">
                   Remove
                 </button>
               </div>

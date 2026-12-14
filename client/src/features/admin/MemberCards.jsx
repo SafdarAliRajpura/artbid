@@ -100,7 +100,7 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
           </button>
           <a
             href={`mailto:${u.email}`}
-            className="block truncate text-xs text-fg-subtle hover:text-accent"
+            className="block truncate text-xs text-fg-subtle hover:text-accent max-sm:py-1.5"
             title={`Email ${u.name}`}
           >
             {u.email}
@@ -147,11 +147,21 @@ function MemberCard({ member: u, me, onOpen, onToggleActive, onToggleVerified })
         {canManage && (
           <span className="flex shrink-0 gap-1">
             {u.profile && (
-              <Button size="sm" variant="ghost" onClick={() => onToggleVerified(u)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => onToggleVerified(u)}
+                aria-label={`${u.profile.isVerified ? 'Unverify' : 'Verify'} ${u.name}`}
+              >
                 {u.profile.isVerified ? 'Unverify' : 'Verify'}
               </Button>
             )}
-            <Button size="sm" variant={off ? 'ghost-success' : 'ghost-danger'} onClick={() => onToggleActive(u)}>
+            <Button
+              size="sm"
+              variant={off ? 'ghost-success' : 'ghost-danger'}
+              onClick={() => onToggleActive(u)}
+              aria-label={`${off ? 'Reactivate' : 'Deactivate'} ${u.name}`}
+            >
               {off ? 'Reactivate' : 'Deactivate'}
             </Button>
           </span>

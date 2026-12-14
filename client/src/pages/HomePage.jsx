@@ -92,7 +92,7 @@ function SystemStatus() {
       <div className="flex items-center justify-between">
         <p className="eyebrow text-fg-subtle">Dev · System status</p>
         <Link to={paths.styleguide} className="text-xs text-accent underline-offset-4 hover:underline">
-          Styleguide →
+          Styleguide <span aria-hidden="true">→</span>
         </Link>
       </div>
       <div className="mt-3">

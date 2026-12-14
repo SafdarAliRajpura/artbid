@@ -84,7 +84,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
           {p.buyer?.email && (
             <a
               href={`mailto:${p.buyer.email}`}
-              className="block truncate text-xs text-fg-subtle hover:text-accent"
+              className="block truncate text-xs text-fg-subtle hover:text-accent max-sm:py-1.5"
               title={`Email ${p.buyer.name}`}
             >
               {p.buyer.email}
@@ -124,7 +124,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
           {detail}
         </div>
         {p.refundable > 0 && (
-          <Button size="sm" variant="ghost" onClick={() => onRefund(p)}>
+          <Button size="sm" variant="ghost" onClick={() => onRefund(p)} aria-label={`Refund the payment for ${p.title}`}>
             Refund
           </Button>
         )}

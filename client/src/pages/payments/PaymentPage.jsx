@@ -185,11 +185,13 @@ export default function PaymentPage() {
     <div className="mx-auto max-w-5xl">
       <Link
         to={data?.viewer === 'seller' ? paths.studio : paths.myBids}
-        className="inline-flex items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+        className="tap-link text-sm text-fg-muted transition-colors hover:text-fg"
       >
         <span aria-hidden="true">←</span> {data?.viewer === 'seller' ? 'Studio' : 'My bids'}
       </Link>
 
+      {/* the loaded page's h1 is the artwork's title; until then, say what the page is */}
+      {!data && <h1 className="sr-only">Payment</h1>}
       {summary.status === 'error' ? (
         <Alert className="mt-6">{summary.error?.message ?? "We couldn't load this payment."}</Alert>
       ) : !data ? (

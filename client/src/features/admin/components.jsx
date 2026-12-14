@@ -3,6 +3,7 @@ import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
 import { formatAmount, formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { errorMessage } from '@/lib/errors';
+import { radioKeyTarget } from '@/lib/radioKeys';
 import { responsiveImage } from '@/lib/images';
 import { Icon } from './icons';
 import { delta } from './adminMath';
@@ -157,23 +158,40 @@ export function Panel({ title, eyebrow, action, className, children, ...props })
   );
 }
 
-/** Segmented control: [{ value, label, count? }]. */
+/**
+ * Segmented control: [{ value, label, count? }]. A radio group, so it is one Tab stop:
+ * arrow keys (and Home/End) move between the options and choose as they go.
+ */
 export function Tabs({ value, onChange, options, label }) {
+  const refs = useRef([]);
+  const checked = Math.max(0, options.findIndex((opt) => opt.value === value));
+  const onKeyDown = (event, index) => {
+    const next = radioKeyTarget(event.key, index, options.length);
+    if (next === null) return;
+    event.preventDefault();
+    refs.current[next]?.focus();
+    if (options[next].value !== value) onChange(options[next].value);
+  };
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const active = opt.value === value;
         return (
           <button
             key={String(opt.value)}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={index === checked ? 0 : -1}
             onClick={() => onChange(opt.value)}
+            onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200',
               active ? 'bg-accent text-accent-fg shadow-glow' : 'text-fg-muted hover:bg-hover hover:text-fg'

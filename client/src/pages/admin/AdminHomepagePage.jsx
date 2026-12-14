@@ -352,7 +352,7 @@ function CurationCard({ site, onSaved }) {
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
                       className="rounded px-1.5 text-xs text-fg-muted hover:bg-hover disabled:opacity-30"
-                      aria-label="Move earlier"
+                      aria-label={`Move ${w?.title ?? 'this artwork'} earlier`}
                     >
                       ←
                     </button>
@@ -361,7 +361,7 @@ function CurationCard({ site, onSaved }) {
                       onClick={() => move(index, 1)}
                       disabled={index === pinned.length - 1}
                       className="rounded px-1.5 text-xs text-fg-muted hover:bg-hover disabled:opacity-30"
-                      aria-label="Move later"
+                      aria-label={`Move ${w?.title ?? 'this artwork'} later`}
                     >
                       →
                     </button>
@@ -369,7 +369,7 @@ function CurationCard({ site, onSaved }) {
                       type="button"
                       onClick={() => togglePin(id)}
                       className="ml-auto rounded px-1.5 text-xs text-danger hover:bg-hover"
-                      aria-label="Unpin"
+                      aria-label={`Unpin ${w?.title ?? 'this artwork'}`}
                     >
                       ✕
                     </button>

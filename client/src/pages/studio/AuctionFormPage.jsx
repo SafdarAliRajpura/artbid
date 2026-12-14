@@ -123,11 +123,12 @@ export default function AuctionFormPage() {
     setErrors((current) => ({ ...current, [field]: undefined, startTime: undefined, endTime: undefined }));
   };
 
-  if (artworks.status === 'loading') return <PageLoader label="Loading your artworks" />;
+  if (artworks.status === 'loading') return <PageLoader label="Loading your artworks" title="Put a piece under the hammer" />;
 
   if (artworks.status === 'error') {
     return (
       <EmptyState
+        as="h1"
         title="We couldn't load your artworks"
         description={artworks.error.message}
         action={<Button variant="outline" onClick={artworks.reload}>Try again</Button>}
@@ -138,6 +139,7 @@ export default function AuctionFormPage() {
   if (!items.length) {
     return (
       <EmptyState
+        as="h1"
         title="Nothing ready to auction"
         description="Every artwork is already in an auction or sold. Upload a new piece to auction it."
         action={<Button as={Link} to={paths.studioNewArtwork}>Upload artwork</Button>}
@@ -183,8 +185,8 @@ export default function AuctionFormPage() {
   return (
     <div className="space-y-10">
       <div>
-        <Link to={paths.studio} className="text-sm text-fg-muted transition-colors hover:text-fg">
-          ← Back to studio
+        <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+          <span aria-hidden="true">←</span> Back to studio
         </Link>
         <p className="eyebrow mt-6 text-accent">New auction</p>
         <h1 className="mt-3 text-display-lg">Put a piece under the hammer</h1>

@@ -13,7 +13,7 @@ function BackLink() {
     <button
       type="button"
       onClick={() => (location.key !== 'default' ? navigate(-1) : navigate('/'))}
-      className="inline-flex items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+      className="tap-link text-sm text-fg-muted transition-colors hover:text-fg"
     >
       <span aria-hidden="true">←</span> Back
     </button>

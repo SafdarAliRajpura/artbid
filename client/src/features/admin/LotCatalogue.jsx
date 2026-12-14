@@ -145,7 +145,7 @@ function LotCard({ lot: a, onOpen, onCancel }) {
         <div className="mt-3 flex min-h-11 items-center gap-2 border-t border-line pt-3 text-sm">
           <LotFooter lot={a} />
           {['scheduled', 'live'].includes(a.status) && (
-            <Button size="sm" variant="ghost-danger" className="ml-auto" onClick={() => onCancel(a)}>
+            <Button size="sm" variant="ghost-danger" className="ml-auto" onClick={() => onCancel(a)} aria-label={`Cancel the auction of ${a.title}`}>
               Cancel
             </Button>
           )}

@@ -66,7 +66,13 @@ function ProfileImageField({ kind, label, hint, preview, onUploaded }) {
       <p className="text-sm font-medium text-fg">{label}</p>
       {preview}
       <div className="flex items-center gap-3">
-        <Button size="sm" variant="secondary" loading={uploading} onClick={() => inputRef.current?.click()}>
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={uploading}
+          onClick={() => inputRef.current?.click()}
+          aria-label={`${uploading ? 'Uploading' : 'Change'} ${label.toLowerCase()}`}
+        >
           {uploading ? 'Uploading' : 'Change'}
         </Button>
         <span className="text-xs text-fg-subtle">{hint}</span>
@@ -94,10 +100,11 @@ export default function ProfileEditPage() {
     if (profile.data && !form) setForm(toForm(profile.data));
   }, [profile.data, form]);
 
-  if (profile.status === 'loading' || (profile.status === 'success' && !form)) return <PageLoader label="Loading profile" />;
+  if (profile.status === 'loading' || (profile.status === 'success' && !form)) return <PageLoader label="Loading profile" title="How collectors see you" />;
   if (profile.status === 'error') {
     return (
       <EmptyState
+        as="h1"
         title="We couldn't load your profile"
         description={profile.error.message}
         action={<Button variant="outline" onClick={profile.reload}>Try again</Button>}
@@ -166,14 +173,14 @@ export default function ProfileEditPage() {
     <div className="space-y-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link to={paths.studio} className="text-sm text-fg-muted transition-colors hover:text-fg">
-            ← Back to studio
+          <Link to={paths.studio} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+            <span aria-hidden="true">←</span> Back to studio
           </Link>
           <p className="eyebrow mt-6 text-accent">Profile</p>
           <h1 className="mt-3 text-display-lg">How collectors see you</h1>
         </div>
         <Button as={Link} to={paths.artist(p.slug)} variant="ghost">
-          View public profile →
+          View public profile <span aria-hidden="true">→</span>
         </Button>
       </div>
 

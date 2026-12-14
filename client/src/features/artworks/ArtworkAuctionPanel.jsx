@@ -49,7 +49,7 @@ export function ArtworkAuctionPanel({ artwork, isOwner }) {
         <Price value={auction.currentPrice} size="xl" />
         <p className="mt-1 text-sm text-fg-muted">Auction closed {formatDateTime(auction.endTime)}</p>
         <Button as={Link} to={paths.auction(auction.id)} variant="ghost" className="mt-4 -ml-3">
-          View auction history →
+          View auction history <span aria-hidden="true">→</span>
         </Button>
       </Card>
     );

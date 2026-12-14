@@ -165,7 +165,7 @@ export default function VirtualGalleryPage() {
           artworks.length > 0 && (
             <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
               <Button size="sm" onClick={() => goTo(0)}>
-                Start the tour →
+                Start the tour <span aria-hidden="true">→</span>
               </Button>
             </div>
           )

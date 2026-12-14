@@ -67,8 +67,8 @@ export default function ExhibitionPage() {
           className="absolute inset-0 -z-10"
           style={{ background: `radial-gradient(70% 80% at 0% 100%, ${exhibition.accent}2e, transparent 70%), linear-gradient(to right, rgb(11 11 13 / 0.92), rgb(11 11 13 / 0.6))` }}
         />
-        <Link to={paths.exhibitions} className="text-sm text-fg-muted transition-colors hover:text-fg">
-          ← All exhibitions
+        <Link to={paths.exhibitions} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+          <span aria-hidden="true">←</span> All exhibitions
         </Link>
         <p className="eyebrow mt-8" style={{ color: exhibition.accent }}>
           Exhibition · {exhibition.kicker}

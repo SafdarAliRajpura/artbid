@@ -112,7 +112,7 @@ export function ArtistSpotlight({ artist, artworks, liveAuction }) {
 
           <div className="mt-9 flex flex-wrap gap-3">
             <Button as={Link} to={paths.artist(artist.slug)} viewTransition>
-              Visit the studio →
+              Visit the studio <span aria-hidden="true">→</span>
             </Button>
             {liveAuction && (
               <Button as={Link} to={paths.auction(liveAuction.id)} variant="secondary">

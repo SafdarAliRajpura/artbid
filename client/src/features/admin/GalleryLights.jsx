@@ -384,7 +384,7 @@ export function GalleryLights({ health }) {
               {load} ms delay
             </span>
           </p>
-          <p className="mt-4 text-xs text-fg-subtle lg:hidden">Swipe along the wall to see all five →</p>
+          <p className="mt-4 text-xs text-fg-subtle lg:hidden">Swipe along the wall to see all five <span aria-hidden="true">→</span></p>
         </header>
 
         {/* the dado rail and the floorboards, running the length of the room */}

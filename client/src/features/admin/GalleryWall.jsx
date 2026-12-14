@@ -114,7 +114,7 @@ function WallLabel({ work, onArtist, onLot, onToggleHidden }) {
       <button
         type="button"
         onClick={onArtist}
-        className="block max-w-full truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle transition-colors hover:text-accent"
+        className="block max-w-full truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-fg-subtle transition-colors hover:text-accent max-sm:py-1.5"
         title={`${work.artist}: open their record`}
       >
         {work.artist || 'Unknown artist'}
@@ -137,7 +137,7 @@ function WallLabel({ work, onArtist, onLot, onToggleHidden }) {
         <button
           type="button"
           onClick={onLot}
-          className="mt-1.5 flex max-w-full items-center gap-1.5 tabular-nums text-fg transition-colors hover:text-accent"
+          className="mt-1.5 flex max-w-full items-center gap-1.5 tabular-nums text-fg transition-colors hover:text-accent max-sm:mt-0 max-sm:py-1.5"
           title="Open the auction"
         >
           {line}
@@ -150,6 +150,7 @@ function WallLabel({ work, onArtist, onLot, onToggleHidden }) {
         variant={work.hidden ? 'outline' : 'ghost-danger'}
         className="-ml-2 mt-1.5"
         onClick={onToggleHidden}
+        aria-label={`${work.hidden ? 'Show again' : 'Hide'}: ${work.title}`}
       >
         <Icon name={work.hidden ? 'eye' : 'eyeOff'} className="size-4" />
         {work.hidden ? 'Show again' : 'Hide'}

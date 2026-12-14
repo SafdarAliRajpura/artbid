@@ -235,7 +235,7 @@ export default function MyBidsPage() {
         description="Every auction you've joined, updated live."
         action={
           <Button as={Link} to={paths.auctions} variant="ghost">
-            Browse live auctions →
+            Browse live auctions <span aria-hidden="true">→</span>
           </Button>
         }
       />

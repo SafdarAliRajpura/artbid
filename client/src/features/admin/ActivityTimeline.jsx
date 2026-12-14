@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useSocketConnected } from '@/hooks/useSocket';
 import { Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { radioKeyTarget } from '@/lib/radioKeys';
 import { formatPrice, formatRelative } from '@/lib/format';
 import { FEED_FILTERS, feedLine, filterActivity, groupActivity } from './adminMath';
 import { Icon } from './icons';
@@ -68,8 +69,21 @@ export function ActivityTimeline({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div role="radiogroup" aria-label="Show" className="mb-3 flex flex-wrap gap-1">
-        {filters.map((f) => {
+      <div
+        role="radiogroup"
+        aria-label="Show"
+        className="mb-3 flex flex-wrap gap-1"
+        onKeyDown={(event) => {
+          // one Tab stop; arrows (and Home/End) move between the filters and choose as they go
+          const current = Math.max(0, filters.findIndex((f) => f.key === filter));
+          const next = radioKeyTarget(event.key, current, filters.length);
+          if (next === null) return;
+          event.preventDefault();
+          setFilter(filters[next].key);
+          event.currentTarget.querySelectorAll('[role="radio"]')[next]?.focus();
+        }}
+      >
+        {filters.map((f, index) => {
           const count = f.types ? filterActivity(today, f.key, filters).length : null;
           const on = filter === f.key;
           return (
@@ -78,6 +92,7 @@ export function ActivityTimeline({
               type="button"
               role="radio"
               aria-checked={on}
+              tabIndex={on || (index === 0 && !filters.some((x) => x.key === filter)) ? 0 : -1}
               onClick={() => setFilter(f.key)}
               className={cn(
                 'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs transition-colors',

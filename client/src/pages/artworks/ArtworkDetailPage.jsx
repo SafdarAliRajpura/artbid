@@ -128,8 +128,8 @@ export default function ArtworkDetailPage() {
         image={image}
         title={artwork.title}
       />
-      <Link to={paths.gallery} className="inline-flex text-sm text-fg-muted transition-colors hover:text-fg">
-        ← Back to the gallery
+      <Link to={paths.gallery} className="tap-link text-sm text-fg-muted transition-colors hover:text-fg">
+        <span aria-hidden="true">←</span> Back to the gallery
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">

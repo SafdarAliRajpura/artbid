@@ -116,7 +116,7 @@ function ClockLists({ lots, onOpen }) {
                         <span className="block truncate text-sm text-fg">{lot.title}</span>
                         <span className="block truncate text-xs text-fg-subtle">{clockWhen(lot, now)}</span>
                       </span>
-                      {lot.sold && <span aria-label="Sold" className="size-2.5 shrink-0 rounded-full bg-[#c0262d]" />}
+                      {lot.sold && <span role="img" aria-label="Sold" className="size-2.5 shrink-0 rounded-full bg-[#c0262d]" />}
                     </button>
                   </li>
                 ))}

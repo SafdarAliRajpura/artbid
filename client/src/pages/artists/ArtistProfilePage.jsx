@@ -78,7 +78,7 @@ export default function ArtistProfilePage() {
   const { loadMore, status: worksStatus } = works;
   const loadMoreQuietly = useCallback(() => worksStatus === 'success' && loadMore(), [worksStatus, loadMore]);
 
-  if (artist.status === 'loading') return <PageLoader label="Loading artist" />;
+  if (artist.status === 'loading') return <PageLoader label="Loading artist" title="Artist" />;
 
   if (artist.status === 'error') {
     const missing = artist.error.status === 404 || artist.error.status === 400;
@@ -235,6 +235,7 @@ export default function ArtistProfilePage() {
           )}
           emptyState={
             <EmptyState
+              as="h3"
               title="No works yet"
               description={isMe ? 'Upload your first piece to start building your portfolio.' : 'Check back soon for new pieces.'}
               action={

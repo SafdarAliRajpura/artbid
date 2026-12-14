@@ -127,7 +127,7 @@ export const Constellation = forwardRef(function Constellation({ data, onUnknown
         ref={container}
         className="h-[460px] overflow-hidden rounded-xl sm:h-[520px]"
         role="img"
-        aria-label={`Constellation of ${data.collectors.length} collectors and ${data.lots.length} lots. Drag to turn, scroll to zoom, click to open.`}
+        aria-label={`Constellation of ${data.collectors.length} collectors and ${data.lots.length} lots. Drag to turn, scroll to zoom, click to open; rivalries and flags are listed below.`}
       />
       {status === 'loading' && <div className="absolute inset-0 animate-pulse rounded-xl bg-hover" />}
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap gap-2 text-xs">
@@ -171,6 +171,16 @@ export const Constellation = forwardRef(function Constellation({ data, onUnknown
       <p className="mt-2 text-xs text-fg-subtle">
         Drag to turn, scroll to zoom. Stars are collectors; frames are lots. Red rings mark patterns worth a look.
       </p>
+      {/* the keyboard and screen-reader route to the same people */}
+      <details className="group mt-3">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-fg-muted hover:text-fg">
+          <span aria-hidden="true" className="transition-transform group-open:rotate-90">›</span>
+          Rivalries and patterns as a list
+        </summary>
+        <div className="mt-3">
+          <RivalryList data={data} />
+        </div>
+      </details>
     </div>
   );
 });

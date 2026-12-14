@@ -150,7 +150,7 @@ function FeaturedLot({ auction }) {
             </p>
           </div>
           <Button as={DoorLink} to={paths.auction(auction.id)} size="lg">
-            Enter the room →
+            Enter the room <span aria-hidden="true">→</span>
           </Button>
         </div>
       </div>

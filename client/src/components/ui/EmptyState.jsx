@@ -1,7 +1,10 @@
 import { cn } from '@/lib/cn';
 
-/** `as="h1"` when the empty state IS the page (e.g. "This auction doesn't exist"). */
-export function EmptyState({ title, description, action, className, as: Heading = 'h3' }) {
+/**
+ * Its heading is an h2 (it usually sits straight under the page's h1). `as="h1"` when the empty
+ * state IS the page (e.g. "This auction doesn't exist"), `as="h3"` inside an h2 section.
+ */
+export function EmptyState({ title, description, action, className, as: Heading = 'h2' }) {
   return (
     <div className={cn('rounded-xl border border-dashed border-line-strong px-6 py-16 text-center', className)}>
       <svg viewBox="0 0 48 48" className="mx-auto size-12 text-accent" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">

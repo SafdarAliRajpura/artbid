@@ -65,6 +65,7 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
   if (list.status === 'error' && !bids.length) {
     return (
       <EmptyState
+        as="h3"
         title="We couldn't load the bid history"
         description={list.error?.message}
         action={<Button variant="outline" onClick={list.reload}>Try again</Button>}
@@ -75,6 +76,7 @@ export function BidHistoryTable({ list, bids, newIds, currentUserId, status }) {
   if (!bids.length) {
     return (
       <EmptyState
+        as="h3"
         title="No bids yet"
         description={status === 'live' ? 'Be the first to bid on this piece.' : 'Bids will appear here once the auction opens.'}
       />

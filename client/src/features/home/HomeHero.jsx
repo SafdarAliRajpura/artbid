@@ -243,7 +243,7 @@ function AuctionTicker({ auctions }) {
         type="button"
         onClick={() => setPaused((value) => !value)}
         aria-pressed={paused}
-        aria-label={paused ? 'Resume auction ticker' : 'Pause auction ticker'}
+        aria-label="Pause auction ticker"
         className="grid w-11 shrink-0 place-items-center border-l border-white/[0.06] text-fg-subtle transition-colors hover:text-fg motion-reduce:hidden"
       >
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">

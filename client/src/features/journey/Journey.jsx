@@ -35,6 +35,13 @@ export const STEPS = [
   },
 ];
 
+/** The section's heading (h1 → h2 → step h3s); hidden, since the page header already says it. */
+const SectionTitle = () => (
+  <h2 id="journey-title" className="sr-only">
+    How an auction works, step by step
+  </h2>
+);
+
 function StepCards() {
   return (
     <ol className="grid gap-4 sm:grid-cols-2">
@@ -157,14 +164,16 @@ export function Journey() {
 
   if (mode === 'static') {
     return (
-      <section aria-label="How an auction works, step by step" className="space-y-6">
+      <section aria-labelledby="journey-title" className="space-y-6">
+        <SectionTitle />
         <StepCards />
       </section>
     );
   }
 
   return (
-    <section ref={sectionRef} aria-label="How an auction works, step by step" className="relative" style={{ height: '520vh' }}>
+    <section ref={sectionRef} aria-labelledby="journey-title" className="relative" style={{ height: '520vh' }}>
+      <SectionTitle />
       <div
         data-theme="night"
         className="sticky top-20 h-[calc(100dvh-6rem)] overflow-hidden rounded-3xl border border-line bg-canvas text-fg"

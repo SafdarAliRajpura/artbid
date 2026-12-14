@@ -67,7 +67,7 @@ export function CuratorNote({ artworkId, translated }) {
             <span lang={inLang} className="text-fg">
               {(inLang && translated.mood) || mood}
             </span>{' '}
-            · more like this →
+            · more like this <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>
