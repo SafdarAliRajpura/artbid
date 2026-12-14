@@ -23,6 +23,9 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
+        // React passes cancel up through parent components, so without this, Esc in a dialog
+        // opened from the admin side panel would close the panel too.
+        event.stopPropagation();
         onClose?.();
       }}
       onClick={(event) => {

@@ -23,6 +23,7 @@ export default defineConfig({
       GEMINI_API_KEY: '',
       AI_RELAY_URL: '',
       AI_RELAY_SECRET: '',
+      PROXY_SECRET: '', // rate limits key on req.ip in tests (see utils/clientIp.js)
     },
   },
 });

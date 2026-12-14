@@ -425,6 +425,7 @@ npm run dev                             # API :5000 · client :5173
 | `CONTACT_INBOX` | Where contact-form messages are emailed. Without it, they're only saved. |
 | `GEMINI_API_KEY` (free from [Google AI Studio](https://aistudio.google.com/apikey); optionally `AI_MODEL`, default `gemini-3.5-flash-lite`) | The AI curator: drafting from a photo, curator's notes and Ask the gallery. Without it those stay hidden. |
 | `AI_RELAY_URL`, `AI_RELAY_SECRET` | Only if Google answers "User location is not supported" from your server's data centre: Gemini calls then go through the Vercel function in Mumbai (`client/api/gemini-relay.js`). Set `AI_RELAY_URL` to `https://<your-site>.vercel.app/api/gemini` and the same random `AI_RELAY_SECRET` on both Render and Vercel. |
+| `PROXY_SECRET` | Deployments behind Vercel's `/api` rewrite: the same random value on Render and Vercel lets the rate limits tell visitors apart (`server/src/utils/clientIp.js`). Check with `/api/health/ip`. |
 | `PAYMENT_REMINDER_HOURS` | When unpaid winners get their automatic reminder (default 24 hours after winning; `0` turns it off) |
 
 **Sample accounts** on a local database (password `Password@123`)

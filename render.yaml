@@ -21,6 +21,8 @@ services:
         sync: false            # https://<your-app>.vercel.app
       - key: TRUST_PROXY
         value: "2"
+      - key: PROXY_SECRET
+        sync: false            # same random value as PROXY_SECRET in Vercel (see server/.env.example)
       - key: STORAGE_DRIVER
         value: cloudinary
       - key: CLOUDINARY_URL

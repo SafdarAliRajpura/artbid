@@ -80,6 +80,8 @@ export function PanelHost() {
       ref={ref}
       aria-label="Details"
       onCancel={(event) => {
+        // Only Esc aimed at the panel itself; a dialog opened inside it handles its own.
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         close();
       }}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -217,6 +217,9 @@ export function ReasonDialog({
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Unique per dialog: a page can hold several (the page's own and one in the side panel), and the
+  // confirm button finds its form by id.
+  const formId = useId();
 
   useEffect(() => {
     if (open) {
@@ -258,7 +261,7 @@ export function ReasonDialog({
           </Button>
           <Button
             type="submit"
-            form="reason-form"
+            form={formId}
             variant={tone === 'danger' ? 'danger' : 'primary'}
             loading={busy}
             disabled={tooShort || badAmount}
@@ -268,7 +271,7 @@ export function ReasonDialog({
         </>
       }
     >
-      <form id="reason-form" onSubmit={submit} className="space-y-4">
+      <form id={formId} onSubmit={submit} className="space-y-4">
         {error && <Alert>{error}</Alert>}
         {amount && (
           <Input

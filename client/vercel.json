@@ -2,6 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "functions": { "api/gemini-relay.js": { "maxDuration": 60 } },
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-proxy-secret" },
+          "args": "$PROXY_SECRET",
+          "env": ["PROXY_SECRET"]
+        }
+      ],
+      "continue": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/:type(artworks|auctions|artists)/:id",

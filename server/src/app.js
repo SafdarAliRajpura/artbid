@@ -13,6 +13,7 @@ import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
 import { paymentWebhookController } from './controllers/payment.controller.js';
+import { clientIp } from './utils/clientIp.js';
 
 // In development, any localhost port is fine (Vite moves to 5174, 5175… when 5173 is taken)
 const LOCAL_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/;
@@ -31,7 +32,7 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  app.set('trust proxy', env.trustProxy); // correct client IPs for rate limiting behind Vercel/Render
+  app.set('trust proxy', env.trustProxy); // req.ip behind Render's proxies; rate limits use clientIp()
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors(corsOptions));
@@ -55,6 +56,7 @@ export function createApp() {
       limit: 500,
       standardHeaders: 'draft-7',
       legacyHeaders: false,
+      keyGenerator: clientIp,
     })
   );
 

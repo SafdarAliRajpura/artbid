@@ -61,6 +61,9 @@ export const env = Object.freeze({
   clientUrls,
   appUrl: clientUrls[0],
   trustProxy,
+  // Shared with Vercel (client/vercel.json): proves a request came through the site's /api rewrite,
+  // so rate limits can tell visitors apart. See utils/clientIp.js.
+  proxySecret: (process.env.PROXY_SECRET || '').trim(),
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn,
   cookieName: 'artbid_token',

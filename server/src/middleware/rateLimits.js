@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import { clientIp } from '../utils/clientIp.js';
 
 /** 20 failed attempts per 15 minutes per IP on login/register. Successful requests don't count. */
 export const authLimiter = rateLimit({
@@ -6,6 +7,7 @@ export const authLimiter = rateLimit({
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   skipSuccessfulRequests: true,
   message: {
     success: false,
@@ -35,14 +37,15 @@ export const loginAccountLimiter = rateLimit({
 
 /**
  * Every registration counts (successful ones included) so one client can't mass-create
- * accounts, e.g. fake bidders to push up an artist's own lots. Kept generous because the
- * IP behind Vercel → Render may be shared by several visitors (see TRUST_PROXY).
+ * accounts, e.g. fake bidders to push up an artist's own lots. Kept generous because several
+ * people can share one address (a college or office network, a mobile carrier).
  */
 export const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   message: {
     success: false,
     error: { message: 'Too many new accounts from this network. Please try again later.' },
@@ -69,6 +72,7 @@ export const contactLimiter = rateLimit({
   skipFailedRequests: true, // a form sent back for a typo doesn't use up an attempt
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   message: {
     success: false,
     error: { message: "You've sent several messages already. Please wait a while before sending another." },
@@ -107,6 +111,7 @@ export const aiAskLimiter = rateLimit({
   limit: 20,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   message: {
     success: false,
     error: { message: "You've asked a lot of questions. Please wait a few minutes and ask again." },
@@ -119,6 +124,7 @@ export const aiTranslateLimiter = rateLimit({
   limit: 60,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   message: {
     success: false,
     error: { message: 'Too many translations at once. Please wait a few minutes.' },
@@ -131,6 +137,7 @@ export const aiSearchLimiter = rateLimit({
   limit: 30,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  keyGenerator: clientIp,
   message: {
     success: false,
     error: { message: "You've asked the gallery a lot of questions. Please wait a few minutes and try again." },
