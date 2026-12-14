@@ -5,7 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import { Button } from '@/components/ui';
 import { formatAmount, formatPrice } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
-import { Panel, ReasonDialog, Tabs } from '@/features/admin/components';
+import { LoadError, Panel, ReasonDialog, Tabs } from '@/features/admin/components';
 import { PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 import { usePanel } from '@/features/admin/panels';
 import { paymentPlaques } from '@/features/admin/adminMath';
@@ -29,7 +29,10 @@ export default function AdminPaymentsPage() {
   const toast = useToast();
   const [status, setStatus] = useQueryFilter('status');
   const [target, setTarget] = useState(null);
-  const list = usePagedList((page, signal) => adminApi.payments({ status, page, limit: 20 }, signal), [status]);
+  const list = usePagedList(
+    (page, signal, cursor) => adminApi.payments({ status, page, limit: 20, ...cursor }, signal),
+    [status]
+  );
   useReloadOn('payments', list.reload);
   const { open } = usePanel();
   const totals = list.meta?.totals;
@@ -78,7 +81,13 @@ export default function AdminPaymentsPage() {
           />
         }
       >
-        {flow.data ? <CoinJourneys data={flow.data} /> : <Skeleton className="h-80 rounded-xl" />}
+        {flow.data ? (
+          <CoinJourneys data={flow.data} />
+        ) : flow.status === 'error' ? (
+          <LoadError error={flow.error} fallback="Couldn't load the money flow." onRetry={flow.reload} />
+        ) : (
+          <Skeleton className="h-80 rounded-xl" />
+        )}
       </Panel>
 
       <Toolbar>

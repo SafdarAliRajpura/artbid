@@ -4,7 +4,7 @@ import { paths } from '@/routes/paths';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { Alert, Button, Skeleton } from '@/components/ui';
+import { Skeleton } from '@/components/ui';
 import { formatPrice } from '@/lib/format';
 import { mediumLabel } from '@/lib/media';
 import { greeting } from '@/features/studio/insights';
@@ -13,7 +13,7 @@ import { compactRupees, istDayHour } from '@/features/admin/adminMath';
 import { BidLights, Podium } from '@/features/admin/Overview3D';
 import { HousePlaques } from '@/features/admin/HousePlaques';
 import { ActivityTimeline, LiveIndicator } from '@/features/admin/ActivityTimeline';
-import { DeltaPill, KpiCard, Panel, Tabs, Thumb } from '@/features/admin/components';
+import { DeltaPill, KpiCard, LoadError, Panel, Tabs, Thumb } from '@/features/admin/components';
 import { AreaChart, DayBars, RankBars } from '@/features/admin/charts';
 import { Vault } from '@/features/admin/Vault';
 import { WelcomeSeal } from '@/features/admin/WelcomeSeal';
@@ -126,12 +126,11 @@ export default function AdminOverviewPage() {
       </section>
 
       {overview.status === 'error' && (
-        <Alert>
-          Couldn't load the dashboard.{' '}
-          <Button variant="ghost" size="sm" onClick={overview.reload}>
-            Try again
-          </Button>
-        </Alert>
+        <LoadError
+          error={data ? null : overview.error}
+          fallback={data ? "Couldn't refresh the dashboard; these numbers may be out of date." : "Couldn't load the dashboard."}
+          onRetry={overview.reload}
+        />
       )}
 
       {!data && overview.status === 'loading' ? (
@@ -251,6 +250,8 @@ export default function AdminOverviewPage() {
           >
             {heatmap.data ? (
               <BidLights ref={lightsRef} heatmap={heatmap.data} />
+            ) : heatmap.status === 'error' ? (
+              <LoadError error={heatmap.error} fallback="Couldn't load the bid hours." onRetry={heatmap.reload} />
             ) : (
               <Skeleton className="h-[340px] rounded-lg" />
             )}

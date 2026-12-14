@@ -8,7 +8,8 @@ import { Alert, Avatar, Badge, Button, Input, Skeleton } from '@/components/ui';
 import { formatDateTime, formatPrice, toDateTimeLocal } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { adminApi } from '@/features/admin/api';
-import { Panel, Tabs, Thumb } from '@/features/admin/components';
+import { LoadError, Panel, Tabs, Thumb } from '@/features/admin/components';
+import { errorMessage } from '@/lib/errors';
 import { Icon } from '@/features/admin/icons';
 import { PageHeader } from '@/features/admin/listing';
 import { clearSiteCache } from '@/features/site/site';
@@ -56,7 +57,7 @@ function AnnouncementCard({ site, onSaved }) {
         message: 'It replaces any earlier one, and visitors who closed the last one will see it.',
       });
     } catch (err) {
-      setError(err?.message || 'The announcement could not be posted');
+      setError(errorMessage(err, 'The announcement could not be posted'));
     } finally {
       setBusy(false);
     }
@@ -69,7 +70,7 @@ function AnnouncementCard({ site, onSaved }) {
       clearSiteCache();
       toast.show({ tone: 'success', title: 'Announcement removed' });
     } catch (err) {
-      toast.show({ tone: 'danger', title: err?.message || 'It could not be removed' });
+      toast.show({ tone: 'danger', title: errorMessage(err, 'It could not be removed') });
     } finally {
       setBusy(false);
     }
@@ -234,7 +235,7 @@ function CurationCard({ site, onSaved }) {
       clearSiteCache();
       toast.show({ tone: 'success', title: 'Homepage updated', message: 'Visitors see the change on their next visit.' });
     } catch (err) {
-      toast.show({ tone: 'danger', title: err?.message || 'The homepage could not be saved' });
+      toast.show({ tone: 'danger', title: errorMessage(err, 'The homepage could not be saved') });
     } finally {
       setBusy(false);
     }
@@ -269,6 +270,9 @@ function CurationCard({ site, onSaved }) {
               <span className="text-xs text-fg-subtle">the live lot closing soonest</span>
             </Choice>
             {lots.status === 'loading' && <Skeleton className="h-14 rounded-lg" />}
+            {lots.status === 'error' && (
+              <LoadError error={lots.error} fallback="Couldn't load the lots." onRetry={lots.reload} />
+            )}
             {(lots.data?.items ?? []).map((a) => (
               <Choice key={a.id} selected={featured === a.id} onClick={() => setFeatured(a.id)}>
                 <Thumb image={a.image} className="size-9" />
@@ -297,6 +301,9 @@ function CurationCard({ site, onSaved }) {
               <span className="text-xs text-fg-subtle">changes weekly</span>
             </Choice>
             {artists.status === 'loading' && <Skeleton className="h-14 rounded-lg" />}
+            {artists.status === 'error' && (
+              <LoadError error={artists.error} fallback="Couldn't load the artists." onRetry={artists.reload} />
+            )}
             {artistProfiles.map((u) => (
               <Choice key={u.id} selected={spotlight === u.profile.id} onClick={() => setSpotlight(u.profile.id)}>
                 <Avatar name={u.name} src={u.avatarUrl} size="sm" />
@@ -375,6 +382,8 @@ function CurationCard({ site, onSaved }) {
 
         {works.status === 'loading' ? (
           <Skeleton className="h-40 rounded-xl" />
+        ) : works.status === 'error' ? (
+          <LoadError error={works.error} fallback="Couldn't load the artworks." onRetry={works.reload} />
         ) : (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8">
             {(works.data?.items ?? []).map((w) => {
@@ -433,7 +442,7 @@ export default function AdminHomepagePage() {
           <Skeleton className="h-96 rounded-xl" />
         </div>
       ) : state.status === 'error' && !state.data ? (
-        <Alert>{state.error?.message || "Couldn't load the site settings."}</Alert>
+        <LoadError error={state.error} fallback="Couldn't load the site settings." onRetry={state.reload} />
       ) : (
         <>
           <AnnouncementCard site={state.data} onSaved={state.setData} />

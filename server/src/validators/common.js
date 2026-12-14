@@ -12,6 +12,11 @@ export const slug = z
 export const slugParams = z.object({ slug });
 
 export const page = z.coerce.number().int().min(1).default(1);
+/** "Load more" cursor for newest-first feeds: `<createdAt ms>_<id>` (see utils/feedCursor.js). */
+export const before = z
+  .string()
+  .regex(/^\d{1,15}_[a-f\d]{24}$/i, 'Invalid cursor')
+  .optional();
 export const limit = (max = 50, fallback = 12) => z.coerce.number().int().min(1).max(max).default(fallback);
 
 export const money = z.coerce

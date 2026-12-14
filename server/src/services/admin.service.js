@@ -11,6 +11,7 @@ import {
 } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { paginate } from '../utils/respond.js';
+import { feedPage } from '../utils/feedCursor.js';
 import { escapeRegex } from '../utils/strings.js';
 import { formatRupees } from '../utils/money.js';
 import { emitAuctionEvent, AUCTION_EVENTS } from './auctionEvents.js';
@@ -43,16 +44,15 @@ export async function logAction(admin, { action, targetType, targetId, summary, 
   return entry;
 }
 
-export async function listActions({ page, limit }) {
-  const [items, total] = await Promise.all([
-    AdminAction.find()
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .populate('admin', 'name avatarUrl'),
-    AdminAction.countDocuments(),
-  ]);
-  return { items, meta: paginate({ page, limit, total }) };
+export async function listActions({ page, limit, before }) {
+  return feedPage({
+    find: (where) => AdminAction.find(where).populate('admin', 'name avatarUrl'),
+    count: (where) => AdminAction.countDocuments(where),
+    filter: {},
+    page,
+    limit,
+    before,
+  });
 }
 
 /* ---------- overview ---------- */
@@ -750,20 +750,24 @@ export async function setArtworkHidden(admin, artworkId, { hidden, reason }) {
 
 /* ---------- payments ---------- */
 
-export async function listPayments({ status, page, limit }) {
+export async function listPayments({ status, page, limit, before }) {
   const filter = { status: { $ne: PAYMENT_STATUS.CREATED } }; // unpaid open orders are just checkout attempts
   if (status) filter.status = { $in: status };
 
-  const [items, total, totals] = await Promise.all([
-    Payment.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .populate('buyer', 'name email')
-      .populate('artwork', 'title images')
-      .populate('auction', 'profile')
-      .lean(),
-    Payment.countDocuments(filter),
+  const [{ items, meta: feedMeta }, totals] = await Promise.all([
+    feedPage({
+      find: (where) =>
+        Payment.find(where)
+          .populate('buyer', 'name email')
+          .populate('artwork', 'title images')
+          .populate('auction', 'profile')
+          .lean(),
+      count: (where) => Payment.countDocuments(where),
+      filter,
+      page,
+      limit,
+      before,
+    }),
     Payment.aggregate([
       { $match: { duplicate: false } },
       {
@@ -819,7 +823,7 @@ export async function listPayments({ status, page, limit }) {
       };
     }),
     meta: {
-      ...paginate({ page, limit, total }),
+      ...feedMeta,
       totals: { paid: (t.paid ?? 0) / 100, refunded: (t.refunded ?? 0) / 100, failed: t.failed ?? 0, count: t.count ?? 0 },
     },
   };
@@ -866,20 +870,20 @@ export async function refund(admin, paymentId, { amount, reason }) {
 
 /* ---------- messages ---------- */
 
-export async function listMessages({ state, page, limit }) {
+export async function listMessages({ state, page, limit, before }) {
   const filter = {};
   if (state === 'open') filter.handledAt = null;
   if (state === 'handled') filter.handledAt = { $ne: null };
 
-  const [items, total, open] = await Promise.all([
-    ContactMessage.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .populate('handledBy', 'name')
-      .populate('user', 'role')
-      .lean(),
-    ContactMessage.countDocuments(filter),
+  const [{ items, meta: feedMeta }, open] = await Promise.all([
+    feedPage({
+      find: (where) => ContactMessage.find(where).populate('handledBy', 'name').populate('user', 'role').lean(),
+      count: (where) => ContactMessage.countDocuments(where),
+      filter,
+      page,
+      limit,
+      before,
+    }),
     ContactMessage.countDocuments({ handledAt: null }),
   ]);
 
@@ -898,7 +902,7 @@ export async function listMessages({ state, page, limit }) {
       handledBy: m.handledBy?.name ?? null,
       createdAt: m.createdAt,
     })),
-    meta: { ...paginate({ page, limit, total }), open },
+    meta: { ...feedMeta, open },
   };
 }
 

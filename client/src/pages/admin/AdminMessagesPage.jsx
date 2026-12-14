@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
-import { Alert, Badge, Button, LoadMore, Skeleton } from '@/components/ui';
+import { Badge, Button, LoadMore, Skeleton } from '@/components/ui';
 import { formatDateTime, formatRelative } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { adminApi } from '@/features/admin/api';
-import { Tabs } from '@/features/admin/components';
+import { LoadError, Tabs } from '@/features/admin/components';
+import { errorMessage } from '@/lib/errors';
 import { Icon } from '@/features/admin/icons';
 import { PageHeader, Toolbar, useQueryFilter } from '@/features/admin/listing';
 
@@ -32,7 +33,10 @@ export default function AdminMessagesPage() {
   const toast = useToast();
   const [state, setState] = useQueryFilter('state', 'open');
   const [busy, setBusy] = useState(null);
-  const list = usePagedList((page, signal) => adminApi.messages({ state, page, limit: 20 }, signal), [state]);
+  const list = usePagedList(
+    (page, signal, cursor) => adminApi.messages({ state, page, limit: 20, ...cursor }, signal),
+    [state]
+  );
 
   async function toggle(m) {
     setBusy(m.id);
@@ -40,9 +44,11 @@ export default function AdminMessagesPage() {
       const result = await adminApi.setMessageHandled(m.id, !m.handledAt);
       if (state === 'all') list.updateItem(m.id, (item) => ({ ...item, ...result }));
       else list.removeItem(m.id);
+      // the "Open" tab count follows: one fewer when handled, one more when moved back
+      list.patchMeta((meta) => ({ ...meta, open: Math.max(0, (meta.open ?? 0) + (result.handledAt ? -1 : 1)) }));
       toast.show({ tone: 'success', title: result.handledAt ? 'Marked handled' : 'Moved back to open' });
     } catch (err) {
-      toast.show({ tone: 'danger', title: err?.message || 'That didn’t work. Please try again.' });
+      toast.show({ tone: 'danger', title: errorMessage(err, 'That didn’t work. Please try again.') });
     } finally {
       setBusy(null);
     }
@@ -71,7 +77,7 @@ export default function AdminMessagesPage() {
           ))}
         </div>
       ) : list.status === 'error' && !list.items.length ? (
-        <Alert>{list.error?.message || "Couldn't load the messages."}</Alert>
+        <LoadError error={list.error} fallback="Couldn't load the messages." onRetry={list.reload} />
       ) : !list.items.length ? (
         <div className="rounded-xl border border-dashed border-line-strong px-6 py-14 text-center">
           <Icon name="check" className="mx-auto size-10 text-success" />

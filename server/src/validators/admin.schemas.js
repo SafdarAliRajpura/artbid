@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ARTWORK_STATUS, AUCTION_STATUS, LIMITS, PAYMENT_STATUS, ROLES } from '../config/constants.js';
-import { csvOf, limit, objectId, optionalUrl, page, searchText } from './common.js';
+import { before, csvOf, limit, objectId, optionalUrl, page, searchText } from './common.js';
 
 const reason = z
   .string()
@@ -17,7 +17,7 @@ export const overviewQuery = z.object({
     .default(30),
 });
 export const activityQuery = z.object({ limit: limit(60, 30) });
-export const pageQuery = z.object({ page, limit: limit(50, 20) });
+export const pageQuery = z.object({ page, before, limit: limit(50, 20) });
 
 export const auctionsQuery = z.object({
   status: csvOf(Object.values(AUCTION_STATUS)).optional(),
@@ -50,7 +50,12 @@ export const artworksQuery = z.object({
 });
 export const artworkHiddenBody = z.object({ hidden: z.boolean(), reason });
 
-export const paymentsQuery = z.object({ status: csvOf(Object.values(PAYMENT_STATUS)).optional(), page, limit: limit(50, 20) });
+export const paymentsQuery = z.object({
+  status: csvOf(Object.values(PAYMENT_STATUS)).optional(),
+  page,
+  before,
+  limit: limit(50, 20),
+});
 export const refundBody = z.object({
   // rupees; leave out to refund everything that's left
   amount: z.coerce
@@ -62,7 +67,12 @@ export const refundBody = z.object({
   reason,
 });
 
-export const messagesQuery = z.object({ state: z.enum(['open', 'handled', 'all']).default('open'), page, limit: limit(50, 20) });
+export const messagesQuery = z.object({
+  state: z.enum(['open', 'handled', 'all']).default('open'),
+  page,
+  before,
+  limit: limit(50, 20),
+});
 export const messageHandledBody = z.object({ handled: z.boolean() });
 
 export const daysQuery = (choices, fallback) =>
@@ -89,16 +99,19 @@ const optionalDate = z
 export const announcementBody = z.object({
   text: z.string().trim().min(3, 'Write at least a few words').max(160, 'Keep it under 160 characters'),
   link: z
-    .union([
-      z.literal(''),
-      optionalUrl,
-      z
-        .string()
-        .trim()
-        .regex(/^\/[\w\-/?=&#.%]*$/, 'Use a full link or a site path like /exhibitions'),
-    ])
+    .union(
+      [
+        z.literal(''),
+        optionalUrl,
+        z
+          .string()
+          .trim()
+          .regex(/^\/[\w\-/?=&#.%]*$/, 'Use a full link or a site path like /exhibitions'),
+      ],
+      { error: 'Use a full link (https://…) or a site path like /exhibitions' }
+    )
     .default(''),
-  linkLabel: z.string().trim().max(40).default(''),
+  linkLabel: z.string().trim().max(40, 'Keep the link text under 40 characters').default(''),
   tone: z.enum(['info', 'celebrate', 'warning']).default('info'),
   startsAt: optionalDate,
   endsAt: optionalDate,

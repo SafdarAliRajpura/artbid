@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
 import { formatAmount, formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { errorMessage } from '@/lib/errors';
 import { responsiveImage } from '@/lib/images';
 import { Icon } from './icons';
 import { delta } from './adminMath';
@@ -125,6 +126,20 @@ export function KpiCard({ label, icon, value, format, sub, children, style }) {
 }
 
 /** A titled panel. */
+/** Something didn't load: what went wrong and a way to try again (the same card on every admin page). */
+export function LoadError({ error, fallback = "Couldn't load this.", onRetry, className }) {
+  return (
+    <Alert className={className}>
+      {errorMessage(error, fallback)}{' '}
+      {onRetry && (
+        <Button variant="ghost" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </Alert>
+  );
+}
+
 export function Panel({ title, eyebrow, action, className, children, ...props }) {
   return (
     <section className={cn('rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6', className)} {...props}>
@@ -243,7 +258,7 @@ export function ReasonDialog({
       await onConfirm({ reason: reason.trim(), amount: amount ? amountValue : undefined });
       onClose();
     } catch (err) {
-      setError(err?.message || 'Something went wrong. Please try again.');
+      setError(errorMessage(err));
       setBusy(false);
     }
   }

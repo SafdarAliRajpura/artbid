@@ -10,6 +10,7 @@ import { auctionPlaques } from '@/features/admin/adminMath';
 import { usePanel } from '@/features/admin/panels';
 import { Icon } from '@/features/admin/icons';
 import { ReasonDialog, SearchBox, Tabs } from '@/features/admin/components';
+import { errorMessage } from '@/lib/errors';
 import { PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
 import { Plaque } from '@/features/admin/HousePlaques';
 import { LotCatalogue } from '@/features/admin/LotCatalogue';
@@ -66,7 +67,7 @@ export default function AdminAuctionsPage() {
       });
       list.reload();
     } catch (err) {
-      toast.show({ tone: 'danger', title: err?.message || 'Reminders could not be sent' });
+      toast.show({ tone: 'danger', title: errorMessage(err, 'Reminders could not be sent') });
     } finally {
       setReminding(false);
     }

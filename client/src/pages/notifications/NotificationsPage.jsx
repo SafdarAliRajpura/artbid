@@ -100,7 +100,8 @@ export default function NotificationsPage() {
   const unreadOnly = params.get('filter') === 'unread';
 
   const list = usePagedList(
-    (page, signal) => notificationsApi.list({ page, limit: 20, ...(unreadOnly && { unread: 'true' }) }, signal),
+    (page, signal, cursor) =>
+      notificationsApi.list({ page, limit: 20, ...cursor, ...(unreadOnly && { unread: 'true' }) }, signal),
     [unreadOnly]
   );
 

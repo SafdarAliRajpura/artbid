@@ -1,8 +1,9 @@
 import { useCallback, useEffect } from 'react';
 import { ADMIN_CHANGED } from './api';
 import { useSearchParams } from 'react-router';
-import { Alert, Badge, Button, Skeleton } from '@/components/ui';
+import { Badge, Skeleton } from '@/components/ui';
 import { LoadMore } from '@/components/ui';
+import { LoadError } from './components';
 import { cn } from '@/lib/cn';
 
 /** A filter kept in the address (so links like ?role=artist work and Back restores it). */
@@ -58,12 +59,7 @@ export function DataTable({ list, columns, row, empty, rowKey = (item) => item.i
   }
   if (list.status === 'error' && !list.items.length) {
     return (
-      <Alert>
-        {list.error?.message || "Couldn't load this list."}{' '}
-        <Button variant="ghost" size="sm" onClick={list.reload}>
-          Try again
-        </Button>
-      </Alert>
+      <LoadError error={list.error} fallback="Couldn't load this list." onRetry={list.reload} />
     );
   }
   if (!list.items.length) {

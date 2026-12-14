@@ -1,25 +1,29 @@
 import { Notification } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
-import { ok, paginate } from '../utils/respond.js';
+import { ok } from '../utils/respond.js';
+import { feedPage } from '../utils/feedCursor.js';
 
 const unreadCountFor = (userId) => Notification.countDocuments({ user: userId, readAt: null });
 
 export async function listNotifications(req, res) {
-  const { unread, type, page, limit } = req.valid.query;
+  const { unread, type, page, limit, before } = req.valid.query;
   const filter = { user: req.user._id };
   if (unread) filter.readAt = null;
   if (type) filter.type = type;
 
-  const [items, total, unreadCount] = await Promise.all([
-    Notification.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit),
-    Notification.countDocuments(filter),
+  const [{ items, meta }, unreadCount] = await Promise.all([
+    feedPage({
+      find: (where) => Notification.find(where),
+      count: (where) => Notification.countDocuments(where),
+      filter,
+      page,
+      limit,
+      before,
+    }),
     unreadCountFor(req.user._id),
   ]);
 
-  ok(res, items, { ...paginate({ page, limit, total }), unreadCount });
+  ok(res, items, { ...meta, unreadCount });
 }
 
 export async function getUnreadCount(req, res) {

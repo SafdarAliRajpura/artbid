@@ -24,8 +24,27 @@ function writeCache(key, items, meta) {
 
 export const clearPagedListCache = () => CACHE.clear();
 
+/** `incoming` without anything already in `current` (or repeated within itself), by id. */
+export function appendNew(current, incoming) {
+  const seen = new Set(current.map((item) => item.id));
+  const fresh = incoming.filter((item) => !seen.has(item.id) && seen.add(item.id));
+  return fresh.length ? [...current, ...fresh] : current;
+}
+
 /**
- * "Load more" pagination. fetchPage(page, signal) must resolve to { items, meta }.
+ * Which page to ask for next on a page-numbered list. Items removed here since loading (and
+ * removed on the server too) shift the server's pages back, so `meta.page + 1` would skip them;
+ * counting what is loaded never asks too far ahead, and appendNew drops any overlap.
+ */
+export function nextPageFor(meta, loadedCount) {
+  const next = meta.page + 1;
+  return meta.limit ? Math.min(next, Math.floor(loadedCount / meta.limit) + 1) : next;
+}
+
+/**
+ * "Load more" pagination. fetchPage(page, signal, cursor) must resolve to { items, meta }.
+ * Feeds that return `meta.nextCursor` are paged by cursor: pass `cursor` ({ before } or {}) on to
+ * the API. Others are paged by number. Either way, an item already on screen is never added twice.
  * status: loading | loading-more | success | error
  * Pass `cacheKey` to restore the list instantly when the visitor comes back to it.
  */
@@ -38,9 +57,13 @@ export function usePagedList(fetchPage, deps, { cacheKey } = {}) {
   const [error, setError] = useState(null);
   const controllerRef = useRef(null);
   const restoredKey = useRef(initial ? key : null);
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const load = useCallback(async (page, replace) => {
+  const load = useCallback(async (page, replace, cursor = {}) => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -49,8 +72,17 @@ export function usePagedList(fetchPage, deps, { cacheKey } = {}) {
     setError(null);
 
     try {
-      const result = await fetchPage(page, controller.signal);
-      setItems((current) => (replace ? result.items : [...current, ...result.items]));
+      let result = await fetchPage(page, controller.signal, cursor);
+      let merged = replace ? appendNew([], result.items) : appendNew(itemsRef.current, result.items);
+      // A page-numbered "load more" that mostly overlapped what is shown: fetch the next one too
+      const added = merged.length - (replace ? 0 : itemsRef.current.length);
+      const half = result.meta?.limit ? result.meta.limit / 2 : 0;
+      if (!replace && !cursor.before && added < half && result.meta && result.meta.page < result.meta.totalPages) {
+        result = await fetchPage(result.meta.page + 1, controller.signal, {});
+        merged = appendNew(merged, result.items);
+      }
+      itemsRef.current = merged;
+      setItems(merged);
       setMeta(result.meta);
       setStatus('success');
     } catch (err) {
@@ -84,11 +116,14 @@ export function usePagedList(fetchPage, deps, { cacheKey } = {}) {
     if (key && status === 'success') writeCache(key, items, meta);
   }, [key, status, items, meta]);
 
-  const hasMore = Boolean(meta && meta.page < meta.totalPages);
+  const byCursor = Boolean(meta && 'nextCursor' in meta);
+  const hasMore = Boolean(meta && (byCursor ? meta.nextCursor : meta.page < meta.totalPages));
 
   const loadMore = useCallback(() => {
-    if (meta && meta.page < meta.totalPages) load(meta.page + 1, false);
-  }, [load, meta]);
+    if (!hasMore) return;
+    if (byCursor) load(meta.page + 1, false, { before: meta.nextCursor });
+    else load(nextPageFor(meta, itemsRef.current.length), false);
+  }, [load, meta, hasMore, byCursor]);
 
   const reload = useCallback(() => load(1, true), [load]);
 
@@ -113,5 +148,21 @@ export function usePagedList(fetchPage, deps, { cacheKey } = {}) {
   /** Replaces every loaded item through `updater(items)`. */
   const setAllItems = useCallback((updater) => setItems(updater), []);
 
-  return { items, meta, status, error, hasMore, loadMore, reload, removeItem, updateItem, prependItem, setAllItems };
+  /** Adjusts the list's meta in place (e.g. a count the page shows). */
+  const patchMeta = useCallback((updater) => setMeta((current) => (current ? updater(current) : current)), []);
+
+  return {
+    items,
+    meta,
+    status,
+    error,
+    hasMore,
+    loadMore,
+    reload,
+    removeItem,
+    updateItem,
+    prependItem,
+    setAllItems,
+    patchMeta,
+  };
 }

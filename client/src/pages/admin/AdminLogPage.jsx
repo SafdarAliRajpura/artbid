@@ -1,6 +1,7 @@
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
-import { Alert, Avatar, LoadMore, Skeleton } from '@/components/ui';
+import { Avatar, LoadMore, Skeleton } from '@/components/ui';
+import { LoadError } from '@/features/admin/components';
 import { formatDateTime, formatRelative } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
 import { Icon } from '@/features/admin/icons';
@@ -20,7 +21,7 @@ const ICONS = {
 /** /admin/log — every change an admin made: who, what, when and why. It can't be edited. */
 export default function AdminLogPage() {
   usePageMeta({ title: 'Action log' });
-  const list = usePagedList((page, signal) => adminApi.log({ page, limit: 30 }, signal), []);
+  const list = usePagedList((page, signal, cursor) => adminApi.log({ page, limit: 30, ...cursor }, signal), []);
 
   return (
     <div className="space-y-6">
@@ -36,7 +37,7 @@ export default function AdminLogPage() {
           ))}
         </div>
       ) : list.status === 'error' && !list.items.length ? (
-        <Alert>{list.error?.message || "Couldn't load the log."}</Alert>
+        <LoadError error={list.error} fallback="Couldn't load the log." onRetry={list.reload} />
       ) : !list.items.length ? (
         <p className="rounded-xl border border-dashed border-line-strong px-6 py-14 text-center text-fg-muted">
           Nothing yet. Changes you make here will be listed.

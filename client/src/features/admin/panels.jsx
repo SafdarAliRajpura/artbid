@@ -11,7 +11,8 @@ import { mediumLabel } from '@/lib/media';
 import { methodLabel } from '@/features/payments/paymentView';
 import { cn } from '@/lib/cn';
 import { adminApi, announceChange } from './api';
-import { ReasonDialog, Thumb } from './components';
+import { LoadError, ReasonDialog, Thumb } from './components';
+import { errorMessage } from '@/lib/errors';
 import { PaymentBadge } from './listing';
 import { Icon } from './icons';
 
@@ -168,7 +169,7 @@ function PanelState({ state, children }) {
       </div>
     );
   }
-  if (state.status === 'error' && !state.data) return <Alert>{state.error?.message || "Couldn't load this."}</Alert>;
+  if (state.status === 'error' && !state.data) return <LoadError error={state.error} onRetry={state.reload} />;
   return children(state.data);
 }
 
@@ -467,7 +468,7 @@ function AuctionPanel({ id }) {
       announceChange('auctions');
       toast.show({ tone: 'success', title: `Reminder sent to ${a.winner?.name ?? 'the winner'}` });
     } catch (err) {
-      toast.show({ tone: 'danger', title: err?.message || 'The reminder could not be sent' });
+      toast.show({ tone: 'danger', title: errorMessage(err, 'The reminder could not be sent') });
     } finally {
       setBusy(false);
     }
