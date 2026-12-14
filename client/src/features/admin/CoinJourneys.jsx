@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Avatar, Button } from '@/components/ui';
-import { formatPrice, formatRelative } from '@/lib/format';
+import { formatAmount, formatPrice, formatRelative } from '@/lib/format';
 import { responsiveImage } from '@/lib/images';
 import { cn } from '@/lib/cn';
 import { usePanel } from './panels';
@@ -116,7 +116,7 @@ export function CoinJourneys({ data }) {
         {[
           ['Paid by collectors', formatPrice(data.totals.paid), 'text-accent'],
           ['Sales', String(data.totals.payments), 'text-fg'],
-          ['Refunded', formatPrice(data.totals.refunded), data.totals.refunded ? 'text-danger' : 'text-fg'],
+          ['Refunded', formatAmount(data.totals.refunded), data.totals.refunded ? 'text-danger' : 'text-fg'],
           ['Biggest sale', biggest ? formatPrice(biggest.amount) : '—', 'text-fg'],
         ].map(([label, value, tone]) => (
           <div key={label} className="rounded-lg bg-surface-raised px-3 py-2">
@@ -129,7 +129,7 @@ export function CoinJourneys({ data }) {
       <ol className="space-y-2" data-reveal-stagger>
         {rows.map((f, i) => {
           const delay = i * 0.55;
-          const sentence = `${f.collectorName} paid ${formatPrice(f.amount)} for "${f.artworkTitle}", which went to ${f.artistName}${f.refunded ? `; ${formatPrice(f.refunded)} was refunded` : ''}.`;
+          const sentence = `${f.collectorName} paid ${formatPrice(f.amount)} for "${f.artworkTitle}", which went to ${f.artistName}${f.refunded ? `; ${formatAmount(f.refunded)} was refunded` : ''}.`;
           return (
             <li key={f.id}>
               <button
@@ -148,7 +148,7 @@ export function CoinJourneys({ data }) {
                     delay={delay}
                     refund={f.refunded > 0}
                     label={formatPrice(f.amount)}
-                    refundLabel={f.refunded ? `${formatPrice(f.refunded)} back` : ''}
+                    refundLabel={f.refunded ? `${formatAmount(f.refunded)} back` : ''}
                   />
                   <span className="flex w-32 flex-col items-center gap-1.5">
                     <Frame image={f.image} title={f.artworkTitle} />
@@ -170,7 +170,7 @@ export function CoinJourneys({ data }) {
                   <span className="text-fg">{f.collectorName}</span> paid{' '}
                   <span className="font-semibold text-accent">{formatPrice(f.amount)}</span> for{' '}
                   <span className="text-fg">{f.artworkTitle}</span> → <span className="text-fg">{f.artistName}</span>
-                  {f.refunded > 0 && <span className="text-danger"> · {formatPrice(f.refunded)} refunded</span>}
+                  {f.refunded > 0 && <span className="text-danger"> · {formatAmount(f.refunded)} refunded</span>}
                 </span>
                 <span className="mt-1 block text-right text-[0.6875rem] text-fg-subtle sm:mt-0 sm:hidden">
                   {formatRelative(f.paidAt)}

@@ -26,6 +26,22 @@ const UNITS = [
 
 export const formatPrice = (value) => priceFormatter.format(Number(value) || 0);
 
+const paiseFormatter = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: CURRENCY,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Money that can include paise (payments and refunds): "₹666.67", but still "₹22,500" for whole
+ * rupees. formatPrice rounds to the rupee, which is right for bids but not for refund limits.
+ */
+export function formatAmount(value) {
+  const amount = Math.round((Number(value) || 0) * 100) / 100;
+  return Number.isInteger(amount) ? priceFormatter.format(amount) : paiseFormatter.format(amount);
+}
+
 export const formatDateTime = (date) => dateTimeFormatter.format(new Date(date));
 
 export function formatRelative(date) {

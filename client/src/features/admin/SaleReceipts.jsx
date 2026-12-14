@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Alert, Button, LoadMore, Skeleton } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { formatDateTime, formatPrice } from '@/lib/format';
+import { formatAmount, formatDateTime, formatPrice } from '@/lib/format';
 import { methodLabel } from '@/features/payments/paymentView';
 import { groupPaymentsByPeriod } from './adminMath';
 import { Frame } from './CoinJourneys';
@@ -114,7 +114,7 @@ function Receipt({ payment: p, onOpen, onRefund }) {
             {formatPrice(p.amount)}
           </p>
           {p.amountRefunded > 0 && (
-            <p className="text-xs tabular-nums text-info">−{formatPrice(p.amountRefunded)} refunded</p>
+            <p className="text-xs tabular-nums text-info">−{formatAmount(p.amountRefunded)} refunded</p>
           )}
         </div>
         <div className="min-w-0 flex-1 text-xs text-fg-subtle">
@@ -177,7 +177,7 @@ export function SaleReceipts({ list, empty, onOpen, onRefund }) {
                 <>
                   <span className="text-accent">{formatPrice(group.total)}</span> from {group.sales} sale
                   {group.sales === 1 ? '' : 's'}
-                  {group.refunded > 0 && <span className="text-info"> · {formatPrice(group.refunded)} refunded</span>}
+                  {group.refunded > 0 && <span className="text-info"> · {formatAmount(group.refunded)} refunded</span>}
                 </>
               ) : (
                 'No sales'

@@ -11,6 +11,7 @@ import { artLinkProps } from '@/lib/viewTransition';
 import { cn } from '@/lib/cn';
 import { dueText, paymentLabel } from '@/features/payments/paymentView';
 import { responsiveImage } from '@/lib/images';
+import { applyLobbyUpdate, stateFromSummary, summaryNumbers } from '@/features/users/bidSummary';
 
 const FILTERS = [
   {
@@ -42,13 +43,6 @@ const STATE_BADGES = {
   lost: { tone: 'neutral', label: 'Lost' },
   cancelled: { tone: 'neutral', label: 'Cancelled' },
 };
-
-/** myBidderId is this collector's per-auction bidder id (live updates never carry real user ids). */
-function stateFromSummary(summary, myBidderId) {
-  if (summary.status === 'ended') return summary.highestBidderId === myBidderId ? 'won' : 'lost';
-  if (summary.status === 'cancelled') return 'cancelled';
-  return summary.highestBidderId === myBidderId ? 'leading' : 'outbid';
-}
 
 const STRIPES = {
   leading: 'bg-success',
@@ -170,12 +164,9 @@ function BidRow({ row }) {
   );
 }
 
-/** Where you stand across every auction you've joined (from the "all" list). */
-function Summary({ rows }) {
-  const count = (state) => rows.filter((r) => r.state === state).length;
-  const leading = rows.filter((r) => r.state === 'leading');
-  const committed = leading.reduce((sum, r) => sum + r.myTopBid, 0);
-  const outbid = count('outbid');
+/** Where you stand across every auction you've joined (totals from the server, kept live). */
+function Summary({ data }) {
+  const { leading, outbid, won, committed } = summaryNumbers(data);
   return (
     <div
       data-theme="night"
@@ -187,9 +178,9 @@ function Summary({ rows }) {
       />
       <dl data-reveal-stagger className="grid grid-cols-2 gap-6 sm:grid-cols-4">
         {[
-          ['Leading', leading.length, 'text-success'],
+          ['Leading', leading, 'text-success'],
           ['Outbid', outbid, outbid ? 'text-live' : 'text-fg'],
-          ['Won', count('won'), 'text-accent'],
+          ['Won', won, 'text-accent'],
           ['Committed', formatPrice(committed), 'text-fg'],
         ].map(([label, value, tone]) => (
           <div key={label} className="flex flex-col-reverse">
@@ -214,11 +205,12 @@ export default function MyBidsPage() {
 
   const list = usePagedList((page, signal) => usersApi.myBids({ filter: filter.id, page, limit: 12 }, signal), [filter.id]);
 
-  // Every auction joined, for the summary (one small request; the list above is per filter)
-  const overview = useAsync((signal) => usersApi.myBids({ filter: 'all', limit: 48 }, signal), []);
+  // Totals across every auction joined (the list below is paged and per filter)
+  const summary = useAsync((signal) => usersApi.myBidsSummary(signal), []);
 
   useRoom({ join: 'lobby:join', leave: 'lobby:leave' });
-  useSocketEvent('lobby:update', (s) =>
+  useSocketEvent('lobby:update', (s) => {
+    summary.setData((data) => applyLobbyUpdate(data, s));
     list.updateItem(s.auctionId, (row) => ({
       ...row,
       state: stateFromSummary(s, row.auction.viewerBidderId),
@@ -230,8 +222,8 @@ export default function MyBidsPage() {
         endTime: s.endTime,
       },
       _flash: s.bidCount !== row.auction.bidCount ? (row._flash ?? 0) + 1 : row._flash,
-    }))
-  );
+    }));
+  });
 
   return (
     <div className="space-y-10">
@@ -247,7 +239,7 @@ export default function MyBidsPage() {
         }
       />
 
-      {overview.status === 'success' && overview.data.items.length > 0 && <Summary rows={overview.data.items} />}
+      {summary.status === 'success' && summary.data.joined > 0 && <Summary data={summary.data} />}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter bids">
         {FILTERS.map((f) => (

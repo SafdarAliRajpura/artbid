@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { displayBidder, maskName } from '@/lib/names';
-import { formatDuration, formatPrice } from '@/lib/format';
+import { formatAmount, formatDuration, formatPrice } from '@/lib/format';
 import { validateRegister } from '@/lib/validation';
 import { parseTags } from '@/lib/media';
 
@@ -22,6 +22,13 @@ describe('names', () => {
 describe('format', () => {
   it('formats prices in whole rupees', () => {
     expect(formatPrice(48500)).toBe('₹48,500');
+  });
+
+  it('shows paise for payment and refund amounts only when there are some', () => {
+    expect(formatAmount(666.67)).toBe('₹666.67');
+    expect(formatAmount(1234.5)).toBe('₹1,234.50');
+    expect(formatAmount(22500)).toBe('₹22,500');
+    expect(formatAmount(666.666)).toBe('₹666.67');
   });
 
   it('describes durations compactly', () => {

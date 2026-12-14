@@ -301,32 +301,56 @@ export async function applyRefund({ refundId, paymentId, amount, status }) {
   return true;
 }
 
+// A lock older than this is from a request that died midway; the next refund may take it over.
+const REFUND_LOCK_MS = 2 * 60 * 1000;
+
 /**
  * An admin refunds a paid sale, in full or in part (`amount` in paise; default: what's left).
  * Razorpay processes it; the result (and any later webhook) is recorded by applyRefund.
+ *
+ * One refund per payment at a time: the payment is locked before the remaining amount is
+ * checked and released once Razorpay's answer is recorded. Without it, two admins (or two tabs)
+ * could each see the same amount left and both send it.
  */
 export async function refundPayment(paymentId, { amount, reason = '' } = {}) {
-  const payment = await Payment.findById(paymentId);
-  if (!payment) throw ApiError.notFound('Payment not found');
-  if (![PAID, PARTIALLY_REFUNDED].includes(payment.status) || !payment.razorpayPaymentId) {
-    throw ApiError.conflict('Only paid payments can be refunded');
+  const lockedAt = new Date();
+  const payment = await Payment.findOneAndUpdate(
+    {
+      _id: paymentId,
+      $or: [{ refundLockedAt: null }, { refundLockedAt: { $lt: new Date(lockedAt.getTime() - REFUND_LOCK_MS) } }],
+    },
+    { $set: { refundLockedAt: lockedAt } },
+    { new: true }
+  );
+  if (!payment) {
+    if (!(await Payment.exists({ _id: paymentId }))) throw ApiError.notFound('Payment not found');
+    throw ApiError.conflict('Another refund of this payment is being processed. Please try again in a moment.');
   }
 
-  const pending = payment.refunds.filter((r) => r.status === 'pending').reduce((sum, r) => sum + r.amount, 0);
-  const remaining = payment.amount - payment.amountRefunded - pending;
-  if (remaining <= 0) throw ApiError.conflict('This payment has already been refunded in full');
-  const value = amount ?? remaining;
-  if (value > remaining) throw ApiError.badRequest(`You can refund at most ${formatRupees(remaining / 100)}`);
+  try {
+    if (![PAID, PARTIALLY_REFUNDED].includes(payment.status) || !payment.razorpayPaymentId) {
+      throw ApiError.conflict('Only paid payments can be refunded');
+    }
 
-  const refund = await callRazorpay('refund', () =>
-    razorpay().payments.refund(payment.razorpayPaymentId, {
-      amount: value,
-      speed: 'normal',
-      notes: { app: 'artbid', reason: reason.slice(0, 200) || 'refund by ArtBid' },
-    })
-  );
-  await applyRefund({ refundId: refund.id, paymentId: payment.razorpayPaymentId, amount: refund.amount, status: refund.status });
-  return { payment: await Payment.findById(payment._id), refund: { id: refund.id, amount: refund.amount, status: refund.status } };
+    const pending = payment.refunds.filter((r) => r.status === 'pending').reduce((sum, r) => sum + r.amount, 0);
+    const remaining = payment.amount - payment.amountRefunded - pending;
+    if (remaining <= 0) throw ApiError.conflict('This payment has already been refunded in full');
+    const value = amount ?? remaining;
+    if (value > remaining) throw ApiError.badRequest(`You can refund at most ${formatRupees(remaining / 100)}`);
+
+    const refund = await callRazorpay('refund', () =>
+      razorpay().payments.refund(payment.razorpayPaymentId, {
+        amount: value,
+        speed: 'normal',
+        notes: { app: 'artbid', reason: reason.slice(0, 200) || 'refund by ArtBid' },
+      })
+    );
+    await applyRefund({ refundId: refund.id, paymentId: payment.razorpayPaymentId, amount: refund.amount, status: refund.status });
+    return { payment: await Payment.findById(payment._id), refund: { id: refund.id, amount: refund.amount, status: refund.status } };
+  } finally {
+    // only our own lock (a stale one may have been taken over meanwhile)
+    await Payment.updateOne({ _id: payment._id, refundLockedAt: lockedAt }, { $set: { refundLockedAt: null } });
+  }
 }
 
 /* ---------- Webhooks ---------- */

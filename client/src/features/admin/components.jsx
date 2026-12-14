@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, Button, Dialog, Input, Textarea } from '@/components/ui';
-import { formatPrice } from '@/lib/format';
+import { formatAmount, formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { responsiveImage } from '@/lib/images';
 import { Icon } from './icons';
@@ -275,7 +275,7 @@ export function ReasonDialog({
         {error && <Alert>{error}</Alert>}
         {amount && (
           <Input
-            label={`Amount (up to ${formatPrice(amount.max)})`}
+            label={`Amount (up to ${formatAmount(amount.max)})`}
             type="number"
             inputMode="decimal"
             min="1"
@@ -283,7 +283,7 @@ export function ReasonDialog({
             max={amount.max}
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            error={value && badAmount ? `Enter an amount between ₹1 and ${formatPrice(amount.max)}` : undefined}
+            error={value && badAmount ? `Enter an amount between ₹1 and ${formatAmount(amount.max)}` : undefined}
           />
         )}
         <Textarea

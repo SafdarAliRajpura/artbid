@@ -1,10 +1,11 @@
 import { ArtistProfile, Artwork, Auction } from '../models/index.js';
-import { ARTWORK_STATUS, AUCTION_STATUS, ROLES } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_PAYMENT, AUCTION_STATUS, ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, paginate } from '../utils/respond.js';
 import { escapeRegex } from '../utils/strings.js';
 import { findArtworksPage } from '../services/artwork.service.js';
 import { saveImage, deleteImage } from '../services/storage/index.js';
+import { netSaleStages } from '../services/sales.js';
 
 async function withStats(profile) {
   const [artworks, sold, liveAuctions] = await Promise.all([
@@ -13,6 +14,47 @@ async function withStats(profile) {
     Auction.countDocuments({ profile: profile._id, status: AUCTION_STATUS.LIVE }),
   ]);
   return { ...profile.toJSON(), stats: { artworks, sold, liveAuctions } };
+}
+
+const SALES_CHART_SIZE = 8;
+
+/**
+ * The studio dashboard's numbers, over every auction the artist has run (the page itself only
+ * lists the latest few):
+ * - bidsReceived: every bid on their auctions
+ * - raised: what buyers have actually paid, less any partial refund
+ * - sales: their latest sold pieces (oldest first) for the chart; fully refunded sales left out
+ */
+async function studioInsights(profileId) {
+  const [bids, raised, recent] = await Promise.all([
+    Auction.aggregate([{ $match: { profile: profileId } }, { $group: { _id: null, total: { $sum: '$bidCount' } } }]),
+    Auction.aggregate([
+      { $match: { profile: profileId, paymentStatus: AUCTION_PAYMENT.PAID } },
+      ...netSaleStages(),
+      { $group: { _id: null, total: { $sum: '$net' } } },
+    ]),
+    Auction.find({
+      profile: profileId,
+      status: AUCTION_STATUS.ENDED,
+      bidCount: { $gt: 0 },
+      paymentStatus: { $ne: AUCTION_PAYMENT.REFUNDED },
+    })
+      .sort({ endedAt: -1, endTime: -1 })
+      .limit(SALES_CHART_SIZE)
+      .select('currentPrice endedAt endTime artwork')
+      .populate('artwork', 'title')
+      .lean(),
+  ]);
+  return {
+    bidsReceived: bids[0]?.total ?? 0,
+    raised: raised[0]?.total ?? 0,
+    sales: recent.reverse().map((a) => ({
+      id: String(a._id),
+      title: a.artwork?.title ?? 'Artwork',
+      price: a.currentPrice,
+      date: a.endedAt ?? a.endTime,
+    })),
+  };
 }
 
 async function findMyProfile(req, extraSelect) {
@@ -79,7 +121,9 @@ export async function listArtistArtworks(req, res) {
 /* ---------- signed-in artist ---------- */
 
 export async function getMyProfile(req, res) {
-  ok(res, await withStats(await findMyProfile(req)));
+  const profile = await findMyProfile(req);
+  const [withTotals, insights] = await Promise.all([withStats(profile), studioInsights(profile._id)]);
+  ok(res, { ...withTotals, insights });
 }
 
 export async function updateMyProfile(req, res) {

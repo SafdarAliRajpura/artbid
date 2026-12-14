@@ -5,7 +5,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/context/ToastContext';
 import { Alert, AuctionStatusBadge, Avatar, Badge, Button, Skeleton } from '@/components/ui';
-import { formatDateTime, formatPrice, formatRelative } from '@/lib/format';
+import { formatAmount, formatDateTime, formatPrice, formatRelative } from '@/lib/format';
 import { roleLabel } from '@/lib/roles';
 import { mediumLabel } from '@/lib/media';
 import { methodLabel } from '@/features/payments/paymentView';
@@ -296,7 +296,7 @@ function UserPanel({ id }) {
               <>
                 <Stat label="Bids" value={u.stats.bids} />
                 <Stat label="Won" value={u.stats.wins} />
-                <Stat label="Payments" value={u.payments.length} />
+                <Stat label="Payments" value={u.stats.payments} />
               </>
             )}
           </div>
@@ -304,7 +304,7 @@ function UserPanel({ id }) {
           {u.profile?.bio && <p className="mt-4 text-sm italic text-fg-muted">“{u.profile.bio}”</p>}
 
           {u.role === 'artist' && (
-            <Section title="Artworks" count={u.artworks.length}>
+            <Section title="Artworks" count={u.stats.artworks}>
               {u.artworks.length ? (
                 <ul className="grid grid-cols-4 gap-2">
                   {u.artworks.map((w) => (
@@ -326,7 +326,7 @@ function UserPanel({ id }) {
 
           {u.role !== 'artist' && (
             <>
-              <Section title="Wins" count={u.wins.length}>
+              <Section title="Wins" count={u.stats.wins}>
                 {u.wins.length ? (
                   <ul className="space-y-2">
                     {u.wins.map((w) => (
@@ -374,7 +374,7 @@ function UserPanel({ id }) {
           )}
 
           {u.payments.length > 0 && (
-            <Section title="Payments" count={u.payments.length}>
+            <Section title="Payments" count={u.stats.payments}>
               <ul className="space-y-1.5">
                 {u.payments.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
@@ -546,7 +546,7 @@ function AuctionPanel({ id }) {
                       onClick={() =>
                         ask({
                           title: `Offer it to ${a.runnerUp.name}?`,
-                          description: `${a.winner.name} didn't pay in time. "${a.title}" passes to ${a.runnerUp.name} at their bid of ${formatPrice(a.runnerUp.amount)}, with 48 hours to pay. ${a.winner.name} is told, and can no longer pay for it.`,
+                          description: `${a.winner.name} didn't pay in time. "${a.title}" passes to ${a.runnerUp.name} at their bid of ${formatPrice(a.runnerUp.amount)}, with ${a.paymentWindowHours} hours to pay. ${a.winner.name} is told, and can no longer pay for it.`,
                           confirmLabel: 'Offer to runner-up',
                           tone: 'primary',
                           reasonHint: 'Kept in the action log.',
@@ -726,7 +726,7 @@ function PaymentPanel({ id }) {
                 })
               }
             >
-              <Icon name="undo" className="size-4" /> Refund (up to {formatPrice(p.refundable)})
+              <Icon name="undo" className="size-4" /> Refund (up to {formatAmount(p.refundable)})
             </Button>
           )}
 
@@ -735,7 +735,7 @@ function PaymentPanel({ id }) {
               <ul className="space-y-1.5 text-sm">
                 {p.refunds.map((r) => (
                   <li key={r.id} className="flex justify-between gap-3">
-                    <span className="tabular-nums text-fg">{formatPrice(r.amount)}</span>
+                    <span className="tabular-nums text-fg">{formatAmount(r.amount)}</span>
                     <Badge tone={r.status === 'processed' ? 'success' : r.status === 'failed' ? 'danger' : 'warning'}>
                       {r.status}
                     </Badge>

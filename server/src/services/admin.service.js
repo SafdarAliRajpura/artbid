@@ -23,6 +23,7 @@ import { sendEmail } from './email.service.js';
 import { runnerUpEmail } from './emailTemplates.js';
 import { remindWinner } from './paymentReminders.js';
 import { isOverdue } from './adminDetail.service.js';
+import { findRunnerUp, netSaleStages } from './sales.js';
 
 /**
  * Everything behind /api/admin. Every route is admin-only (see routes/admin.routes.js), and every
@@ -74,13 +75,14 @@ export function dayKeys(from, days) {
 
 const byDay = (field) => ({ $dateToString: { format: '%Y-%m-%d', date: `$${field}`, timezone: TZ } });
 
-/** Paid sales (the winning price of lots whose payment went through and wasn't refunded). */
+/** Paid sales (the winning price of lots whose payment went through, less any partial refund). */
 const paidIn = (from, to) => ({ paymentStatus: AUCTION_PAYMENT.PAID, paidAt: { $gte: from, $lt: to } });
 
 async function sumSales(from, to) {
   const [row] = await Auction.aggregate([
     { $match: paidIn(from, to) },
-    { $group: { _id: null, total: { $sum: '$currentPrice' }, count: { $sum: 1 } } },
+    ...netSaleStages(),
+    { $group: { _id: null, total: { $sum: '$net' }, count: { $sum: 1 } } },
   ]);
   return { total: row?.total ?? 0, count: row?.count ?? 0 };
 }
@@ -141,7 +143,8 @@ export async function overview({ days = 30, now = new Date() } = {}) {
     ]),
     Auction.aggregate([
       { $match: paidIn(from, now) },
-      { $group: { _id: byDay('paidAt'), total: { $sum: '$currentPrice' }, count: { $sum: 1 } } },
+      ...netSaleStages(),
+      { $group: { _id: byDay('paidAt'), total: { $sum: '$net' }, count: { $sum: 1 } } },
     ]),
     Bid.aggregate([
       { $match: { createdAt: { $gte: from, $lt: now } } },
@@ -153,6 +156,7 @@ export async function overview({ days = 30, now = new Date() } = {}) {
     ]),
     Auction.aggregate([
       { $match: paidIn(from, now) },
+      ...netSaleStages(),
       {
         $lookup: {
           from: 'artworks',
@@ -163,13 +167,14 @@ export async function overview({ days = 30, now = new Date() } = {}) {
         },
       },
       {
-        $group: { _id: { $ifNull: [{ $first: '$art.medium' }, 'other'] }, total: { $sum: '$currentPrice' }, count: { $sum: 1 } },
+        $group: { _id: { $ifNull: [{ $first: '$art.medium' }, 'other'] }, total: { $sum: '$net' }, count: { $sum: 1 } },
       },
       { $sort: { total: -1 } },
     ]),
     Auction.aggregate([
       { $match: paidIn(from, now) },
-      { $group: { _id: '$profile', total: { $sum: '$currentPrice' }, count: { $sum: 1 } } },
+      ...netSaleStages(),
+      { $group: { _id: '$profile', total: { $sum: '$net' }, count: { $sum: 1 } } },
       { $sort: { total: -1 } },
       { $limit: 5 },
       {
@@ -556,7 +561,8 @@ export async function listUsers({ q, role, active, verified, page, limit }) {
       .lean(),
     Auction.aggregate([
       { $match: { artist: { $in: ids }, paymentStatus: AUCTION_PAYMENT.PAID } },
-      { $group: { _id: '$artist', count: { $sum: 1 }, total: { $sum: '$currentPrice' } } },
+      ...netSaleStages(),
+      { $group: { _id: '$artist', count: { $sum: 1 }, total: { $sum: '$net' } } },
     ]),
   ]);
   const lookup = (rows) => new Map(rows.map((r) => [String(r._id), r]));
@@ -995,9 +1001,7 @@ export async function passToRunnerUp(admin, auctionId, reason) {
   if (!(auction.paymentDueAt && auction.paymentDueAt < now))
     throw ApiError.conflict("The winner's payment window hasn't closed yet");
 
-  const skip = new Set([String(auction.winner), ...auction.passedOver.map(String)]);
-  const bids = await Bid.find({ auction: auction._id }).sort({ amount: -1 }).populate('bidder', 'name email isActive').lean();
-  const next = bids.find((b) => b.bidder?.isActive && !skip.has(String(b.bidder._id)));
+  const next = await findRunnerUp(auction);
   if (!next) throw ApiError.conflict('There is no other bidder to offer this lot to');
 
   const previousWinner = auction.winner;

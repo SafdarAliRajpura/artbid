@@ -46,6 +46,8 @@ const paymentSchema = new Schema(
 
     amountRefunded: { type: Number, default: 0, min: 0, validate: wholePaise },
     refunds: { type: [refundSchema], default: [] },
+    // Set while an admin's refund is being sent to Razorpay, so two at once can't both go through
+    refundLockedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

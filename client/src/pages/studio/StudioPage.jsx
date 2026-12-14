@@ -11,7 +11,7 @@ import { StudioAuctionList } from '@/features/auctions/StudioAuctionList';
 import { Button, Card, ConfirmDialog, EmptyState, SectionHeading, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { SalesChart } from '@/features/studio/SalesChart';
-import { greeting, studioInsights } from '@/features/studio/insights';
+import { greeting } from '@/features/studio/insights';
 import { formatPrice, LOCALE } from '@/lib/format';
 
 export default function StudioPage() {
@@ -85,8 +85,10 @@ export default function StudioPage() {
   };
 
   const stats = profile.data?.stats;
+  // over every auction, worked out by the server (the list below shows the latest 48)
+  const insights = profile.data?.insights;
   const auctionItems = auctions.data?.items ?? [];
-  const insights = studioInsights(auctionItems);
+  const liveCount = stats?.liveAuctions ?? 0;
 
   return (
     <div className="space-y-14">
@@ -111,8 +113,8 @@ export default function StudioPage() {
           {greeting()}, {user.name.split(' ')[0]}
         </h1>
         <p className="mt-2 max-w-xl text-fg-muted">
-          {insights.live.length
-            ? `You have ${insights.live.length} ${insights.live.length === 1 ? 'piece' : 'pieces'} under the hammer right now.`
+          {liveCount
+            ? `You have ${liveCount} ${liveCount === 1 ? 'piece' : 'pieces'} under the hammer right now.`
             : 'Upload new work, keep your profile fresh and put pieces under the hammer.'}
         </p>
         <div data-reveal-stagger className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -176,8 +178,8 @@ export default function StudioPage() {
           ['Artworks', stats?.artworks],
           ['Sold', stats?.sold],
           ['Live now', stats?.liveAuctions],
-          ['Bids received', auctions.status === 'success' ? insights.bidsReceived : undefined],
-          ['Total raised', auctions.status === 'success' ? formatPrice(insights.raised) : undefined],
+          ['Bids received', insights?.bidsReceived],
+          ['Total raised', insights ? formatPrice(insights.raised) : undefined],
         ].map(([label, value]) => (
           <Card key={label} className="flex flex-col-reverse p-4 sm:p-5">
             <dt className="eyebrow mt-2 text-fg-subtle">{label}</dt>
@@ -197,7 +199,13 @@ export default function StudioPage() {
           description="Final prices of your last sold pieces. Hover a bar for details."
         />
         <Card className="p-4 sm:p-6">
-          {auctions.status === 'loading' ? <Skeleton className="h-[220px] w-full" /> : <SalesChart sales={insights.sales} />}
+          {insights ? (
+            <SalesChart sales={insights.sales} />
+          ) : profile.status === 'error' ? (
+            <p className="py-16 text-center text-sm text-fg-subtle">We couldn't load your sales.</p>
+          ) : (
+            <Skeleton className="h-[220px] w-full" />
+          )}
         </Card>
       </section>
 

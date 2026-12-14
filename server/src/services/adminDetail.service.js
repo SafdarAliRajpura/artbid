@@ -10,6 +10,8 @@ import {
   User,
 } from '../models/index.js';
 import { AUCTION_PAYMENT, AUCTION_STATUS, CONTACT_TOPICS, ROLES } from '../config/constants.js';
+import { env } from '../config/env.js';
+import { findRunnerUp, netSaleStages } from './sales.js';
 import { ApiError } from '../utils/ApiError.js';
 import { escapeRegex } from '../utils/strings.js';
 import { formatRupees } from '../utils/money.js';
@@ -87,12 +89,19 @@ export async function userDetail(userId) {
     user.role === ROLES.ARTIST
       ? Auction.aggregate([
           { $match: { artist: id, paymentStatus: AUCTION_PAYMENT.PAID } },
-          { $group: { _id: null, count: { $sum: 1 }, total: { $sum: '$currentPrice' } } },
+          ...netSaleStages(),
+          { $group: { _id: null, count: { $sum: 1 }, total: { $sum: '$net' } } },
         ])
       : [],
   ]);
   const profileHistory = profile ? await historyFor('artist', profile._id) : [];
-  const [bidCount, winCount] = await Promise.all([Bid.countDocuments({ bidder: id }), Auction.countDocuments({ winner: id })]);
+  // real totals: the lists below only carry the latest few
+  const [bidCount, winCount, paymentCount, artworkCount] = await Promise.all([
+    Bid.countDocuments({ bidder: id }),
+    Auction.countDocuments({ winner: id }),
+    Payment.countDocuments({ buyer: id }),
+    user.role === ROLES.ARTIST ? Artwork.countDocuments({ artist: id }) : 0,
+  ]);
 
   return {
     id: String(id),
@@ -118,7 +127,8 @@ export async function userDetail(userId) {
       wins: winCount,
       sales: sales[0]?.count ?? 0,
       raised: sales[0]?.total ?? 0,
-      artworks: artworks.length,
+      artworks: artworkCount,
+      payments: paymentCount,
     },
     bids: bids.map((b) => ({
       id: String(b._id),
@@ -179,9 +189,8 @@ export async function auctionDetail(auctionId) {
     historyFor('auction', a._id),
   ]);
 
-  // the next-highest bidder who isn't the winner and hasn't been passed over (for "offer to the runner-up")
-  const skip = new Set([String(a.winner?._id ?? ''), ...(a.passedOver ?? []).map((u) => String(u._id))]);
-  const runnerUp = [...bids].sort((x, y) => y.amount - x.amount).find((b) => b.bidder && !skip.has(String(b.bidder._id)));
+  // who "offer to the runner-up" would pick: the same rule the action itself uses
+  const runnerUp = a.winner && a.paymentStatus === AUCTION_PAYMENT.AWAITING ? await findRunnerUp(a) : null;
 
   return {
     id: String(a._id),
@@ -211,6 +220,7 @@ export async function auctionDetail(auctionId) {
     lastReminderAt: a.lastReminderAt ?? null,
     passedOver: (a.passedOver ?? []).map((u) => u.name),
     runnerUp: runnerUp ? { id: String(runnerUp.bidder._id), name: runnerUp.bidder.name, amount: runnerUp.amount } : null,
+    paymentWindowHours: env.paymentWindowHours,
     cancelledBy: a.cancelledBy,
     cancelReason: a.cancelReason,
     bids: bids.map((b) => ({

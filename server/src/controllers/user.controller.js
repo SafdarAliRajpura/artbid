@@ -3,7 +3,7 @@ import { AUCTION_PAYMENT, AUCTION_STATUS } from '../config/constants.js';
 import { ok, paginate } from '../utils/respond.js';
 import { buildSession } from '../services/auth.service.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
-import { BIDDER_PUBLIC_FIELDS, isSameUser, publicAuction } from '../utils/bidderAlias.js';
+import { BIDDER_PUBLIC_FIELDS, bidderAlias, isSameUser, publicAuction } from '../utils/bidderAlias.js';
 
 const { SCHEDULED, LIVE, ENDED, CANCELLED } = AUCTION_STATUS;
 
@@ -91,4 +91,30 @@ export async function listMyBids(req, res) {
     .filter(Boolean);
 
   ok(res, items, paginate({ page, limit, total }));
+}
+
+/**
+ * GET /users/me/bids/summary — where the collector stands across every auction they've joined
+ * (the list is paged, so it can't be added up in the browser). Open auctions come with this
+ * collector's per-auction bidder id, so the page can keep the summary live from lobby updates.
+ */
+export async function myBidsSummary(req, res) {
+  const userId = req.user._id;
+  const auctionIds = await Bid.distinct('auction', { bidder: userId });
+  const [open, won] = await Promise.all([
+    Auction.find({ _id: { $in: auctionIds }, status: { $in: [SCHEDULED, LIVE] } })
+      .select('highestBidder currentPrice')
+      .lean(),
+    Auction.countDocuments({ _id: { $in: auctionIds }, status: ENDED, winner: userId }),
+  ]);
+  ok(res, {
+    joined: auctionIds.length,
+    won,
+    open: open.map((a) => ({
+      id: String(a._id),
+      viewerBidderId: bidderAlias(a._id, userId),
+      state: isSameUser(a.highestBidder, userId) ? 'leading' : 'outbid',
+      currentPrice: a.currentPrice,
+    })),
+  });
 }

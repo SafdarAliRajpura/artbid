@@ -3,7 +3,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useToast } from '@/context/ToastContext';
 import { Button } from '@/components/ui';
-import { formatPrice } from '@/lib/format';
+import { formatAmount, formatPrice } from '@/lib/format';
 import { adminApi } from '@/features/admin/api';
 import { Panel, ReasonDialog, Tabs } from '@/features/admin/components';
 import { PageHeader, Toolbar, useQueryFilter, useReloadOn } from '@/features/admin/listing';
@@ -107,7 +107,7 @@ export default function AdminPaymentsPage() {
           list.reload();
           toast.show({
             tone: 'success',
-            title: `Refund of ${formatPrice(result.refund.amount)} started`,
+            title: `Refund of ${formatAmount(result.refund.amount)} started`,
             message: 'The buyer and the artist have been told.',
           });
         }}

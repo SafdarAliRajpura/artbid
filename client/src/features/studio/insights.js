@@ -1,31 +1,4 @@
-/** Studio dashboard numbers derived from an artist's auctions (pure, so it's testable). */
-
-export const SALES_CHART_SIZE = 8;
-
-/**
- * - raised: total of final prices for auctions that sold (ended with bids)
- * - bidsReceived: every bid across the artist's auctions
- * - sales: the most recent sales, oldest → newest, for the chart
- */
-export function studioInsights(auctions = []) {
-  const sold = auctions.filter((a) => a.status === 'ended' && a.bidCount > 0);
-  const sales = [...sold]
-    .sort((a, b) => new Date(a.endedAt ?? a.endTime) - new Date(b.endedAt ?? b.endTime))
-    .slice(-SALES_CHART_SIZE)
-    .map((a) => ({
-      id: a.id,
-      title: a.artwork?.title ?? 'Artwork',
-      price: a.currentPrice,
-      date: a.endedAt ?? a.endTime,
-    }));
-  return {
-    raised: sold.reduce((sum, a) => sum + (a.currentPrice ?? 0), 0),
-    bidsReceived: auctions.reduce((sum, a) => sum + (a.bidCount ?? 0), 0),
-    soldCount: sold.length,
-    live: auctions.filter((a) => a.status === 'live'),
-    sales,
-  };
-}
+/** Studio dashboard helpers. The totals themselves come from the server (GET /artists/me → insights). */
 
 /** "Good morning" / "Good afternoon" / "Good evening" for the visitor's local time. */
 export function greeting(date = new Date()) {
