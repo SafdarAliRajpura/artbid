@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useAsync } from '@/hooks/useAsync';
 import { auctionsApi } from '@/features/auctions/api';
+import { paymentsApi } from '@/features/payments/api';
+import { winnerNextStep } from '@/features/payments/paymentView';
 import { Button, Price, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { useConfetti } from './useConfetti';
@@ -15,6 +17,12 @@ export function WinnerModal({ notification, onClose }) {
 
   // Load the real auction (works for live wins and wins that happened while away)
   const details = useAsync((signal) => (auctionId ? auctionsApi.get(auctionId, signal) : Promise.resolve(null)), [auctionId]);
+  // ...and where its payment stands, so a paid lot offers the receipt instead of "Pay now"
+  const payment = useAsync(
+    (signal) => (auctionId ? paymentsApi.forAuction(auctionId, signal) : Promise.resolve(null)),
+    [auctionId]
+  );
+  const next = winnerNextStep(payment.data);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -110,9 +118,12 @@ export function WinnerModal({ notification, onClose }) {
                 )}
 
                 <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-center">
-                  {auctionId && (
+                  {auctionId && payment.status === 'loading' && (
+                    <Skeleton className="h-12 w-full rounded-md sm:w-32" />
+                  )}
+                  {auctionId && next && (
                     <Button as={Link} to={paths.payment(auctionId)} onClick={onClose} size="lg">
-                      Pay now
+                      {next.label}
                     </Button>
                   )}
                   {auctionId && (
@@ -124,7 +135,12 @@ export function WinnerModal({ notification, onClose }) {
                     Close
                   </Button>
                 </div>
-                <p className="text-xs text-fg-subtle">Complete your payment within 48 hours to make it yours. We've let the artist know.</p>
+                {next && (
+                  <p className="text-xs text-fg-subtle">
+                    {next.note}
+                    {next.action === 'pay' && " We've let the artist know."}
+                  </p>
+                )}
               </div>
             </div>
           </>

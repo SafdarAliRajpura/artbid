@@ -5,6 +5,8 @@ import { formatDateTime, formatRelative } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
 function LeadBadge({ status }) {
+  // a cancelled auction has no leader and no winner
+  if (status === 'cancelled') return null;
   return <Badge tone={status === 'ended' ? 'success' : 'accent'}>{status === 'ended' ? 'Winning' : 'Leading'}</Badge>;
 }
 

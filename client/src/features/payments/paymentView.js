@@ -33,3 +33,24 @@ export function dueText(dueAt, now = Date.now()) {
   if (hours >= 1) return `Pay within ${hours} h`;
   return `Pay within ${Math.max(1, Math.ceil(ms / 60_000))} min`;
 }
+
+/**
+ * What a winner is offered for a won lot, from the payment summary: pay (with the real
+ * deadline from the server), see the receipt, or nothing (the lot is no longer theirs to pay).
+ */
+export function winnerNextStep(summary, now = Date.now()) {
+  if (!summary || summary.viewer !== 'buyer') return null;
+  if (summary.canPay) {
+    let note = 'Complete your payment to make it yours.';
+    if (summary.dueAt) {
+      note =
+        new Date(summary.dueAt).getTime() <= now
+          ? 'Your payment is overdue: please pay as soon as you can.'
+          : `${dueText(summary.dueAt, now)} to make it yours.`;
+    }
+    return { action: 'pay', label: 'Pay now', note };
+  }
+  if (summary.status === 'paid') return { action: 'receipt', label: 'View receipt', note: 'Paid. Thank you!' };
+  if (summary.status === 'refunded') return { action: 'receipt', label: 'View receipt', note: 'This payment was refunded.' };
+  return null;
+}

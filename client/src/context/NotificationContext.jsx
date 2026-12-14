@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/context/ToastContext';
 import { useSocketConnected, useSocketEvent } from '@/hooks/useSocket';
 import { notificationsApi } from '@/features/notifications/api';
+import { paymentsApi } from '@/features/payments/api';
 import { WinnerModal } from '@/features/notifications/WinnerModal';
 
 const NotificationContext = createContext(null);
@@ -62,10 +63,37 @@ export function NotificationProvider({ children }) {
     }
 
     refresh();
+    // Celebrate the newest win that still waits for payment. Notices for lots already paid,
+    // refunded or passed to another collector are just marked read on the way.
+    let active = true;
     notificationsApi
-      .list({ type: 'auction_won', unread: 'true', limit: 1 })
-      .then(({ items }) => items[0] && setCelebration(items[0]))
+      .list({ type: 'auction_won', unread: 'true', limit: 5 })
+      .then(async ({ items }) => {
+        let settled = 0;
+        for (const win of items) {
+          const auctionId = win.data?.auctionId;
+          if (!auctionId) continue;
+          let summary = null;
+          try {
+            summary = await paymentsApi.forAuction(auctionId);
+          } catch (error) {
+            // 403/404: the lot is no longer this collector's to pay. Anything else: try next time.
+            if (![403, 404].includes(error?.status)) break;
+          }
+          if (!active) return;
+          if (summary?.canPay) {
+            setCelebration(win);
+            break;
+          }
+          await notificationsApi.markRead(win.id);
+          settled += 1;
+        }
+        if (active && settled) refresh();
+      })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [authed, user?.id, refresh]);
 
   // Catch up after the socket reconnects

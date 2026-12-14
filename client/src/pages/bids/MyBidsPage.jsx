@@ -10,6 +10,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { artLinkProps } from '@/lib/viewTransition';
 import { cn } from '@/lib/cn';
 import { dueText, paymentLabel } from '@/features/payments/paymentView';
+import { cancelledCopy } from '@/features/auctions/cancelled';
 import { responsiveImage } from '@/lib/images';
 import { applyLobbyUpdate, stateFromSummary, summaryNumbers } from '@/features/users/bidSummary';
 
@@ -72,7 +73,7 @@ function standing(state, row) {
   if (state === 'cancelled')
     return {
       tone: 'text-fg-subtle',
-      text: 'The artist cancelled this auction',
+      text: cancelledCopy(auction.cancelledBy).bidder,
     };
   return {
     tone: 'text-fg-subtle',
@@ -133,7 +134,7 @@ function BidRow({ row }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-fg-subtle">{isOpen ? 'Current' : 'Final'}</dt>
+              <dt className="text-xs text-fg-subtle">{isOpen ? 'Current' : state === 'cancelled' ? 'Stopped at' : 'Final'}</dt>
               <dd>
                 <Price
                   value={auction.currentPrice}

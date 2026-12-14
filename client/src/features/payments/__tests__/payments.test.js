@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { dueText, methodLabel, paymentLabel } from '../paymentView';
+import { dueText, methodLabel, paymentLabel, winnerNextStep } from '../paymentView';
 
 vi.mock('../api', () => ({
   paymentsApi: {
@@ -97,5 +97,41 @@ describe('paying for a lot', () => {
     await act(() => result.current.pay());
     expect(result.current).toMatchObject({ phase: 'idle', error: 'This lot is already paid for', busy: false });
     expect(window.Razorpay).not.toHaveBeenCalled();
+  });
+});
+
+describe('winnerNextStep', () => {
+  const now = Date.parse('2026-12-14T10:00:00Z');
+  const buyer = { viewer: 'buyer', status: 'awaiting', canPay: true, dueAt: '2026-12-15T16:00:00Z' };
+
+  it('asks for payment with the real deadline from the server', () => {
+    expect(winnerNextStep(buyer, now)).toEqual({
+      action: 'pay',
+      label: 'Pay now',
+      note: 'Pay within 1 day 6 h to make it yours.',
+    });
+  });
+
+  it('says so when the deadline has passed but the lot can still be paid', () => {
+    expect(winnerNextStep({ ...buyer, dueAt: '2026-12-14T09:00:00Z' }, now).note).toBe(
+      'Your payment is overdue: please pay as soon as you can.'
+    );
+    expect(winnerNextStep({ ...buyer, dueAt: null }, now).note).toBe('Complete your payment to make it yours.');
+  });
+
+  it('offers the receipt, not "Pay now", once the lot is paid or refunded', () => {
+    expect(winnerNextStep({ ...buyer, status: 'paid', canPay: false }, now)).toMatchObject({
+      action: 'receipt',
+      label: 'View receipt',
+    });
+    expect(winnerNextStep({ ...buyer, status: 'refunded', canPay: false }, now)).toMatchObject({
+      action: 'receipt',
+      note: 'This payment was refunded.',
+    });
+  });
+
+  it('offers nothing to the artist or while the summary is unknown', () => {
+    expect(winnerNextStep({ ...buyer, viewer: 'seller' }, now)).toBeNull();
+    expect(winnerNextStep(null, now)).toBeNull();
   });
 });

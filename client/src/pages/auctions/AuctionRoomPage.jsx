@@ -4,6 +4,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useRoom, useSocketConnected, useSocketEvent } from '@/hooks/useSocket';
 import { auctionsApi } from '@/features/auctions/api';
+import { paymentsApi } from '@/features/payments/api';
+import { winnerNextStep } from '@/features/payments/paymentView';
+import { cancelledCopy } from '@/features/auctions/cancelled';
+import { useAsync } from '@/hooks/useAsync';
 import { Countdown } from '@/features/auctions/Countdown';
 import { BidForm } from '@/features/auctions/BidForm';
 import { BidFeed, BidHistoryTable } from '@/features/auctions/BidHistory';
@@ -59,6 +63,15 @@ export default function AuctionRoomPage() {
 
   const auctionRef = useRef(null);
   const bidPanelRef = useRef(null);
+
+  // The winner's own payment, so the room can offer "Pay now" or the receipt
+  const wonByMe = Boolean(
+    user && auction?.status === 'ended' && auction.viewerBidderId && auction.winner?.id === auction.viewerBidderId
+  );
+  const myPayment = useAsync(
+    (signal) => (wonByMe ? paymentsApi.forAuction(auction.id, signal) : Promise.resolve(null)),
+    [auction?.id, wonByMe]
+  );
 
   // "Enter the 3D saleroom" lives at ?view=3d so it can be shared and survives a reload
   const navigate = useNavigate();
@@ -325,9 +338,11 @@ export default function AuctionRoomPage() {
   const isLeader = Boolean(myBidderId && a.highestBidder?.id === myBidderId);
   const isOwner = Boolean(user && a.artist === user.id);
   const isWinner = Boolean(myBidderId && a.status === 'ended' && a.winner?.id === myBidderId);
+  const winnerStep = isWinner ? winnerNextStep(myPayment.data) : null;
+  const cancelled = cancelledCopy(a.cancelledBy);
 
-  const priceLabel =
-    a.status === 'ended' ? (hasBids ? 'Final price' : 'Starting price') : hasBids ? 'Current bid' : 'Starting price';
+  const PRICE_LABELS = { ended: 'Final price', cancelled: 'Bidding stopped at' };
+  const priceLabel = hasBids ? (PRICE_LABELS[a.status] ?? 'Current bid') : 'Starting price';
 
   let bidArea = null;
   if (a.status === 'live') {
@@ -399,9 +414,22 @@ export default function AuctionRoomPage() {
             <p className="font-display text-3xl">Ended without bids</p>
           )}
           <p className="text-sm text-fg-subtle">Closed {formatDateTime(a.endedAt ?? a.endTime)}</p>
+          {winnerStep && (
+            <div className="space-y-2 pt-4">
+              <Button as={Link} to={paths.payment(a.id)} size="lg" fullWidth>
+                {winnerStep.label}
+              </Button>
+              <p className="text-center text-sm text-fg-muted">{winnerStep.note}</p>
+            </div>
+          )}
         </div>
       )}
-      {a.status === 'cancelled' && <p className="font-display text-2xl">This auction was cancelled before it opened.</p>}
+      {a.status === 'cancelled' && (
+        <div className="space-y-2">
+          <p className="font-display text-2xl">{cancelled.headline}</p>
+          {cancelled.detail && <p className="text-sm text-fg-muted">{cancelled.detail}</p>}
+        </div>
+      )}
 
       <div className="border-t border-line pt-6">
         <p className="eyebrow text-fg-subtle">{priceLabel}</p>
@@ -496,9 +524,6 @@ export default function AuctionRoomPage() {
             canBid={Boolean(user && isBidder && !isOwner && !closing)}
             isGuest={!user}
           />
-          {/* room for the fixed quick-bid bar so it never covers the last items */}
-          {a.status === 'live' && <div aria-hidden="true" className="h-16 lg:hidden" />}
-
           {OPEN.includes(a.status) && (
             <p className="text-xs text-fg-subtle">
               Anti-sniping: a bid in the final minute extends the auction, so the countdown may jump back.

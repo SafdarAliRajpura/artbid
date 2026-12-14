@@ -3,6 +3,7 @@ import { AuctionStatusBadge, Button, Price } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { formatDateTime } from '@/lib/format';
 import { responsiveImage } from '@/lib/images';
+import { cancelledCopy } from './cancelled';
 
 function timeline(auction) {
   switch (auction.status) {
@@ -11,7 +12,7 @@ function timeline(auction) {
     case 'live':
       return `Closes ${formatDateTime(auction.endTime)}`;
     case 'cancelled':
-      return 'Cancelled before opening';
+      return cancelledCopy(auction.cancelledBy).studio;
     default:
       return `Ended ${formatDateTime(auction.endedAt ?? auction.endTime)} · ${auction.winner ? 'Sold' : 'No bids'}`;
   }
