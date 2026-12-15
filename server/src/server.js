@@ -6,6 +6,7 @@ import { initSocket } from './sockets/index.js';
 import { registerNotificationListeners } from './services/notificationListeners.js';
 import { registerAdminFeed } from './services/adminFeed.js';
 import { startAuctionScheduler, stopAuctionScheduler } from './services/auctionLifecycle.js';
+import { backfillPalettes } from './services/paletteBackfill.js';
 
 async function start() {
   await connectDB();
@@ -23,6 +24,8 @@ async function start() {
     console.log(`✔ ArtBid API running on http://localhost:${env.port} (${env.nodeEnv})`);
     if (!env.smtpUrl) console.log('ℹ SMTP_URL not set: emails are previewed in this terminal');
     startAuctionScheduler();
+    // older works get their Colour Match palette in the background, once things have settled
+    setTimeout(() => backfillPalettes().catch((err) => console.error('✖ Palette backfill failed:', err.message)), 15_000).unref();
   });
 
   const shutdown = (signal) => {

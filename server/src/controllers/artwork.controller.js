@@ -1,8 +1,9 @@
 import { Artwork, Auction, ArtistProfile } from '../models/index.js';
-import { ARTWORK_STATUS, AUCTION_STATUS, ROLES } from '../config/constants.js';
+import { ARTWORK_STATUS, AUCTION_STATUS, LIMITS, ROLES } from '../config/constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { ok, created } from '../utils/respond.js';
 import { findArtworksPage, PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
+import { findByColour } from '../services/colourMatch.js';
 import { saveImages, deleteImage } from '../services/storage/index.js';
 import { BIDDER_PUBLIC_FIELDS, publicAuction } from '../utils/bidderAlias.js';
 import { aiEnabled } from '../services/ai/model.js';
@@ -13,6 +14,18 @@ async function findOwnedArtwork(req) {
   if (!artwork) throw ApiError.notFound('Artwork not found');
   if (!artwork.artist.equals(req.user._id)) throw ApiError.forbidden('You can only manage your own artworks');
   return artwork;
+}
+
+/** Details (and process stages) can change until the work sells or collectors start bidding on it. */
+async function assertEditable(artwork) {
+  if (artwork.status === ARTWORK_STATUS.SOLD) throw ApiError.conflict('Sold artworks can no longer be edited');
+  // No bait-and-switch: once collectors have bid, the lot's description is frozen
+  if (
+    artwork.status === ARTWORK_STATUS.IN_AUCTION &&
+    (await Auction.exists({ artwork: artwork._id, status: { $in: [AUCTION_STATUS.SCHEDULED, AUCTION_STATUS.LIVE] }, bidCount: { $gt: 0 } }))
+  ) {
+    throw ApiError.conflict("Bidding has started, so this artwork's details are locked until the auction ends.");
+  }
 }
 
 /* ---------- public ---------- */
@@ -34,6 +47,12 @@ export async function listArtworks(req, res) {
 
   const { items, meta } = await findArtworksPage(filter, { sort, page, limit });
   ok(res, items, meta);
+}
+
+/** Colour Match: public works ranked by how strongly they carry the colours asked for. */
+export async function listByColour(req, res) {
+  const { items, total } = await findByColour(req.valid.query);
+  ok(res, items, { total });
 }
 
 /** Mediums that have at least one public artwork, with counts (the gallery shows only these rooms). */
@@ -89,6 +108,7 @@ export async function createArtwork(req, res) {
           ? { width, height, unit: 'px' }
           : { width: cover.original.width, height: cover.original.height, unit: 'px' },
       images: images.map(({ url, publicId, width: w, height: h, color }) => ({ url, publicId, width: w, height: h, ...(color && { color }) })),
+      ...(cover.palette && { palette: cover.palette }),
       status: ARTWORK_STATUS.AVAILABLE,
     });
 
@@ -104,14 +124,7 @@ export async function createArtwork(req, res) {
 
 export async function updateArtwork(req, res) {
   const artwork = await findOwnedArtwork(req);
-  if (artwork.status === ARTWORK_STATUS.SOLD) throw ApiError.conflict('Sold artworks can no longer be edited');
-  // No bait-and-switch: once collectors have bid, the lot's description is frozen
-  if (
-    artwork.status === ARTWORK_STATUS.IN_AUCTION &&
-    (await Auction.exists({ artwork: artwork._id, status: { $in: [AUCTION_STATUS.SCHEDULED, AUCTION_STATUS.LIVE] }, bidCount: { $gt: 0 } }))
-  ) {
-    throw ApiError.conflict("Bidding has started, so this artwork's details are locked until the auction ends.");
-  }
+  await assertEditable(artwork);
 
   const { width, height, ...fields } = req.valid.body;
   for (const [key, value] of Object.entries(fields)) {
@@ -144,7 +157,80 @@ export async function deleteArtwork(req, res) {
   }
 
   await artwork.deleteOne();
-  await Promise.allSettled(artwork.images.map((img) => deleteImage(img.publicId)));
+  await Promise.allSettled([...artwork.images, ...artwork.process].map((img) => deleteImage(img.publicId)));
 
   ok(res, { deleted: true, id: artwork.id });
+}
+
+/* ---------- process stages (owner) ---------- */
+
+async function sendArtwork(res, artwork, status = 200) {
+  await artwork.populate('profile', PROFILE_PUBLIC_FIELDS);
+  (status === 201 ? created : ok)(res, artwork);
+}
+
+function findStage(artwork, stageId) {
+  const stage = artwork.process.id(stageId);
+  if (!stage) throw ApiError.notFound('That process stage no longer exists');
+  return stage;
+}
+
+/** Adds a stage after the existing ones (multipart: "image", plus optional label and note). */
+export async function addProcessStage(req, res) {
+  if (!req.file) {
+    throw ApiError.badRequest('Validation failed', [{ field: 'image', in: 'body', message: 'Choose an image for this stage' }]);
+  }
+  const artwork = await findOwnedArtwork(req);
+  await assertEditable(artwork);
+  if (artwork.process.length >= LIMITS.MAX_PROCESS_STAGES) {
+    throw ApiError.conflict(`An artwork can show up to ${LIMITS.MAX_PROCESS_STAGES} process stages`);
+  }
+
+  const [image] = await saveImages([req.file], 'process');
+  try {
+    const { label = '', note = '' } = req.valid.body;
+    const { url, publicId, width, height, color } = image;
+    artwork.process.push({ url, publicId, width, height, ...(color && { color }), label, note });
+    await artwork.save();
+  } catch (err) {
+    await deleteImage(image.publicId).catch(() => {});
+    throw err;
+  }
+  await sendArtwork(res, artwork, 201);
+}
+
+export async function updateProcessStage(req, res) {
+  const artwork = await findOwnedArtwork(req);
+  await assertEditable(artwork);
+  const stage = findStage(artwork, req.valid.params.stageId);
+  const { label, note } = req.valid.body;
+  if (label !== undefined) stage.label = label;
+  if (note !== undefined) stage.note = note;
+  await artwork.save();
+  await sendArtwork(res, artwork);
+}
+
+export async function reorderProcess(req, res) {
+  const artwork = await findOwnedArtwork(req);
+  await assertEditable(artwork);
+  const { ids } = req.valid.body;
+  const current = artwork.process.map((stage) => stage.id);
+  if (ids.length !== current.length || new Set(ids).size !== ids.length || !ids.every((id) => current.includes(id))) {
+    throw ApiError.badRequest('Send every process stage once, in the new order');
+  }
+  // copies without the JSON transform, which would drop each stage's _id
+  artwork.process = ids.map((id) => artwork.process.id(id).toObject({ transform: false, virtuals: false }));
+  await artwork.save();
+  await sendArtwork(res, artwork);
+}
+
+export async function removeProcessStage(req, res) {
+  const artwork = await findOwnedArtwork(req);
+  await assertEditable(artwork);
+  const stage = findStage(artwork, req.valid.params.stageId);
+  const { publicId } = stage;
+  artwork.process.pull(stage._id);
+  await artwork.save();
+  await deleteImage(publicId).catch(() => {});
+  await sendArtwork(res, artwork);
 }

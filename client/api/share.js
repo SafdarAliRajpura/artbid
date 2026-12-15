@@ -1,4 +1,4 @@
-import { previewFor, renderShareHtml, resolveTarget } from './_share.js';
+import { previewFor, renderShareHtml, resolveTarget, withCard } from './_share.js';
 
 const API_ORIGIN = (process.env.API_ORIGIN || 'https://artbid-api.onrender.com').replace(/\/$/, '');
 /** Crawlers give up quickly; a cold API must not leave the preview empty — fall back instead. */
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   if (target) {
     try {
       const response = await fetch(`${API_ORIGIN}${target.api}`, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
-      if (response.ok) preview = previewFor(target.type, (await response.json()).data);
+      if (response.ok) preview = withCard(previewFor(target.type, (await response.json()).data), siteOrigin, target);
     } catch {
       // Timeout or network error: serve the generic preview rather than nothing
     }

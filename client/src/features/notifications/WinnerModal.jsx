@@ -8,6 +8,8 @@ import { Button, Price, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { useConfetti } from './useConfetti';
 import { responsiveImage } from '@/lib/images';
+import { ShareButton } from '@/features/share/ShareButton';
+import { auctionShareText } from '@/features/share/share';
 
 export function WinnerModal({ notification, onClose }) {
   const open = Boolean(notification);
@@ -135,6 +137,15 @@ export function WinnerModal({ notification, onClose }) {
                     {next.note}
                     {next.action === 'pay' && " We've let the artist know."}
                   </p>
+                )}
+                {auction && !auction.artworkHidden && (
+                  <ShareButton
+                    type="auctions"
+                    id={auction.id}
+                    title={title}
+                    text={auctionShareText(auction, { isWinner: true })}
+                    label="Share your win"
+                  />
                 )}
               </div>
             </div>

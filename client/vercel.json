@@ -1,7 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
-  "functions": { "api/gemini-relay.js": { "maxDuration": 60 } },
+  "functions": {
+    "api/gemini-relay.js": { "maxDuration": 60 },
+    "api/card.js": {
+      "maxDuration": 20,
+      "includeFiles": "{api/_fonts/*.woff,node_modules/@resvg/resvg-wasm/index_bg.wasm}"
+    }
+  },
   "routes": [
     {
       "src": "/api/(.*)",
@@ -30,6 +36,7 @@
       "destination": "/api/share?type=:type&id=:id"
     },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/api/card", "destination": "/api/card" },
     { "source": "/api/gemini/:path*", "destination": "/api/gemini-relay?path=:path*" },
     { "source": "/api/:path*", "destination": "https://artbid-api.onrender.com/api/:path*" },
     { "source": "/uploads/:path*", "destination": "https://artbid-api.onrender.com/uploads/:path*" },

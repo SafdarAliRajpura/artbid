@@ -9,8 +9,29 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const API_TARGET = process.env.API_PROXY_TARGET || 'http://localhost:5000';
 const proxy = (extra = {}) => ({ target: API_TARGET, changeOrigin: true, secure: true, ...extra });
 
+/** Serves /api/card (a Vercel function in production) on the dev server, from the local API's data. */
+function shareCardsInDev() {
+  return {
+    name: 'artbid-share-cards-dev',
+    configureServer(server) {
+      server.middlewares.use('/api/card', async (req, res) => {
+        try {
+          const { cardResponse } = await server.ssrLoadModule('/api/_card.js');
+          const query = Object.fromEntries(new URL(req.url, 'http://localhost').searchParams);
+          const { body, headers } = await cardResponse({ query, siteOrigin: `http://${req.headers.host}`, apiOrigin: API_TARGET });
+          res.writeHead(200, { ...headers, 'Cache-Control': 'no-store' });
+          res.end(body);
+        } catch (err) {
+          server.config.logger.error(`share card failed: ${err.stack ?? err}`);
+          res.writeHead(500).end();
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), shareCardsInDev()],
   resolve: {
     alias: { '@': path.resolve(__dirname, 'src') },
   },

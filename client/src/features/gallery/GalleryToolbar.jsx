@@ -46,7 +46,7 @@ function Room({ active, onClick, children }) {
  * Sticky exhibition toolbar: mediums as "rooms", status as a segmented control, search and sort.
  * `mediums` lists the rooms that have works (null shows every medium); the open room always stays.
  */
-export function GalleryToolbar({ values, onChange, total, onClear, mediums = null }) {
+export function GalleryToolbar({ values, onChange, total, onClear, mediums = null, byColour = false }) {
   const [search, setSearch] = useState(values.q);
   const debouncedSearch = useDebouncedValue(search, 350);
 
@@ -60,7 +60,7 @@ export function GalleryToolbar({ values, onChange, total, onClear, mediums = nul
   }, [values.q]);
 
   const roomsScroll = useScrollEdges();
-  const hasFilters = Boolean(values.q || values.medium || values.status);
+  const hasFilters = Boolean(values.q || values.medium || values.status || values.colour);
   const statusOptions = STATUSES.map((status) => ({
     ...status,
     dot: status.value && status.value !== 'available' ? artworkStatusStyle(status.value).dot : undefined,
@@ -99,7 +99,8 @@ export function GalleryToolbar({ values, onChange, total, onClear, mediums = nul
           className="self-start"
         />
 
-        <div className="flex items-center gap-3">
+        {/* searching and sorting don't apply while works are ranked by colour */}
+        <div className={cn('flex items-center gap-3', byColour && 'hidden')}>
           <SearchField
             label="Search artworks"
             value={search}

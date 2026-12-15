@@ -1,10 +1,12 @@
 import sharp from 'sharp';
 import { ApiError } from '../../utils/ApiError.js';
+import { extractPalette } from '../palette.js';
 
 const PRESETS = {
   artworks: { width: 2400, height: 2400, fit: 'inside' },
   avatars: { width: 400, height: 400, fit: 'cover' },
   covers: { width: 2400, height: 800, fit: 'cover' },
+  process: { width: 2000, height: 2000, fit: 'inside' },
 };
 
 /**
@@ -78,7 +80,15 @@ export async function processImage(buffer, kind) {
       .webp({ quality: 86 })
       .toBuffer({ resolveWithObject: true });
 
-    return { buffer: data, width: info.width, height: info.height, original, color: await dominantColor(data) };
+    return {
+      buffer: data,
+      width: info.width,
+      height: info.height,
+      original,
+      color: await dominantColor(data),
+      // artworks also get their palette, for Colour Match
+      ...(kind === 'artworks' && { palette: await extractPalette(data) }),
+    };
   } catch {
     throw ApiError.badRequest(INVALID);
   }

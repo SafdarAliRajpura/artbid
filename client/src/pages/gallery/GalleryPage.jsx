@@ -17,6 +17,8 @@ import { AskTheGallery } from '@/features/ai/AskTheGallery';
 import { aiApi } from '@/features/ai/api';
 import { matchLine } from '@/features/ai/askMath';
 import { useAiEnabled } from '@/features/ai/useAiEnabled';
+import { ColourMatch, ColourMatchNote } from '@/features/colour/ColourMatch';
+import { formatColours, parseColours } from '@/features/colour/colour';
 
 /** A failed side request shouldn't break the page; aborted ones must still reject so useAsync ignores them. */
 const orNull = (request) =>
@@ -52,6 +54,9 @@ export default function GalleryPage() {
   // "Ask the gallery": a question in plain words, answered by the AI instead of the filters
   const ai = useAiEnabled();
   const ask = ai ? (params.get('ask') ?? '').trim() : '';
+  // Colour Match: works ranked by the colours picked (or read from a photo of your wall)
+  const colourKey = ask ? '' : formatColours(parseColours(params.get('colour')));
+  const colours = parseColours(colourKey);
 
   const setParam = (key, value) =>
     setParams(
@@ -84,6 +89,40 @@ export default function GalleryPage() {
     { cacheKey: 'gallery' }
   );
 
+  const byColour = useAsync(
+    (signal) =>
+      colourKey
+        ? artworksApi.byColour(
+            { colours: colourKey, medium: values.medium || undefined, status: values.status || undefined, limit: 48 },
+            signal
+          )
+        : Promise.resolve(null),
+    [colourKey, values.medium, values.status]
+  );
+  const coloured = useMemo(
+    () => ({
+      status: byColour.status,
+      items: byColour.data?.items ?? [],
+      meta: { total: byColour.data?.meta?.total ?? 0 },
+      error: byColour.error,
+      hasMore: false,
+      loadMore: () => {},
+      reload: byColour.reload,
+    }),
+    [byColour.status, byColour.data, byColour.error, byColour.reload]
+  );
+  const setColours = (list) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('ask');
+        if (list.length) next.set('colour', formatColours(list));
+        else next.delete('colour');
+        return next;
+      },
+      { replace: true }
+    );
+
   const answer = useAsync((signal) => (ask ? aiApi.search(ask, signal) : Promise.resolve(null)), [ask]);
   const answered = useMemo(
     () => ({
@@ -101,13 +140,15 @@ export default function GalleryPage() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (q) next.set('ask', q);
-        else next.delete('ask');
+        if (q) {
+          next.set('ask', q);
+          next.delete('colour');
+        } else next.delete('ask');
         return next;
       },
       { replace: false }
     );
-  const shown = ask ? answered : list;
+  const shown = ask ? answered : colourKey ? coloured : list;
 
   const spotlight = useAsync(loadSpotlight, []);
   // only rooms with something in them; if the request fails, show them all
@@ -122,7 +163,7 @@ export default function GalleryPage() {
     if (listStatus === 'success') loadMore();
   }, [listStatus, loadMore]);
 
-  const hasFilters = Boolean(values.q || values.medium || values.status);
+  const hasFilters = Boolean(values.q || values.medium || values.status || colourKey);
   const spotlightData = spotlight.data;
 
   return (
@@ -136,13 +177,16 @@ export default function GalleryPage() {
 
       {ai && <AskTheGallery ask={ask} result={answer} onAsk={setAsk} onClear={() => setAsk('')} />}
 
+      {!ask && <ColourMatch colours={colours} onChange={setColours} total={coloured.meta.total} status={byColour.status} />}
+
       {!ask && (
         <GalleryToolbar
-          values={values}
+          values={{ ...values, colour: colourKey }}
           onChange={setParam}
-          total={list.meta?.total}
+          total={colourKey ? (byColour.status === 'success' ? coloured.meta.total : undefined) : list.meta?.total}
           onClear={clearFilters}
           mediums={mediums}
+          byColour={Boolean(colourKey)}
         />
       )}
 
@@ -152,14 +196,20 @@ export default function GalleryPage() {
         minColumns={2}
         captionRatio={0.4}
         loadMoreLabel={list.meta ? `Show more works (${list.items.length} of ${list.meta.total})` : 'Show more works'}
-        endLabel={ask ? 'Ask again to see other works' : "You've seen the whole collection"}
+        endLabel={
+          ask
+            ? 'Ask again to see other works'
+            : colourKey
+              ? 'Try another colour to see other works'
+              : "You've seen the whole collection"
+        }
         renderItem={(artwork) => (
           <SalonPiece
             key={artwork.id}
             artwork={artwork}
             index={indexById.get(artwork.id) ?? 0}
             onQuickView={setQuickViewIndex}
-            note={ask ? matchLine(artwork.match) : undefined}
+            note={ask ? matchLine(artwork.match) : colourKey ? <ColourMatchNote match={artwork.colourMatch} /> : undefined}
           />
         )}
         emptyState={
@@ -170,6 +220,16 @@ export default function GalleryPage() {
               action={
                 <Button variant="outline" onClick={() => setAsk('')}>
                   Back to the whole gallery
+                </Button>
+              }
+            />
+          ) : colourKey ? (
+            <EmptyState
+              title="No works carry those colours yet"
+              description="Try another colour, or fewer of them."
+              action={
+                <Button variant="outline" onClick={() => setColours([])}>
+                  Clear colours
                 </Button>
               }
             />

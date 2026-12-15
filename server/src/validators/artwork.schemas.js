@@ -35,6 +35,24 @@ export const listArtworksQuery = z.object({
   limit: limit(48, 12),
 });
 
+/** "b5473a,336699": 1–3 colours, with or without "#", for Colour Match. */
+const hexColour = z
+  .string()
+  .regex(/^#?[0-9a-f]{6}$/i, 'Colours are 6-digit hex codes')
+  .transform((hex) => `#${hex.replace('#', '').toLowerCase()}`);
+
+export const colourMatchQuery = z.object({
+  colours: z
+    .string()
+    .trim()
+    .transform((s) => s.split(',').map((c) => c.trim()).filter(Boolean))
+    .pipe(z.array(hexColour).min(1, 'Pick a colour').max(3, 'Up to 3 colours'))
+    .transform((list) => [...new Set(list)]),
+  medium: csvOf(MEDIUMS).optional(),
+  status: csvOf(Object.values(ARTWORK_STATUS)).optional(),
+  limit: limit(48, 24),
+});
+
 const currentYear = new Date().getFullYear();
 
 export const createArtworkBody = z.object({
@@ -45,6 +63,19 @@ export const createArtworkBody = z.object({
   year: z.coerce.number().int().min(1000).max(currentYear + 1).optional(),
   width: z.coerce.number().int().positive().max(20000).optional(),
   height: z.coerce.number().int().positive().max(20000).optional(),
+});
+
+/** A process stage's name and note (the image comes as the multipart field "image"). */
+export const processStageBody = z.object({
+  label: z.string().trim().max(40, 'Keep the stage name under 40 characters').optional(),
+  note: z.string().trim().max(280, 'Keep the note under 280 characters').optional(),
+});
+
+export const processStageParams = z.object({ id: objectId, stageId: objectId });
+
+/** The stages' ids in their new order: every stage, once each. */
+export const processOrderBody = z.object({
+  ids: z.array(objectId).min(1).max(LIMITS.MAX_PROCESS_STAGES),
 });
 
 /** Edits: every field optional; year and dimensions may be sent as null to clear them. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { previewFor, renderShareHtml, resolveTarget } from '../../api/_share.js';
+import { previewFor, renderShareHtml, resolveTarget, withCard } from '../../api/_share.js';
 import { buildSitemap } from '../../api/sitemap.js';
 
 const SITE = 'https://artbid-tau.vercel.app';
@@ -36,6 +36,18 @@ describe('link previews', () => {
     expect(html).toContain('<meta property="og:image" content="https://picsum.photos/seed/r/1200/800">');
     expect(html).toContain('<meta property="og:url" content="https://artbid-tau.vercel.app/artworks/abc">');
     expect(html).not.toContain('<Shine>');
+  });
+
+  it('previews artworks and auctions with their designed share card', () => {
+    const target = resolveTarget('auctions', '6b07d5a7135f5bca8678fb55');
+    const preview = withCard({ kind: 'article', title: 'Ink', description: 'x', image: { url: 'https://picsum.photos/seed/i/900/900' } }, SITE, target);
+    const html = renderShareHtml({ siteOrigin: SITE, path: '/auctions/6b07d5a7135f5bca8678fb55', preview });
+    expect(html).toContain(`<meta property="og:image" content="${SITE}/api/card?type=auctions&amp;id=6b07d5a7135f5bca8678fb55">`);
+    expect(html).toContain('<meta property="og:image:width" content="1200">');
+    expect(html).toContain('<meta property="og:image:height" content="630">');
+    // artists keep their own picture
+    const artist = { kind: 'profile', title: 'Meera', image: 'https://picsum.photos/seed/m/800/800' };
+    expect(withCard(artist, SITE, resolveTarget('artists', 'meera-kapadia'))).toBe(artist);
   });
 
   it('falls back to the default card when the API is unavailable', () => {

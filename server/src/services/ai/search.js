@@ -2,6 +2,7 @@ import { Artwork, Auction } from '../../models/index.js';
 import { AUCTION_STATUS, MEDIUMS } from '../../config/constants.js';
 import { PROFILE_PUBLIC_FIELDS } from '../artwork.service.js';
 import { askJson } from './model.js';
+import { colourCloseness, colourDistance, oklab, oklch } from '../../utils/colour.js';
 
 /**
  * "Ask the gallery": a sentence ("a calm blue seascape under ₹30k, ending today") becomes
@@ -112,51 +113,8 @@ export async function readRequest(q) {
 
 /* ---------- ranking ---------- */
 
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-
-/** Colour → OKLab, where straight-line distance is close to how different two colours look. */
-export function oklab(hex) {
-  const lin = rgb(hex).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  const [r, g, b] = lin;
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787995 * b);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
-
-/** Colour → [lightness, chroma, hue in degrees] (OKLCh). */
-export function oklch(hex) {
-  const [l, a, b] = oklab(hex);
-  return [l, Math.hypot(a, b), ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360];
-}
-
-const NEUTRAL = 0.04; // below this chroma a colour reads as grey, black or white
-const HUE_SPAN = 32; // degrees either side that still read as the same colour name
-
-/**
- * How closely a work's tone matches a wanted colour, 0 (not at all) to 1. Colour names are
- * hues: "blue" is any clearly blue tone, muted or bright, dark or light. Black, white and grey
- * match on lightness among the near-greys.
- */
-export function colourCloseness(tone, wanted) {
-  const [lt, ct, ht] = oklch(tone);
-  const [lw, cw, hw] = oklch(wanted);
-  if (cw < NEUTRAL) return ct < NEUTRAL * 1.75 ? Math.max(0, 1 - Math.abs(lt - lw) / 0.4) : 0;
-  if (ct < NEUTRAL * 0.75) return 0;
-  const apart = Math.min(Math.abs(ht - hw), 360 - Math.abs(ht - hw));
-  return Math.max(0, 1 - apart / HUE_SPAN);
-}
-
-export function colourDistance(a, b) {
-  const [la, aa, ba] = oklab(a);
-  const [lb, ab, bb] = oklab(b);
-  // lightness matters less than hue here: "blue" means any blue, dark or light
-  return Math.hypot((la - lb) * 0.5, aa - ab, ba - bb);
-}
+// the colour maths lives in utils/colour.js (Colour Match uses it too); re-exported for callers here
+export { oklab, oklch, colourCloseness, colourDistance };
 
 /** How well one artwork matches: a score and the reasons, or null if it doesn't. */
 export function scoreArtwork(work, plan) {

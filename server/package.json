@@ -12,6 +12,7 @@
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
     "refresh-collection": "node src/scripts/refresh-collection.js",
+    "backfill-palettes": "node src/scripts/backfill-palettes.js",
     "race-test": "node src/scripts/race-test.js",
     "make-admin": "node src/scripts/make-admin.js",
     "set-password": "node src/scripts/set-password.js",

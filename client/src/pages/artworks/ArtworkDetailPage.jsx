@@ -11,6 +11,8 @@ import { ReadIn, useReadingLanguage } from '@/features/ai/ReadIn';
 import { aiApi } from '@/features/ai/api';
 import { ArtworkStatusBadge } from '@/features/artworks/ArtworkStatusBadge';
 import { auctionStatusOf, canDeleteArtwork } from '@/features/artworks/status';
+import { ShareButton } from '@/features/share/ShareButton';
+import { artworkShareText } from '@/features/share/share';
 import { Avatar, Badge, Button, ConfirmDialog, EmptyState, Skeleton } from '@/components/ui';
 import { paths } from '@/routes/paths';
 import { aspectRatioOf, mediumLabel } from '@/lib/media';
@@ -20,6 +22,9 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { HeroPreview } from '@/components/layout/HeroPreview';
 import { HERO_TRANSITION, previewFromState } from '@/lib/viewTransition';
 import { ArtworkViewer } from '@/features/artworks/ArtworkViewer';
+import { ProcessReveal } from '@/features/artworks/ProcessReveal';
+import { processLockReason } from '@/features/artworks/process';
+import { colourName } from '@/features/colour/colour';
 import { AmbientGlow } from '@/components/layout/AmbientGlow';
 
 function DetailSkeleton({ preview }) {
@@ -200,16 +205,21 @@ export default function ArtworkDetailPage() {
               <ArtworkStatusBadge status={artwork.status} auctionStatus={auctionStatusOf(artwork)} />
             </div>
             <h1 className="mt-3 text-display-lg wrap-anywhere">{artwork.title}</h1>
-            {profile && (
-              <Link to={paths.artist(profile.slug)} className="group mt-5 inline-flex items-center gap-3">
-                <Avatar name={profile.displayName} src={profile.avatarUrl} size="lg" />
-                <span>
-                  <span className="block text-xs text-fg-subtle">Artist</span>
-                  <span className="text-fg transition-colors group-hover:text-accent">{profile.displayName}</span>
-                  {profile.isVerified && <span className="ml-2 text-xs text-accent">✓ Verified</span>}
-                </span>
-              </Link>
-            )}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              {profile && (
+                <Link to={paths.artist(profile.slug)} className="group inline-flex items-center gap-3">
+                  <Avatar name={profile.displayName} src={profile.avatarUrl} size="lg" />
+                  <span>
+                    <span className="block text-xs text-fg-subtle">Artist</span>
+                    <span className="text-fg transition-colors group-hover:text-accent">{profile.displayName}</span>
+                    {profile.isVerified && <span className="ml-2 text-xs text-accent">✓ Verified</span>}
+                  </span>
+                </Link>
+              )}
+              {!artwork.hidden && (
+                <ShareButton type="artworks" id={artwork.id} title={artwork.title} text={artworkShareText(artwork)} heading="Share this artwork" />
+              )}
+            </div>
           </header>
 
           <ArtworkAuctionPanel artwork={artwork} isOwner={isOwner} />
@@ -241,6 +251,26 @@ export default function ArtworkDetailPage() {
             ))}
           </dl>
 
+          {artwork.palette?.length > 0 && !artwork.hidden && (
+            <div>
+              <p className="text-sm text-fg-subtle">Palette</p>
+              {/* each colour as wide as its share of the picture; each finds more works in it */}
+              <div className="mt-2 flex h-9 gap-1 overflow-hidden rounded-md">
+                {artwork.palette.map((tone) => (
+                  <Link
+                    key={tone.hex}
+                    to={`${paths.gallery}?colour=${tone.hex.slice(1)}`}
+                    aria-label={`More works in ${colourName(tone.hex)} (${Math.round(tone.weight * 100)}% of this piece)`}
+                    title={`More works in ${colourName(tone.hex)}`}
+                    className="min-w-7 ring-1 ring-black/20 ring-inset transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                    // shares are scaled up: flex-grow values adding up to less than 1 leave a gap
+                    style={{ backgroundColor: tone.hex, flexGrow: tone.weight * 100, flexBasis: 0 }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
           {artwork.tags?.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {artwork.tags.map((tag) => (
@@ -258,6 +288,11 @@ export default function ArtworkDetailPage() {
                   Edit details
                 </Button>
               )}
+              {!artwork.process?.length && !processLockReason(artwork) && (
+                <Button as={Link} to={`${paths.studioEditArtwork(artwork.id)}#process`} variant="ghost">
+                  Add process stages
+                </Button>
+              )}
               {canDelete && (
                 <Button variant="ghost-danger" onClick={() => setConfirmOpen(true)}>
                   Delete artwork
@@ -267,6 +302,8 @@ export default function ArtworkDetailPage() {
           )}
         </div>
       </div>
+
+      <ProcessReveal artwork={artwork} />
 
       <ConfirmDialog
         open={confirmOpen}

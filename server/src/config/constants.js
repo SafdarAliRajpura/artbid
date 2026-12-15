@@ -95,6 +95,7 @@ export const LIMITS = Object.freeze({
   MIN_AUCTION_MINUTES: 5,
   MAX_AUCTION_DAYS: 30,
   MAX_IMAGES: 6,
+  MAX_PROCESS_STAGES: 4, // sketches and works in progress shown before the finished piece
   MAX_TAGS: 10,
   MAX_SPECIALTIES: 8,
 });

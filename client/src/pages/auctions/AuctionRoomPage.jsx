@@ -6,6 +6,8 @@ import { useRoom, useSocketConnected, useSocketEvent } from '@/hooks/useSocket';
 import { auctionsApi } from '@/features/auctions/api';
 import { paymentsApi } from '@/features/payments/api';
 import { winnerNextStep } from '@/features/payments/paymentView';
+import { ShareButton } from '@/features/share/ShareButton';
+import { auctionShareText } from '@/features/share/share';
 import { cancelledCopy } from '@/features/auctions/cancelled';
 import { useAsync } from '@/hooks/useAsync';
 import { Countdown } from '@/features/auctions/Countdown';
@@ -414,6 +416,17 @@ export default function AuctionRoomPage() {
             <p className="font-display text-3xl">Ended without bids</p>
           )}
           <p className="text-sm text-fg-subtle">Closed {formatDateTime(a.endedAt ?? a.endTime)}</p>
+          {isWinner && !a.artworkHidden && (
+            <ShareButton
+              type="auctions"
+              id={a.id}
+              title={artwork.title}
+              text={auctionShareText(a, { isWinner: true })}
+              label="Share your win"
+              variant="outline"
+              className="mt-3"
+            />
+          )}
           {winnerStep && (
             <div className="space-y-2 pt-4">
               <Button as={Link} to={paths.payment(a.id)} size="lg" fullWidth>
@@ -503,14 +516,19 @@ export default function AuctionRoomPage() {
               {viewers > 1 && <span className="text-xs text-fg-subtle">{viewers} watching</span>}
             </div>
             <h1 className="text-display-lg wrap-anywhere">{artwork.title}</h1>
-            {a.profile && (
-              <Link to={paths.artist(a.profile.slug)} className="group inline-flex items-center gap-3">
-                <Avatar name={a.profile.displayName} src={a.profile.avatarUrl} size="md" />
-                <span className="text-sm text-fg-muted transition-colors group-hover:text-accent">
-                  by {a.profile.displayName}
-                </span>
-              </Link>
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {a.profile && (
+                <Link to={paths.artist(a.profile.slug)} className="group inline-flex items-center gap-3">
+                  <Avatar name={a.profile.displayName} src={a.profile.avatarUrl} size="md" />
+                  <span className="text-sm text-fg-muted transition-colors group-hover:text-accent">
+                    by {a.profile.displayName}
+                  </span>
+                </Link>
+              )}
+              {!a.artworkHidden && (
+                <ShareButton type="auctions" id={a.id} title={artwork.title} text={auctionShareText(a)} heading="Share this lot" />
+              )}
+            </div>
           </header>
 
           <div ref={bidPanelRef}>{bidPanel}</div>

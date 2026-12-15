@@ -15,7 +15,7 @@ const ARTWORK_SORTS = {
  * - `auctionStatus` ('scheduled' or 'live') on in-auction works, so lots not open yet read "Upcoming";
  * - `hasAuctionHistory` on available works that were auctioned before (they can no longer be deleted).
  */
-async function withAuctionInfo(items) {
+export async function withAuctionInfo(items) {
   const inAuction = items.filter((a) => a.status === ARTWORK_STATUS.IN_AUCTION).map((a) => a._id);
   const available = items.filter((a) => a.status === ARTWORK_STATUS.AVAILABLE).map((a) => a._id);
   if (!inAuction.length && !available.length) return items;
@@ -42,6 +42,7 @@ async function withAuctionInfo(items) {
 export async function findArtworksPage(filter, { sort = 'newest', page = 1, limit = 12 }) {
   const [items, total] = await Promise.all([
     Artwork.find(filter)
+      .select('-process') // only the artwork's own page shows how it came together
       .sort(ARTWORK_SORTS[sort] ?? ARTWORK_SORTS.newest)
       .skip((page - 1) * limit)
       .limit(limit)

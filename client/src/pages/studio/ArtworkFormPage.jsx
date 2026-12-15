@@ -10,6 +10,7 @@ import { toFieldErrors } from '@/lib/errors';
 import { MEDIUMS, mediumLabel, parseTags } from '@/lib/media';
 import { responsiveImage } from '@/lib/images';
 import { AiDraftPanel } from '@/features/ai/AiDraftPanel';
+import { ProcessEditor } from '@/features/artworks/ProcessEditor';
 import { useAiEnabled } from '@/features/ai/useAiEnabled';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -184,6 +185,11 @@ export default function ArtworkFormPage() {
               error={errors.images}
             />
           )}
+          {!isEdit && (
+            <p className="text-xs text-fg-subtle">
+              Once it's published, you can add the sketches and works in progress that led to it from the edit page.
+            </p>
+          )}
         </section>
 
         <section className="space-y-5">
@@ -283,6 +289,8 @@ export default function ArtworkFormPage() {
           </div>
         </section>
       </form>
+
+      {isEdit && <ProcessEditor artwork={existing.data} />}
     </div>
   );
 }

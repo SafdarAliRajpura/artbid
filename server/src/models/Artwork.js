@@ -16,6 +16,19 @@ const imageSchema = new Schema(
   { _id: false }
 );
 
+// A step on the way to the finished piece (sketch, underpainting, work in progress) with the
+// artist's note. Stages keep their _id so they can be edited, reordered and removed one by one.
+const processStageSchema = new Schema({
+  url: { type: String, required: true },
+  publicId: { type: String, default: '' },
+  width: { type: Number, min: 1 },
+  height: { type: Number, min: 1 },
+  color: { type: String, match: /^#[0-9a-f]{6}$/i },
+  label: { type: String, trim: true, maxlength: 40, default: '' },
+  note: { type: String, trim: true, maxlength: 280, default: '' },
+});
+processStageSchema.plugin(toJSONPlugin);
+
 const dimensionsSchema = new Schema(
   {
     width: { type: Number, min: 1 },
@@ -44,6 +57,27 @@ const artworkSchema = new Schema(
       validate: {
         validator: (arr) => arr.length >= 1 && arr.length <= LIMITS.MAX_IMAGES,
         message: `An artwork needs between 1 and ${LIMITS.MAX_IMAGES} images`,
+      },
+    },
+    // the cover image's main colours, most covered first (Colour Match); worked out at upload, or
+    // in the background for older works, so "missing" means not done yet
+    palette: {
+      type: [
+        {
+          _id: false,
+          hex: { type: String, match: /^#[0-9a-f]{6}$/i, required: true },
+          weight: { type: Number, min: 0, max: 1, required: true },
+        },
+      ],
+      default: undefined,
+    },
+    // earliest first; the finished piece (the cover image) always comes after the last stage
+    process: {
+      type: [processStageSchema],
+      default: [],
+      validate: {
+        validator: (arr) => arr.length <= LIMITS.MAX_PROCESS_STAGES,
+        message: `Up to ${LIMITS.MAX_PROCESS_STAGES} process stages`,
       },
     },
     status: {

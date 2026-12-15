@@ -67,6 +67,12 @@ export function previewFor(type, data) {
   return null;
 }
 
+/** The designed share card (api/card.js) for an artwork or auction, used as its preview image. */
+export function withCard(preview, siteOrigin, target) {
+  if (!preview || (target?.type !== 'artworks' && target?.type !== 'auctions')) return preview;
+  return { ...preview, image: `${siteOrigin}/api/card?type=${target.type}&id=${target.id}`, imageSize: [1200, 630] };
+}
+
 /** Complete HTML document with Open Graph / Twitter tags. */
 export function renderShareHtml({ siteOrigin, path, preview }) {
   const url = `${siteOrigin}${path}`;
@@ -80,6 +86,12 @@ export function renderShareHtml({ siteOrigin, path, preview }) {
     ['property', 'og:description', description],
     ['property', 'og:url', url],
     ['property', 'og:image', image],
+    ...(preview?.imageSize
+      ? [
+          ['property', 'og:image:width', String(preview.imageSize[0])],
+          ['property', 'og:image:height', String(preview.imageSize[1])],
+        ]
+      : []),
     ['property', 'og:image:alt', preview?.imageAlt ?? SITE_NAME],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', title],
