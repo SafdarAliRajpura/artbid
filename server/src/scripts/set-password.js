@@ -90,6 +90,7 @@ async function run() {
   }
 
   user.passwordHash = await User.hashPassword(password);
+  user.passwordChangedAt = new Date(); // signs the account out everywhere
   await user.save();
   console.log(`✔ Password changed for ${user.name} (${email}). Sign in with it now.`);
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { paths } from '@/routes/paths';
+import { dashboardFor } from '@/features/dashboard/nav';
 import { roleLabel } from '@/lib/roles';
 import { Avatar, Badge } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -38,21 +39,13 @@ export function UserMenu() {
     };
   }, [open]);
 
-  const items = isAdmin
-    ? [
-        { to: paths.admin, label: 'Dashboard' },
-        { to: paths.notifications, label: 'Notifications' },
-      ]
-    : isArtist
-    ? [
-        { to: paths.studio, label: 'Studio' },
-        ...(artistProfile ? [{ to: paths.artist(artistProfile.slug), label: 'Public profile' }] : []),
-        { to: paths.notifications, label: 'Notifications' },
-      ]
-    : [
-        { to: paths.myBids, label: 'My bids' },
-        { to: paths.notifications, label: 'Notifications' },
-      ];
+  const items = [
+    { to: dashboardFor(user.role), label: 'Dashboard' },
+    ...(isArtist && artistProfile ? [{ to: paths.artist(artistProfile.slug), label: 'Public profile' }] : []),
+    ...(!isArtist && !isAdmin ? [{ to: paths.myBids, label: 'My bids' }] : []),
+    { to: paths.notifications, label: 'Notifications' },
+    { to: paths.account, label: 'Account' },
+  ];
 
   async function handleLogout() {
     setOpen(false);

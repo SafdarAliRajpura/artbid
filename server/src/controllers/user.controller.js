@@ -1,6 +1,9 @@
-import { Auction, Bid } from '../models/index.js';
+import { Auction, Bid, User } from '../models/index.js';
 import { AUCTION_PAYMENT, AUCTION_STATUS } from '../config/constants.js';
+import { ApiError } from '../utils/ApiError.js';
 import { ok, paginate } from '../utils/respond.js';
+import { collectorDashboard, collectorPurchases } from '../services/dashboard.service.js';
+import { deleteImage, saveImage } from '../services/storage/index.js';
 import { buildSession } from '../services/auth.service.js';
 import { PROFILE_PUBLIC_FIELDS } from '../services/artwork.service.js';
 import { BIDDER_PUBLIC_FIELDS, bidderAlias, isSameUser, publicAuction } from '../utils/bidderAlias.js';
@@ -117,4 +120,51 @@ export async function myBidsSummary(req, res) {
       currentPrice: a.currentPrice,
     })),
   });
+}
+
+/** GET /users/me/dashboard — the collector dashboard's overview (see dashboard.service). */
+export async function myDashboard(req, res) {
+  ok(res, await collectorDashboard(req.user._id));
+}
+
+/** GET /users/me/purchases — every lot the collector won, with its payment and receipt state. */
+export async function myPurchases(req, res) {
+  const { page, limit } = req.valid.query;
+  const { items, total, totals } = await collectorPurchases(req.user._id, { page, limit });
+  ok(res, items, { ...paginate({ page, limit, total }), totals });
+}
+
+/**
+ * PUT /users/me/avatar (multipart field "image") and DELETE /users/me/avatar — a collector's or
+ * admin's own picture. Artists change theirs on their public profile, which keeps both in step.
+ */
+export async function uploadMyAvatar(req, res) {
+  if (!req.file) {
+    throw ApiError.badRequest('Validation failed', [{ field: 'image', in: 'body', message: 'Choose an image to upload' }]);
+  }
+  const user = await User.findById(req.user._id).select('+avatarPublicId');
+  const saved = await saveImage(req.file.buffer, 'avatars');
+  const previousId = user.avatarPublicId;
+  user.avatarUrl = saved.url;
+  user.avatarPublicId = saved.publicId;
+  try {
+    await user.save();
+  } catch (err) {
+    await deleteImage(saved.publicId).catch(() => {});
+    throw err;
+  }
+  if (previousId) await deleteImage(previousId).catch(() => {});
+  user.avatarPublicId = undefined;
+  ok(res, await buildSession(user));
+}
+
+export async function removeMyAvatar(req, res) {
+  const user = await User.findById(req.user._id).select('+avatarPublicId');
+  const previousId = user.avatarPublicId;
+  user.avatarUrl = '';
+  user.avatarPublicId = '';
+  await user.save();
+  if (previousId) await deleteImage(previousId).catch(() => {});
+  user.avatarPublicId = undefined;
+  ok(res, await buildSession(user));
 }

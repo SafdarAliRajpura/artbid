@@ -44,9 +44,9 @@
     { "source": "/artworks/:id?", "destination": "/index.html" },
     { "source": "/artists/:slug", "destination": "/index.html" },
     { "source": "/exhibitions/:slug?", "destination": "/index.html" },
-    { "source": "/:page(login|register|about|how-it-works|terms|privacy|refunds|delivery|contact|notifications|studio|virtual-gallery)", "destination": "/index.html" },
+    { "source": "/:page(login|register|about|how-it-works|terms|privacy|refunds|delivery|contact|notifications|studio|virtual-gallery|dashboard|account|me)", "destination": "/index.html" },
     { "source": "/studio/:path*", "destination": "/index.html" },
-    { "source": "/me/bids", "destination": "/index.html" },
+    { "source": "/me/:page(bids|purchases)", "destination": "/index.html" },
     { "source": "/admin/:path*", "destination": "/index.html" },
     {
       "source": "/me/payments/:auctionId",

@@ -10,6 +10,9 @@ import { ROLES } from '@/lib/roles';
 /** Every page except Home is its own chunk, so the first visit only downloads what it shows. */
 const lazyPage = (load) => async () => ({ Component: (await load()).default });
 
+/** Member dashboards: a layout route around their sections (see features/dashboard). */
+const dashboardLayout = async () => ({ Component: (await import('@/features/dashboard/DashboardLayout')).default });
+
 const devRoutes = import.meta.env.DEV
   ? [{ path: 'styleguide', handle: { title: 'Styleguide' }, lazy: lazyPage(() => import('@/pages/StyleguidePage')) }]
   : [];
@@ -53,12 +56,29 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // "Dashboard" for any signed-in member: sends each to their own
+      {
+        path: 'dashboard',
+        element: <RequireAuth />,
+        children: [{ index: true, lazy: lazyPage(() => import('@/features/dashboard/DashboardRedirect')) }],
+      },
+
       // Artists only
       {
         element: <RequireAuth roles={[ROLES.ARTIST]} />,
         children: [
-          { path: 'studio', handle: { title: 'Studio' }, lazy: lazyPage(() => import('@/pages/studio/StudioPage')) },
-          { path: 'studio/profile', handle: { title: 'Edit profile' }, lazy: lazyPage(() => import('@/pages/studio/ProfileEditPage')) },
+          {
+            lazy: dashboardLayout,
+            children: [
+              { path: 'studio', handle: { title: 'Studio' }, lazy: lazyPage(() => import('@/pages/studio/StudioPage')) },
+              { path: 'studio/artworks', handle: { title: 'Your artworks' }, lazy: lazyPage(() => import('@/pages/studio/StudioArtworksPage')) },
+              { path: 'studio/auctions', handle: { title: 'Your auctions' }, lazy: lazyPage(() => import('@/pages/studio/StudioAuctionsPage')) },
+              { path: 'studio/earnings', handle: { title: 'Earnings' }, lazy: lazyPage(() => import('@/pages/studio/EarningsPage')) },
+              { path: 'studio/insights', handle: { title: 'Insights' }, lazy: lazyPage(() => import('@/pages/studio/InsightsPage')) },
+              { path: 'studio/profile', handle: { title: 'Edit profile' }, lazy: lazyPage(() => import('@/pages/studio/ProfileEditPage')) },
+            ],
+          },
+          // the forms take the full width
           { path: 'studio/artworks/new', handle: { title: 'Upload artwork' }, lazy: lazyPage(() => import('@/pages/studio/ArtworkFormPage')) },
           { path: 'studio/artworks/:artworkId/edit', handle: { title: 'Edit artwork' }, lazy: lazyPage(() => import('@/pages/studio/ArtworkFormPage')) },
           { path: 'studio/auctions/new', handle: { title: 'New auction' }, lazy: lazyPage(() => import('@/pages/studio/AuctionFormPage')) },
@@ -68,14 +88,29 @@ export const router = createBrowserRouter([
       // Collectors only
       {
         element: <RequireAuth roles={[ROLES.BIDDER]} />,
-        children: [{ path: 'me/bids', handle: { title: 'My bids' }, lazy: lazyPage(() => import('@/pages/bids/MyBidsPage')) }],
+        children: [
+          {
+            lazy: dashboardLayout,
+            children: [
+              { path: 'me', handle: { title: 'Your dashboard' }, lazy: lazyPage(() => import('@/pages/collector/CollectorOverviewPage')) },
+              { path: 'me/bids', handle: { title: 'My bids' }, lazy: lazyPage(() => import('@/pages/bids/MyBidsPage')) },
+              { path: 'me/purchases', handle: { title: 'Purchases' }, lazy: lazyPage(() => import('@/pages/collector/PurchasesPage')) },
+            ],
+          },
+        ],
       },
 
       // Any signed-in user
       {
         element: <RequireAuth />,
         children: [
-          { path: 'notifications', handle: { title: 'Notifications' }, lazy: lazyPage(() => import('@/pages/notifications/NotificationsPage')) },
+          {
+            lazy: dashboardLayout,
+            children: [
+              { path: 'notifications', handle: { title: 'Notifications' }, lazy: lazyPage(() => import('@/pages/notifications/NotificationsPage')) },
+              { path: 'account', handle: { title: 'Account' }, lazy: lazyPage(() => import('@/pages/account/AccountPage')) },
+            ],
+          },
           // the winner pays here; the artist can see the same page as a receipt
           { path: 'me/payments/:auctionId', handle: { title: 'Payment' }, lazy: lazyPage(() => import('@/pages/payments/PaymentPage')) },
         ],

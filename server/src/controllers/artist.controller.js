@@ -6,6 +6,7 @@ import { escapeRegex } from '../utils/strings.js';
 import { findArtworksPage } from '../services/artwork.service.js';
 import { saveImage, deleteImage } from '../services/storage/index.js';
 import { netSaleStages } from '../services/sales.js';
+import { artistDashboard, artistEarnings, artistInsights } from '../services/dashboard.service.js';
 
 async function withStats(profile) {
   const [artworks, sold, liveAuctions] = await Promise.all([
@@ -124,6 +125,26 @@ export async function getMyProfile(req, res) {
   const profile = await findMyProfile(req);
   const [withTotals, insights] = await Promise.all([withStats(profile), studioInsights(profile._id)]);
   ok(res, { ...withTotals, insights });
+}
+
+/** GET /artists/me/dashboard — what needs the artist now and what's on the block. */
+export async function getMyDashboard(req, res) {
+  const profile = await findMyProfile(req, '_id');
+  ok(res, await artistDashboard(profile._id));
+}
+
+/** GET /artists/me/earnings — sold lots with their payment state, and the totals. */
+export async function getMyEarnings(req, res) {
+  const profile = await findMyProfile(req, '_id');
+  const { page, limit, status } = req.valid.query;
+  const { items, total, totals } = await artistEarnings(profile._id, { page, limit, status });
+  ok(res, items, { ...paginate({ page, limit, total }), totals });
+}
+
+/** GET /artists/me/insights — how collectors respond to the artist's work. */
+export async function getMyInsights(req, res) {
+  const profile = await findMyProfile(req, '_id');
+  ok(res, await artistInsights(profile._id));
 }
 
 export async function updateMyProfile(req, res) {

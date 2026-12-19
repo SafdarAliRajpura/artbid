@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { dashboardFor, isDashboardPage } from '@/features/dashboard/nav';
 import { paths } from '@/routes/paths';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/context/NotificationContext';
@@ -112,7 +113,9 @@ const desktopLink = ({ isActive }) =>
   );
 
 /** Pages that share a layout (sign in / sign up) count as one page, so switching keeps its state. */
-const pageKey = (pathname) => (pathname === '/login' || pathname === '/register' ? 'auth' : pathname);
+/** Sign-in and sign-up share one page; so do a dashboard's sections (it animates its own page). */
+const pageKey = (pathname) =>
+  pathname === '/login' || pathname === '/register' ? 'auth' : isDashboardPage(pathname) ? 'dashboard' : pathname;
 
 const mobileLink = ({ isActive }) =>
   cn(
@@ -147,8 +150,7 @@ export default function RootLayout() {
   const navItems = [
     { to: paths.auctions, label: 'Auctions' },
     { to: paths.gallery, label: 'Gallery' },
-    ...(isArtist ? [{ to: paths.studio, label: 'Studio' }] : []),
-    ...(isAdmin ? [{ to: paths.admin, label: 'Dashboard' }] : []),
+    ...(isAuthenticated ? [{ to: dashboardFor(user.role), label: 'Dashboard' }] : []),
   ];
 
   // the pages people look for first when they want to know who we are or reach us
@@ -295,7 +297,7 @@ export default function RootLayout() {
                         Public profile
                       </NavLink>
                     )}
-                    {/* the account menu's link on desktop; phones have no account menu */}
+                    {/* the account menu's links on desktop; phones have no account menu */}
                     {isBidder && (
                       <NavLink to={paths.myBids} className={mobileLink} onClick={closeMenu}>
                         My bids
@@ -304,6 +306,9 @@ export default function RootLayout() {
                     <NavLink to={paths.notifications} className={mobileLink} onClick={closeMenu}>
                       Notifications
                       {unreadCount > 0 && <span className="ml-2 tabular-nums text-accent">{unreadCount}</span>}
+                    </NavLink>
+                    <NavLink to={paths.account} className={mobileLink} onClick={closeMenu}>
+                      Account
                     </NavLink>
                     <button
                       type="button"

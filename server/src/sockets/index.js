@@ -53,8 +53,9 @@ async function identify(socket) {
     const payload = verifyToken(token);
     // A signed-out session (or a socket token minted from one) must not reconnect
     if ((await isRevoked(payload.jti)) || (await isRevoked(payload.sid))) return null;
-    const user = await User.findById(payload.sub).select('name role avatarUrl isActive');
-    return user?.isActive ? user : null;
+    const user = await User.findById(payload.sub).select('name role avatarUrl isActive passwordChangedAt');
+    if (!user?.isActive || user.issuedBeforePasswordChange(payload.iat)) return null;
+    return user;
   } catch {
     return null;
   }

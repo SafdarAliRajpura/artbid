@@ -30,6 +30,9 @@ async function resolveUser(req) {
   const user = await User.findById(payload.sub);
   if (!user) throw ApiError.unauthorized('This account no longer exists');
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated');
+  if (user.issuedBeforePasswordChange(payload.iat)) {
+    throw ApiError.unauthorized('Your password was changed. Please sign in again.');
+  }
   return user;
 }
 

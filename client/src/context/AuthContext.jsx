@@ -110,6 +110,33 @@ export function AuthProvider({ children }) {
     [applySession]
   );
 
+  /** Account page: each returns the fresh session, which replaces the one held here. */
+  const changePassword = useCallback(
+    async (body) => {
+      const data = unwrap(await api.post('/auth/password', body));
+      applySession(data);
+      return data;
+    },
+    [applySession]
+  );
+
+  const uploadAvatar = useCallback(
+    async (file) => {
+      const formData = new FormData();
+      formData.append('image', file);
+      const data = unwrap(await api.put('/users/me/avatar', formData, { timeout: 60_000 }));
+      applySession(data);
+      return data;
+    },
+    [applySession]
+  );
+
+  const removeAvatar = useCallback(async () => {
+    const data = unwrap(await api.delete('/users/me/avatar'));
+    applySession(data);
+    return data;
+  }, [applySession]);
+
   const value = useMemo(
     () => ({
       ...session,
@@ -123,8 +150,11 @@ export function AuthProvider({ children }) {
       logout,
       refresh,
       updateMe,
+      changePassword,
+      uploadAvatar,
+      removeAvatar,
     }),
-    [session, login, register, logout, refresh, updateMe]
+    [session, login, register, logout, refresh, updateMe, changePassword, uploadAvatar, removeAvatar]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -86,3 +86,27 @@ export function socketToken(req, res) {
     token: req.user ? signToken(req.user, { expiresIn: '2h', purpose: 'socket', sid: req.auth?.jti }) : null,
   });
 }
+
+/**
+ * POST /auth/password — change the password. The current one is checked first; every other
+ * signed-in device is signed out (sessions signed before the change stop working, see
+ * User#issuedBeforePasswordChange), and this one gets a fresh session so it stays signed in.
+ */
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.valid.body;
+  const user = await User.findById(req.user._id).select('+passwordHash');
+
+  if (!(await user.comparePassword(currentPassword))) {
+    throw ApiError.badRequest('Validation failed', [
+      { field: 'currentPassword', in: 'body', message: 'That isn’t your current password' },
+    ]);
+  }
+
+  user.passwordHash = await User.hashPassword(newPassword);
+  user.passwordChangedAt = new Date();
+  await user.save();
+
+  if (req.auth?.jti) await revokeToken(req.auth);
+  setAuthCookie(res, signToken(user));
+  ok(res, await buildSession(user));
+}

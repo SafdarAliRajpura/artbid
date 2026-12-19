@@ -44,6 +44,10 @@ export function formatAmount(value) {
 
 export const formatDateTime = (date) => dateTimeFormatter.format(new Date(date));
 
+const dateFormatter = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' });
+/** "19 Dec 2026" */
+export const formatDate = (date) => dateFormatter.format(new Date(date));
+
 export function formatRelative(date) {
   const diffSeconds = (new Date(date).getTime() - Date.now()) / 1000;
   for (const [unit, seconds] of UNITS) {
