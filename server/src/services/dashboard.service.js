@@ -16,14 +16,22 @@ export const SOON_MS = DAY_MS;
 const OPEN_LIMIT = 6;
 const RECENT_BIDS = 5;
 
-/** The first image's display fields, or null for a lot whose artwork ArtBid has hidden. */
-function cover(auction) {
-  if (auction.artworkHidden) return null;
+/**
+ * Whether a lot's artwork is hidden from this viewer. When ArtBid hides an artwork, the people
+ * involved in its sale (the artist and the winning buyer) still see it, as on the auction page;
+ * other bidders only see that it's hidden. Pass no viewer for the artist's own lots.
+ */
+const hiddenFrom = (auction, viewerId) =>
+  Boolean(auction.artworkHidden) && Boolean(viewerId) && !isSameUser(auction.winner, viewerId);
+
+/** The first image's display fields, or null when the artwork is hidden from the viewer. */
+function cover(auction, hidden = false) {
+  if (hidden) return null;
   const image = auction.artwork?.images?.[0];
   return image ? { url: image.url, width: image.width, height: image.height, color: image.color } : null;
 }
 
-const titleOf = (auction) => (auction.artworkHidden ? 'Hidden artwork' : auction.artwork?.title ?? 'Artwork');
+const titleOf = (auction, hidden = false) => (hidden ? 'Hidden artwork' : auction.artwork?.title ?? 'Artwork');
 
 /** Total refunded per auction (rupees), from this buyer's or this seller's real payments. */
 async function refundsByAuction(match) {
@@ -82,7 +90,7 @@ export async function collectorDashboard(userId, now = new Date()) {
     Bid.find({ bidder: userId })
       .sort({ createdAt: -1, _id: -1 })
       .limit(RECENT_BIDS)
-      .populate({ path: 'auction', select: 'artwork artworkHidden status', populate: { path: 'artwork', select: 'title' } })
+      .populate({ path: 'auction', select: 'artwork artworkHidden status winner', populate: { path: 'artwork', select: 'title' } })
       .lean(),
   ]);
 
@@ -97,8 +105,9 @@ export async function collectorDashboard(userId, now = new Date()) {
 
   const openRows = open.map((a) => ({
     auctionId: String(a._id),
-    title: titleOf(a),
-    image: cover(a),
+    title: titleOf(a, hiddenFrom(a, userId)),
+    image: cover(a, hiddenFrom(a, userId)),
+    hidden: hiddenFrom(a, userId),
     status: a.status,
     state: isSameUser(a.highestBidder, userId) ? 'leading' : 'outbid',
     currentPrice: a.currentPrice,
@@ -111,6 +120,7 @@ export async function collectorDashboard(userId, now = new Date()) {
 
   const soon = now.getTime() + SOON_MS;
   const attention = [
+    // their own wins: the buyer sees what they bought even if ArtBid has hidden it since
     ...unpaid.map((a) => ({
       kind: 'payment',
       auctionId: String(a._id),
@@ -119,8 +129,9 @@ export async function collectorDashboard(userId, now = new Date()) {
       amount: a.currentPrice,
       dueAt: a.paymentDueAt,
     })),
+    // a hidden lot's page isn't open to other bidders, so there's nothing to bid again on
     ...openRows
-      .filter((row) => row.status === LIVE && row.state === 'outbid' && new Date(row.endTime).getTime() <= soon)
+      .filter((row) => !row.hidden && row.status === LIVE && row.state === 'outbid' && new Date(row.endTime).getTime() <= soon)
       .map((row) => ({
         kind: 'outbid',
         auctionId: row.auctionId,
@@ -149,7 +160,8 @@ export async function collectorDashboard(userId, now = new Date()) {
       .map((bid) => ({
         id: String(bid._id),
         auctionId: String(bid.auction._id),
-        title: titleOf(bid.auction),
+        title: titleOf(bid.auction, hiddenFrom(bid.auction, userId)),
+        hidden: hiddenFrom(bid.auction, userId),
         amount: bid.amount,
         at: bid.createdAt,
       })),
@@ -186,10 +198,11 @@ export async function collectorPurchases(userId, { page, limit }) {
     return {
       id,
       auctionId: id,
+      // the buyer still sees a win ArtBid has hidden since, but its artwork page is closed
       artworkId: a.artworkHidden ? null : String(a.artwork?._id ?? ''),
       title: titleOf(a),
       image: cover(a),
-      medium: a.artworkHidden ? '' : a.artwork?.medium ?? '',
+      medium: a.artwork?.medium ?? '',
       artist: a.profile ? { name: a.profile.displayName, slug: a.profile.slug } : null,
       price: a.currentPrice,
       // lots won before payments existed have no payment to make
@@ -382,7 +395,7 @@ export async function artistInsights(profileId, now = new Date()) {
     Bid.distinct('bidder', { auction: { $in: auctionIds } }),
     Auction.find({ profile: profileId, status: ENDED }).select('winner bidCount startingPrice currentPrice').lean(),
     Auction.aggregate([
-      { $match: { profile: profileId, bidCount: { $gt: 0 }, artworkHidden: { $ne: true } } },
+      { $match: { profile: profileId, bidCount: { $gt: 0 } } },
       { $group: { _id: '$artwork', bids: { $sum: '$bidCount' }, top: { $max: '$currentPrice' } } },
       { $sort: { bids: -1, top: -1 } },
       { $limit: TOP_WORKS },

@@ -8,10 +8,15 @@ import { saveImage, deleteImage } from '../services/storage/index.js';
 import { netSaleStages } from '../services/sales.js';
 import { artistDashboard, artistEarnings, artistInsights } from '../services/dashboard.service.js';
 
-async function withStats(profile) {
+/**
+ * The profile with its counts. The public page counts only what visitors can see; the artist's
+ * own studio (own: true) also counts works ArtBid has hidden, as its artworks list shows them.
+ */
+async function withStats(profile, { own = false } = {}) {
+  const shown = own ? {} : { hidden: { $ne: true } };
   const [artworks, sold, liveAuctions] = await Promise.all([
-    Artwork.countDocuments({ profile: profile._id, hidden: { $ne: true } }),
-    Artwork.countDocuments({ profile: profile._id, status: ARTWORK_STATUS.SOLD, hidden: { $ne: true } }),
+    Artwork.countDocuments({ profile: profile._id, ...shown }),
+    Artwork.countDocuments({ profile: profile._id, status: ARTWORK_STATUS.SOLD, ...shown }),
     Auction.countDocuments({ profile: profile._id, status: AUCTION_STATUS.LIVE }),
   ]);
   return { ...profile.toJSON(), stats: { artworks, sold, liveAuctions } };
@@ -123,7 +128,7 @@ export async function listArtistArtworks(req, res) {
 
 export async function getMyProfile(req, res) {
   const profile = await findMyProfile(req);
-  const [withTotals, insights] = await Promise.all([withStats(profile), studioInsights(profile._id)]);
+  const [withTotals, insights] = await Promise.all([withStats(profile, { own: true }), studioInsights(profile._id)]);
   ok(res, { ...withTotals, insights });
 }
 
@@ -161,7 +166,7 @@ export async function updateMyProfile(req, res) {
   }
 
   await profile.save(); // slug intentionally stays the same so links never break
-  ok(res, await withStats(profile));
+  ok(res, await withStats(profile, { own: true }));
 }
 
 /** PUT /artists/me/avatar and /artists/me/cover — multipart field "image" */
@@ -185,7 +190,7 @@ export const uploadProfileImage = (kind) => async (req, res) => {
 
   if (previousId) await deleteImage(previousId).catch(() => {});
 
-  const result = await withStats(profile);
+  const result = await withStats(profile, { own: true });
   delete result.avatarPublicId;
   delete result.coverPublicId;
   ok(res, result);

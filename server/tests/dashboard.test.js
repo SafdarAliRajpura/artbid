@@ -106,6 +106,40 @@ describe('collector dashboard', () => {
   });
 });
 
+describe('hidden works on the dashboards', () => {
+  it('stay named for their buyer and artist, and anonymous to other bidders', async () => {
+    const { user: artist, profile } = await createUser({ role: 'artist' });
+    const { user: me } = await createUser();
+    const { user: rival } = await createUser();
+    const { artwork, auction } = await soldLot({ artist, profile, winner: me, price: 4000 });
+    await bid(auction, rival, 3000, new Date(Date.now() - 2 * HOUR));
+    await Artwork.updateOne({ _id: artwork._id }, { hidden: true, hiddenReason: 'Ownership query' });
+    await Auction.updateOne({ _id: auction._id }, { artworkHidden: true });
+
+    // the buyer still sees what they won, by name, with a way to pay
+    const buyer = await loginAgent(me);
+    const purchases = (await buyer.get('/api/users/me/purchases').expect(200)).body.data;
+    expect(purchases[0]).toMatchObject({ title: artwork.title });
+    const mine = (await buyer.get('/api/users/me/dashboard').expect(200)).body.data;
+    expect(mine.attention[0]).toMatchObject({ kind: 'payment', title: artwork.title });
+    expect(mine.recentBids[0]).toMatchObject({ title: artwork.title, hidden: false });
+
+    // another bidder gets neither its name nor a link to a page they can't open
+    const other = await loginAgent(rival);
+    const theirs = (await other.get('/api/users/me/dashboard').expect(200)).body.data;
+    expect(theirs.recentBids[0]).toMatchObject({ title: 'Hidden artwork', hidden: true });
+
+    // the artist counts it in their own numbers; the public profile still leaves it out
+    const studio = await loginAgent(artist);
+    const own = (await studio.get('/api/artists/me').expect(200)).body.data;
+    expect(own.stats).toMatchObject({ artworks: 1, sold: 1 });
+    const insights = (await studio.get('/api/artists/me/insights').expect(200)).body.data;
+    expect(insights.topWorks.map((w) => w.title)).toContain(artwork.title);
+    const shown = (await request(app).get(`/api/artists/${profile.slug}`).expect(200)).body.data;
+    expect(shown.stats).toMatchObject({ artworks: 0, sold: 0 });
+  });
+});
+
 describe('artist dashboard', () => {
   it('flags closing lots, unpaid wins, hidden and idle works', async () => {
     const { user: artist, profile } = await createUser({ role: 'artist' });

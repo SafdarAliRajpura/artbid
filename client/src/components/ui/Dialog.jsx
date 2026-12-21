@@ -59,6 +59,8 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Confirm',
+  // name it when "Cancel" would read like the action itself (e.g. "Keep auction" beside "Cancel auction")
+  dismissLabel = 'Cancel',
   tone = 'danger',
   loading = false,
   error,
@@ -72,7 +74,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={loading}>
-            Cancel
+            {dismissLabel}
           </Button>
           <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
             {confirmLabel}

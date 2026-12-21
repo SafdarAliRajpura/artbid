@@ -54,7 +54,7 @@ export default function StudioArtworksPage() {
       <PageHeader
         eyebrow="Artist dashboard"
         title="Artworks"
-        description="Everything you've uploaded. Edit a piece, put it up for auction, or remove one that never sold."
+        description="Everything you've uploaded. Edit a piece, put it up for auction, or remove one that hasn't been auctioned yet."
         action={
           <Button as={Link} to={paths.studioNewArtwork}>
             Upload artwork
@@ -75,6 +75,8 @@ export default function StudioArtworksPage() {
         ))}
       </div>
 
+      {/* the cards' titles are h3s; this keeps the outline in order for screen readers */}
+      <h2 className="sr-only">{filter.id === 'all' ? 'Your artworks' : `${filter.label} artworks`}</h2>
       <ArtworkGrid
         list={works}
         showArtist={false}

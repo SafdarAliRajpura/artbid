@@ -47,7 +47,10 @@ export async function dominantColor(buffer) {
   }
 }
 
-const INVALID = 'One of the images could not be processed. Please upload a valid JPG, PNG, WebP, AVIF or GIF file.';
+const FORMATS = 'Please upload a valid JPG, PNG, WebP, AVIF or GIF file.';
+// artworks can arrive several at a time; a profile picture or cover is always one image
+const invalid = (kind) =>
+  `${kind === 'artworks' || kind === 'process' ? 'One of the images' : 'That image'} could not be processed. ${FORMATS}`;
 
 /**
  * Validates + normalises an upload: checks the real format, auto-rotates from EXIF,
@@ -60,9 +63,9 @@ export async function processImage(buffer, kind) {
   try {
     meta = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
   } catch {
-    throw ApiError.badRequest(INVALID);
+    throw ApiError.badRequest(invalid(kind));
   }
-  if (!isAllowedFormat(meta)) throw ApiError.badRequest(INVALID);
+  if (!isAllowedFormat(meta)) throw ApiError.badRequest(invalid(kind));
   if ((meta.width ?? 0) * (meta.height ?? 0) > MAX_INPUT_PIXELS) {
     throw ApiError.badRequest('That image is too large. Please upload an image under 50 megapixels.');
   }
@@ -90,6 +93,6 @@ export async function processImage(buffer, kind) {
       ...(kind === 'artworks' && { palette: await extractPalette(data) }),
     };
   } catch {
-    throw ApiError.badRequest(INVALID);
+    throw ApiError.badRequest(invalid(kind));
   }
 }

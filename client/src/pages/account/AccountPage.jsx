@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { Alert, Avatar, Button, Card, Input, PageHeader } from '@/components/ui';
@@ -129,6 +130,11 @@ function NameForm() {
   const [saving, setSaving] = useState(false);
   const [note, flash] = useFlash();
   const dirty = name.trim() !== user.name;
+  const tooShort = dirty && name.trim().length < 2;
+  const roleHint = {
+    [ROLES.ARTIST]: 'Shown on your account. Your artist name is set in your profile.',
+    [ROLES.ADMIN]: 'Shown on your account.',
+  };
 
   async function submit(event) {
     event.preventDefault();
@@ -153,10 +159,11 @@ function NameForm() {
         error={error}
         autoComplete="name"
         maxLength={60}
-        hint={user.role === ROLES.ARTIST ? 'Shown on your account. Your artist name is set in your profile.' : 'Shown next to your bids.'}
+        // say why Save is off, rather than leaving a disabled button unexplained
+        hint={tooShort ? 'Use at least 2 characters.' : roleHint[user.role] ?? 'Shown next to your bids.'}
       />
       <div className="flex items-center gap-3">
-        <Button type="submit" size="sm" loading={saving} disabled={!dirty || name.trim().length < 2}>
+        <Button type="submit" size="sm" loading={saving} disabled={!dirty || tooShort}>
           Save name
         </Button>
         <span aria-live="polite" className="text-sm text-success">
@@ -176,6 +183,8 @@ function PasswordForm() {
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const currentRef = useRef(null);
+  const newRef = useRef(null);
+  const confirmRef = useRef(null);
 
   const set = (key) => (event) => {
     setValues((v) => ({ ...v, [key]: event.target.value }));
@@ -191,7 +200,14 @@ function PasswordForm() {
     else if (!/[A-Za-z]/.test(values.newPassword) || !/\d/.test(values.newPassword))
       local.newPassword = 'Use at least one letter and one number';
     if (values.confirm !== values.newPassword) local.confirm = "The two new passwords don't match";
-    if (Object.keys(local).length) return setErrors(local);
+    if (Object.keys(local).length) {
+      // render the messages first, so the field is announced with its error when focus lands
+      flushSync(() => setErrors(local));
+      // take the keyboard to the first field that needs fixing, as the server's errors do
+      const first = local.currentPassword ? currentRef : local.newPassword ? newRef : confirmRef;
+      first.current?.focus();
+      return;
+    }
 
     setSaving(true);
     try {
@@ -228,6 +244,7 @@ function PasswordForm() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
+          ref={newRef}
           type="password"
           label="New password"
           autoComplete="new-password"
@@ -237,6 +254,7 @@ function PasswordForm() {
           hint="8 or more characters, with a letter and a number."
         />
         <Input
+          ref={confirmRef}
           type="password"
           label="Repeat new password"
           autoComplete="new-password"

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { useAsync } from '@/hooks/useAsync';
@@ -21,38 +21,48 @@ const STATE_BADGE = {
 /**
  * The collector's dashboard home: where they stand, what needs them now (a win to pay for, a
  * lot they've been outbid on that closes within a day), the lots they're in and their latest
- * bids. Lots update live from the lobby; a lot that closes reloads the page's numbers.
+ * bids. Lots update live from the lobby, and any change to one of them reloads the page's numbers.
  */
 export default function CollectorOverviewPage() {
   const { user } = useAuth();
   const dash = useAsync((signal) => usersApi.dashboard(signal), []);
   const reloadTimer = useRef(0);
 
+  useEffect(() => () => clearTimeout(reloadTimer.current), []);
+
   useRoom({ join: 'lobby:join', leave: 'lobby:leave' });
   useSocketEvent('lobby:update', (s) => {
-    const mine = dash.data?.open.some((row) => row.auctionId === s.auctionId);
+    const mine =
+      dash.data?.open.some((row) => row.auctionId === s.auctionId) ||
+      dash.data?.attention.some((item) => item.auctionId === s.auctionId);
     if (!mine) return;
-    if (s.status === 'ended' || s.status === 'cancelled') {
-      // a win becomes a payment to make: fetch the numbers again (once, after a burst)
-      clearTimeout(reloadTimer.current);
-      reloadTimer.current = setTimeout(dash.reload, 800);
-      return;
+    if (s.status !== 'ended' && s.status !== 'cancelled') {
+      // show the new price and who leads at once…
+      dash.setData((data) => ({
+        ...data,
+        open: data.open.map((row) =>
+          row.auctionId === s.auctionId
+            ? {
+                ...row,
+                status: s.status,
+                currentPrice: s.currentPrice,
+                bidCount: s.bidCount,
+                endTime: s.endTime,
+                state: stateFromSummary(s, row.viewerBidderId),
+              }
+            : row
+        ),
+        attention: data.attention.map((item) =>
+          item.kind === 'outbid' && item.auctionId === s.auctionId
+            ? { ...item, currentPrice: s.currentPrice, endTime: s.endTime }
+            : item
+        ),
+      }));
     }
-    dash.setData((data) => ({
-      ...data,
-      open: data.open.map((row) =>
-        row.auctionId === s.auctionId
-          ? {
-              ...row,
-              status: s.status,
-              currentPrice: s.currentPrice,
-              bidCount: s.bidCount,
-              endTime: s.endTime,
-              state: stateFromSummary(s, row.viewerBidderId),
-            }
-          : row
-      ),
-    }));
+    // …then fetch the numbers again (once, after a burst of bids): the tiles, what needs you and
+    // your latest bids follow from who leads, and a lot that closes becomes a payment to make
+    clearTimeout(reloadTimer.current);
+    reloadTimer.current = setTimeout(dash.reload, 800);
   });
 
   const data = dash.data;
@@ -140,7 +150,7 @@ export default function CollectorOverviewPage() {
             </AttentionList>
           </section>
 
-          <div className="grid gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <section className="space-y-4" aria-labelledby="open-title">
               <SectionHeading
                 title={<span id="open-title">You're bidding on</span>}
@@ -162,7 +172,7 @@ export default function CollectorOverviewPage() {
                       return (
                         <LotRow
                           key={row.auctionId}
-                          to={paths.auction(row.auctionId)}
+                          to={row.hidden ? undefined : paths.auction(row.auctionId)}
                           image={row.image}
                           title={row.title}
                           meta={
@@ -209,9 +219,13 @@ export default function CollectorOverviewPage() {
                   <ol className="divide-y divide-line">
                     {data.recentBids.map((bid) => (
                       <li key={bid.id} className="flex items-baseline justify-between gap-3 px-3 py-3">
-                        <Link to={paths.auction(bid.auctionId)} className="min-w-0 truncate text-sm text-fg hover:text-accent">
-                          {bid.title}
-                        </Link>
+                        {bid.hidden ? (
+                          <span className="min-w-0 truncate text-sm text-fg-muted">{bid.title}</span>
+                        ) : (
+                          <Link to={paths.auction(bid.auctionId)} className="min-w-0 truncate text-sm text-fg hover:text-accent">
+                            {bid.title}
+                          </Link>
+                        )}
                         <span className="shrink-0 text-right">
                           <span className="block text-sm tabular-nums text-fg">{formatPrice(bid.amount)}</span>
                           <span className="block text-xs text-fg-subtle">{formatRelative(bid.at)}</span>

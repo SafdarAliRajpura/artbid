@@ -111,13 +111,17 @@ export default function AuctionFormPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const requestedWork = requested.data;
+  // a work ArtBid has hidden can't be auctioned, so it isn't offered here (the server refuses it too)
   const requestedOk = Boolean(
-    requestedWork && requestedWork.status === 'available' && String(requestedWork.artist) === String(user?.id)
+    requestedWork &&
+      requestedWork.status === 'available' &&
+      !requestedWork.hidden &&
+      String(requestedWork.artist) === String(user?.id)
   );
-  const items = useMemo(
-    () => (requestedOk ? [requestedWork, ...works.items.filter((a) => a.id !== requestedWork.id)] : works.items),
-    [requestedOk, requestedWork, works.items]
-  );
+  const items = useMemo(() => {
+    const open = works.items.filter((a) => !a.hidden);
+    return requestedOk ? [requestedWork, ...open.filter((a) => a.id !== requestedWork.id)] : open;
+  }, [requestedOk, requestedWork, works.items]);
   const requestedUnavailable =
     Boolean(requestedId) && (requested.status === 'error' || (requested.status === 'success' && !requestedOk));
 
@@ -150,7 +154,7 @@ export default function AuctionFormPage() {
       <EmptyState
         as="h1"
         title="Nothing ready to auction"
-        description="Every artwork is already in an auction or sold. Upload a new piece to auction it."
+        description="Every artwork is already in an auction, sold or hidden by ArtBid. Upload a new piece to auction it."
         action={<Button as={Link} to={paths.studioNewArtwork}>Upload artwork</Button>}
       />
     );
@@ -207,7 +211,7 @@ export default function AuctionFormPage() {
         <div className="space-y-10">
           {formError && <Alert>{formError}</Alert>}
           {requestedUnavailable && (
-            <Alert tone="warning">That artwork can't be auctioned right now. It may already be in an auction or sold.</Alert>
+            <Alert tone="warning">That artwork can't be auctioned right now. It may already be in an auction, sold or hidden by ArtBid.</Alert>
           )}
 
           <section className="space-y-4">

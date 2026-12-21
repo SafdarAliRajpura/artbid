@@ -17,7 +17,9 @@ const sideLink = ({ isActive }) =>
 
 const stripLink = ({ isActive }) =>
   cn(
-    'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors duration-200',
+    // relative keeps the unread count's screen-reader text inside the strip; without it that
+    // text is placed against the page and widens it on phones
+    'relative inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors duration-200',
     isActive ? 'border-accent/40 bg-accent-soft text-accent' : 'border-line text-fg-muted hover:border-line-strong hover:text-fg'
   );
 
@@ -44,11 +46,16 @@ export default function DashboardLayout() {
   const stripRef = useRef(null);
   const nav = navFor(user.role);
 
-  // keep the current tab in view on phones (the strip scrolls sideways)
+  // keep the current tab in view on phones (the strip scrolls sideways). Only the strip moves, so
+  // the page never jumps; it runs again when the unread count arrives, since that widens a tab.
   useEffect(() => {
-    const active = stripRef.current?.querySelector('[aria-current="page"]');
-    active?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-  }, [pathname]);
+    const strip = stripRef.current;
+    const active = strip?.querySelector('[aria-current="page"]');
+    if (!active || !strip.scrollTo) return;
+    const box = strip.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    strip.scrollTo({ left: strip.scrollLeft + tab.left - box.left - (box.width - tab.width) / 2 });
+  }, [pathname, unreadCount]);
 
   if (!nav) return <Outlet />;
 

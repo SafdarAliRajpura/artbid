@@ -113,6 +113,7 @@ export default function StudioAuctionsPage() {
           pendingCancel ? `The auction for "${pendingCancel.artwork.title}" won't open, and the artwork becomes available again.` : ''
         }
         confirmLabel="Cancel auction"
+        dismissLabel="Keep auction"
       />
     </div>
   );

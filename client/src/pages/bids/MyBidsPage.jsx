@@ -224,7 +224,7 @@ export default function MyBidsPage() {
   return (
     <div className="space-y-10">
       <PageHeader
-        eyebrow="Collector"
+        eyebrow="Collector dashboard"
         title="My bids"
         description="Every auction you've joined, updated live."
         action={
